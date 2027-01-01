@@ -1,0 +1,136 @@
+# Evaluation matrix
+
+How each candidate compares on the ten criteria, as of 1 January 2027. The facts behind it are in
+[spike-results.md](spike-results.md). The scores are judgements, and this page says what each one rests on.
+
+## Read this before the scores
+
+- **The prototype is not a fair competitor.** Whoever wrote "Composed" also wrote the 24 questions. Its result shows
+  that the combination can be made to work. It doesn't show that it's better than tools with years of use behind them.
+- **A score of 0 to 3:** 0 is that it can't, or works against it. 1 is that most of it would be our own code. 2 is that
+  it does most of it. 3 is that it does it with its own settings.
+- **The weights** were set in the design discussion before anything was measured. Two of its headings are split here to
+  match the criteria of this study, and their totals are unchanged.
+- **"Fit with the five projects"** comes from that discussion too. It's how much of what the five do today a candidate
+  would take over.
+
+<!-- spikes:scorecard -->
+
+|  | **Total** | Configuration and extension (15) | Another source by configuration (5) | Original bytes (10) | Covenant handoff (10) | Publisher's rules (8) | Security and privacy (7) | Checkpoint, repeat, replay (15) | Fit with the five projects (10) | Dependencies and operation (10) | Licence and maintenance (5) | Time and memory (5) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Composed | **88** | 3 | 3 | 3 | 2 | 3 | 3 | 3 | 2 | 2 | 2 | 3 |
+| Covenant | **72** | 2 | 3 | 3 | 3 | 1 | 1 | 3 | 1 | 2 | 2 | 2 |
+| Health | **62** | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 3 |
+| Bento | **58** | 3 | 3 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 3 | 1 |
+| Airbyte CDK | **57** | 3 | 3 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 |
+| Coffee | **54** | 1 | 1 | 3 | 1 | 2 | 3 | 1 | 1 | 2 | 2 | 2 |
+| Scrapy | **51** | 1 | 1 | 3 | 1 | 2 | 1 | 1 | 1 | 2 | 3 | 2 |
+| dlt | **50** | 3 | 3 | 1 | 1 | 0 | 0 | 1 | 1 | 2 | 3 | 2 |
+| Pooch | **49** | 1 | 1 | 3 | 1 | 0 | 1 | 1 | 1 | 3 | 2 | 3 |
+| Singer SDK | **28** | 1 | 1 | 0 | 0 | 1 | 1 | 1 | 0 | 2 | 3 | 0 |
+
+<!-- /spikes:scorecard -->
+
+**How much the weights matter.** With 5,000 random sets of weights, each between a third and three times the one above,
+the prototype came first every time and Covenant's fetcher came second in 94 of 100. The order below them does change,
+so read third to eighth as a tie.
+
+## What each score rests on
+
+**M** is measured in the spikes. **R** is read in documentation or source, and not tried.
+
+### Configuration, extension, and a second source by configuration alone
+
+- **Airbyte CDK, dlt, Bento (M):** one source is one document of data. A second source of the same shape needs no code.
+- **Composed (M):** two more sources, of two other shapes, took 13 lines of YAML and no Python (`factory`).
+- **Covenant (M):** a source is a catalog entry and a contract. The handoff spike added one with files only.
+- **Health (R):** its crawler factory takes sources as declarations, inside its own package.
+- **Scrapy, Singer SDK, Pooch, Coffee (M):** a source is Python code. One generic spider or tap could be written and
+  then configured, and that is building a factory on top.
+
+### Original bytes
+
+- **Same bytes for files and pages (M):** Composed, Covenant, Scrapy, Bento. Pooch and Coffee for files, which is all
+  they do.
+- **Health (M):** the same bytes, and it also accepted a file that the publisher cut short.
+- **Bento (M):** the same bytes, and a cut-short file was reported as success.
+- **dlt, Airbyte CDK (M):** the same bytes for a file. A page is read into records, and the response isn't kept.
+- **Singer SDK (M):** nothing is kept but records.
+- Most of them ask for gzip and keep the file unpacked. That's fine if the receipt says so.
+
+### Covenant handoff
+
+- **Covenant (M)** has nothing to hand over. **Composed (M)** writes a receipt, and the handoff spike shows one reaching
+  Covenant. Everything else would need the receipt and the bridge written around it.
+
+### Publisher's rules
+
+- **Robots rules by a setting (M):** Scrapy. **By design (M):** Coffee and Health.
+- **When robots.txt is down (M):** Coffee stops. Health and Scrapy fetch.
+- **A pace shared by two processes (M):** Covenant and Composed only.
+- **`Retry-After` (M):** Airbyte CDK, Covenant, Health, Coffee and Composed wait as told. So does the Singer SDK,
+  which fails that question only because it keeps no file.
+
+### Security and privacy
+
+- **Private addresses refused (M):** Health, Coffee, Composed, and Airbyte's CDK in its cloud mode.
+- **A key sent on to another host by a redirect (M):** Pooch, Scrapy, dlt, Bento, Airbyte's CDK and the Singer SDK did
+  this. The Singer SDK can be told not to follow redirects.
+- **Private data stays on the machine (M):** all of them can run with no hosted service. dlt's telemetry is on unless
+  it's turned off (R).
+
+### Checkpoint, repeat and replay
+
+- **Resumes pages without asking again (M):** Covenant, Health, Bento and Composed.
+- **The same run twice sends nothing (M):** Composed (`factory`). Pooch skips a file it has, if the hash is known (R).
+- **Incremental state (R):** dlt, Airbyte and Singer are good at "only what's new", which is a different question from
+  "finish what was interrupted".
+
+### Dependencies, operation, time and memory
+
+<!-- spikes:cost -->
+
+|  | Packages | Installed | 13 KB file | 100 MiB file |
+| --- | --- | --- | --- | --- |
+| Covenant | 67 | 361 MiB | 1.0 s, 103 MiB | 1.4 s, 303 MiB |
+| Health | 45 | 181 MiB | 1.3 s, 94 MiB | 1.1 s, 95 MiB |
+| Coffee | 84 | 382 MiB | 0.4 s, 33 MiB | 0.6 s, 232 MiB |
+| Composed | 10 | 11 MiB | 0.4 s, 43 MiB | 0.7 s, 43 MiB |
+| Scrapy | 49 | 68 MiB | 1.4 s, 85 MiB | 1.3 s, 185 MiB |
+| Airbyte CDK | 80 | 194 MiB | 2.2 s, 95 MiB | 1.7 s, 96 MiB |
+| dlt | 45 | 40 MiB | 2.1 s, 90 MiB | 1.9 s, 91 MiB |
+| Singer SDK | 27 | 29 MiB | not kept whole | not kept whole |
+| Pooch | 8 | 3 MiB | 0.3 s, 36 MiB | 1.0 s, 36 MiB |
+| Bento | 1 program | 237 MiB | 0.2 s, 239 MiB | 0.5 s, 489 MiB |
+
+<!-- /spikes:cost -->
+
+For Covenant, Health and Coffee, the packages are those of the whole project and not only of its downloader. Peak
+memory is for the whole process, and the smallest Python process in the rig is about 30 MiB. The 100 MiB file shows
+who holds a whole file in memory: Covenant, Coffee, Scrapy and Bento do. Time is for one machine, with a server on the
+same machine, and only large differences mean anything.
+
+### Licence and maintenance
+
+All are MIT, BSD-3-Clause or Apache-2.0. Releases in 2026: Airbyte CDK 279, Singer SDK 45, dlt 41, Scrapy 11, Pooch 1.
+Many releases mean active work, and for one maintainer they also mean many updates. The versions are in
+[landscape.md](landscape.md).
+
+## Candidates that were read and not run
+
+No scores, because nothing here was measured. "Not described" means that the pages read don't mention it.
+
+| Criterion | Apache NiFi | Kestra | Dagster | Meltano | Frictionless |
+|---|---|---|---|---|---|
+| A source by configuration | Flows, drawn and exported | YAML | Python, or YAML over a component that you write | YAML, where a tap exists | A descriptor, no collecting |
+| Original bytes | Kept, for as long as the archive's limit allows | A download goes to storage as it is | Whatever your code does | No: records only | Describes a file and leaves it alone (M) |
+| Publisher's rules | Not described | Not described | Your code | Depends on the tap | Not its job |
+| Private address guard | Not described | Not described | Your code | Not described | Not its job |
+| Checkpoint and replay | State for some sources. Replay while the content is kept | Replay from a step, refused if the definition changed | Retry from the failed step | Bookmarks | Not its job |
+| Covenant handoff | A step that we write | A step that we write | Our Python | Not possible without the bytes | Its descriptor can carry a receipt (M) |
+| What must run | Java server, 850 MB | Java, a database, 4 GiB of memory | Web server and daemon | Nothing between runs | Nothing |
+| Licence | Apache-2.0 | Apache-2.0. A secrets manager is paid | Apache-2.0 | MIT | MIT |
+
+**For one maintainer with five small jobs, a server that stays on costs more than the problem it solves.** All four
+would still need our transport, rules and receipts inside them. If the projects outgrow cron and GitHub Actions, Dagster
+or Kestra can start Preamble like any other program.
