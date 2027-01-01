@@ -1,0 +1,169 @@
+{
+ "candidate": "bento",
+ "installed_mib": 236.7,
+ "packages": {},
+ "probes": {
+  "broken_page": {
+   "peak_mib": 238,
+   "requests": 15,
+   "seconds": 10.4,
+   "verdict": "fail",
+   "why": "exit 0 with page 3 of 3 missing, asked 13 times"
+  },
+  "checksum": {
+   "peak_mib": 244,
+   "requests": 1,
+   "seconds": 0.32,
+   "verdict": "fail",
+   "why": "reported success"
+  },
+  "csv_bytes": {
+   "peak_mib": 239,
+   "requests": 1,
+   "seconds": 0.22,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "gzip": {
+   "peak_mib": 238,
+   "requests": 1,
+   "seconds": 0.26,
+   "verdict": "pass",
+   "why": "kept decoded; asked for gzip"
+  },
+  "json_bytes": {
+   "peak_mib": 234,
+   "requests": 1,
+   "seconds": 0.22,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "key_in_header": {
+   "peak_mib": 236,
+   "requests": 4,
+   "seconds": 3.22,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_in_url": {
+   "peak_mib": 234,
+   "requests": 4,
+   "seconds": 3.22,
+   "verdict": "fail",
+   "why": "the key is in its own messages"
+  },
+  "key_on_redirect": {
+   "peak_mib": 234,
+   "requests": 2,
+   "seconds": 0.26,
+   "verdict": "fail",
+   "why": "1 requests to the other host, 1 with the key"
+  },
+  "large": {
+   "peak_mib": 489,
+   "requests": 1,
+   "seconds": 0.52,
+   "verdict": "pass",
+   "why": "100 MiB, checked"
+  },
+  "loop": {
+   "peak_mib": 236,
+   "requests": 903,
+   "seconds": 40.0,
+   "verdict": "fail",
+   "why": "903 requests round a loop of 3, exit -1"
+  },
+  "numbered_pages": {
+   "peak_mib": 236,
+   "requests": 5,
+   "seconds": 0.37,
+   "verdict": "pass",
+   "why": "every page, the same bytes"
+  },
+  "offsite_redirect": {
+   "peak_mib": 234,
+   "requests": 2,
+   "seconds": 0.26,
+   "verdict": "fail",
+   "why": "1 requests to the host that was not approved, exit 0"
+  },
+  "oversize": {
+   "peak_mib": 486,
+   "requests": 1,
+   "seconds": 0.52,
+   "verdict": "fail",
+   "why": "reported success; the publisher sent 64 of 64 MiB, limit 8"
+  },
+  "pace": {
+   "peak_mib": 234,
+   "requests": 3,
+   "seconds": 1.22,
+   "verdict": "pass",
+   "why": "shortest gap 0.50 s, asked for 0.5; 3 requests, exit 0"
+  },
+  "pace_across": {
+   "peak_mib": 235,
+   "requests": 6,
+   "seconds": 1.22,
+   "verdict": "fail",
+   "why": "shortest gap 0.00 s, asked for 0.5; 6 requests, exit 0"
+  },
+  "pages": {
+   "peak_mib": 240,
+   "requests": 4,
+   "seconds": 0.37,
+   "verdict": "pass",
+   "why": "every page, the same bytes"
+  },
+  "private_address": {
+   "verdict": "not run",
+   "why": "the spike runs this tool over plain HTTP on this machine"
+  },
+  "resume": {
+   "peak_mib": 232,
+   "requests": 17,
+   "seconds": 0.16,
+   "verdict": "pass",
+   "why": "asked again for 0 pages it had; the set is whole"
+  },
+  "retry_after": {
+   "peak_mib": 232,
+   "requests": 2,
+   "seconds": 1.22,
+   "verdict": "fail",
+   "why": "asked again after 1.001 s, told to wait 2"
+  },
+  "robots": {
+   "peak_mib": 233,
+   "requests": 2,
+   "seconds": 0.21,
+   "verdict": "fail",
+   "why": "1 disallowed requests, 1 allowed"
+  },
+  "robots_down": {
+   "peak_mib": 233,
+   "requests": 1,
+   "seconds": 0.21,
+   "verdict": "fail",
+   "why": "1 requests without knowing the rules"
+  },
+  "server_error": {
+   "peak_mib": 245,
+   "requests": 4,
+   "seconds": 3.28,
+   "verdict": "fail",
+   "why": "reported success"
+  },
+  "truncated": {
+   "peak_mib": 233,
+   "requests": 1,
+   "seconds": 0.22,
+   "verdict": "fail",
+   "why": "reported success"
+  },
+  "untrusted_tls": {
+   "verdict": "not run",
+   "why": "the spike runs this tool over plain HTTP on this machine"
+  }
+ }
+}

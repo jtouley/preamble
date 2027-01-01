@@ -1,0 +1,324 @@
+{
+ "topic": "storage",
+ "packages": {
+  "fsspec": "2026.9.0",
+  "obstore": "0.12.1",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "open() in place (control)",
+   "check": "atomic_when_writer_killed",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "open() in place (control)",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "fail",
+   "why": "lists ['object']"
+  },
+  {
+   "library": "open() in place (control)",
+   "check": "atomic_when_writer_raises",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "atomic_when_writer_killed",
+   "verdict": "pass",
+   "why": "reader sees nothing; 1 other files left"
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "fail",
+   "why": "lists ['.object.23181.139731205103776.part']; hiding its own staging name is the caller's job"
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "atomic_when_writer_raises",
+   "verdict": "pass",
+   "why": "reader sees nothing; 0 other files left"
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "pass",
+   "why": "0 of 100 rounds let two writers both succeed",
+   "value": 0
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "fsync_before_success",
+   "verdict": "pass",
+   "why": "2 fsync calls seen by strace (a file and its folder are 2)",
+   "value": 2
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "peak RSS grew 2.0 MiB",
+   "value": 2.0
+  },
+  {
+   "library": "pathlib + os.replace",
+   "check": "stream_100MiB_put_if_absent",
+   "verdict": "pass",
+   "why": "peak RSS grew 2.0 MiB",
+   "value": 2.0
+  },
+  {
+   "library": "fsspec local",
+   "check": "atomic_when_writer_killed",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "fsspec local",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "fail",
+   "why": "lists ['object']"
+  },
+  {
+   "library": "fsspec local",
+   "check": "atomic_when_writer_raises",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "fsspec local",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "fsspec local",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "fail",
+   "why": "87 of 100 rounds let two writers both succeed",
+   "value": 87
+  },
+  {
+   "library": "fsspec local",
+   "check": "fsync_before_success",
+   "verdict": "fail",
+   "why": "0 fsync calls seen by strace (a file and its folder are 2)",
+   "value": 0
+  },
+  {
+   "library": "fsspec local",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "peak RSS grew 1.9 MiB",
+   "value": 1.9
+  },
+  {
+   "library": "fsspec local",
+   "check": "stream_100MiB_put_if_absent",
+   "verdict": "fail",
+   "why": "peak RSS grew 200.3 MiB",
+   "value": 200.3
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "atomic_when_writer_killed",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "fail",
+   "why": "lists ['object']"
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "atomic_when_writer_raises",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "pass",
+   "why": "0 of 100 rounds let two writers both succeed",
+   "value": 0
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "fsync_before_success",
+   "verdict": "fail",
+   "why": "0 fsync calls seen by strace (a file and its folder are 2)",
+   "value": 0
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "peak RSS grew 1.8 MiB",
+   "value": 1.8
+  },
+  {
+   "library": "fsspec local, open('xb')",
+   "check": "stream_100MiB_put_if_absent",
+   "verdict": "pass",
+   "why": "peak RSS grew 1.9 MiB",
+   "value": 1.9
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "atomic_when_writer_killed",
+   "verdict": "pass",
+   "why": "reader sees nothing; 0 other files left"
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "pass",
+   "why": "lists []"
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "atomic_when_writer_raises",
+   "verdict": "pass",
+   "why": "reader sees nothing; 0 other files left"
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "staging_on_the_target_filesystem",
+   "verdict": "fail",
+   "why": "read, not measured (implementations/local.py): the staging file is mkstemp() in the system temp folder, so to another filesystem the final move is a copy"
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "fsync_before_success",
+   "verdict": "fail",
+   "why": "0 fsync calls seen by strace (a file and its folder are 2)",
+   "value": 0
+  },
+  {
+   "library": "fsspec local, in a transaction",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "peak RSS grew 1.9 MiB",
+   "value": 1.9
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "atomic_when_writer_killed",
+   "verdict": "pass",
+   "why": "reader sees nothing; 1 other files left"
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "listing_after_kill_shows_only_objects",
+   "verdict": "pass",
+   "why": "lists []"
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "atomic_when_writer_raises",
+   "verdict": "pass",
+   "why": "reader sees nothing; 0 other files left"
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "pass",
+   "why": "0 of 100 rounds let two writers both succeed",
+   "value": 0
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "fsync_before_success",
+   "verdict": "fail",
+   "why": "0 fsync calls seen by strace (a file and its folder are 2)",
+   "value": 0
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "peak RSS grew 42.4 MiB",
+   "value": 42.4
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "stream_100MiB_put_if_absent",
+   "verdict": "fail",
+   "why": "peak RSS grew 101.5 MiB",
+   "value": 101.5
+  },
+  {
+   "library": "fsspec memory",
+   "check": "atomic_when_writer_raises",
+   "verdict": "fail",
+   "why": "reader sees a partial object of 20 of 40 MiB; 0 other files left"
+  },
+  {
+   "library": "fsspec memory",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "fsspec memory",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "pass",
+   "why": "0 of 100 rounds let two writers both succeed",
+   "value": 0
+  },
+  {
+   "library": "obstore MemoryStore",
+   "check": "atomic_when_writer_raises",
+   "verdict": "pass",
+   "why": "reader sees nothing; 0 other files left"
+  },
+  {
+   "library": "obstore MemoryStore",
+   "check": "put_if_absent_refuses_an_existing_key",
+   "verdict": "pass",
+   "why": "one after the other"
+  },
+  {
+   "library": "obstore MemoryStore",
+   "check": "put_if_absent_under_8_threads",
+   "verdict": "pass",
+   "why": "0 of 100 rounds let two writers both succeed",
+   "value": 0
+  },
+  {
+   "library": "fsspec local",
+   "check": "s3_conditional_writes",
+   "verdict": "n/a",
+   "why": "read from the source, not measured (s3fs 2026.9.0, obstore 0.12.1): s3fs (the S3 side of fsspec): pipe_file(mode='create') and open('xb') send IfNoneMatch='*'; its docstring says that is only known to work on AWS S3; it also sends IfMatch"
+  },
+  {
+   "library": "obstore LocalStore",
+   "check": "s3_conditional_writes",
+   "verdict": "n/a",
+   "why": "read from the source, not measured (s3fs 2026.9.0, obstore 0.12.1): put(mode='create') is a precondition; mode={'e_tag':...} updates only a matching version; S3Store settings conditional_put and copy_if_not_exists"
+  }
+ ]
+}

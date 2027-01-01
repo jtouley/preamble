@@ -1,0 +1,498 @@
+{
+ "topic": "robots",
+ "packages": {
+  "protego": "0.7.0",
+  "coffeedata": "0.1.0",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "protego",
+   "check": "longest_match_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "longest_disallow_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "tie_goes_to_allow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "star_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "protego",
+   "check": "dollar_anchor",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "protego",
+   "check": "encoded_star_and_dollar",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "protego",
+   "check": "non_ascii_pattern",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "encoded_unreserved",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "hex_case",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "encoded_slash_is_not_slash",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "byte_order_mark",
+   "verdict": "fail",
+   "why": "RFC 9309 2.3 (UTF-8; a BOM is not mentioned): /x should be refused"
+  },
+  {
+   "library": "protego",
+   "check": "groups_for_one_agent_merge",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "protego",
+   "check": "own_group_replaces_star",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "protego",
+   "check": "token_case_insensitive",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "protego",
+   "check": "part_of_a_token_is_another_agent",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "protego",
+   "check": "blank_line_inside_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (ABNF allows empty lines)"
+  },
+  {
+   "library": "protego",
+   "check": "other_record_keeps_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.4"
+  },
+  {
+   "library": "protego",
+   "check": "empty_disallow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (empty-pattern)"
+  },
+  {
+   "library": "protego",
+   "check": "query_with_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2, 2.2.3"
+  },
+  {
+   "library": "protego",
+   "check": "query_literal",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "robots_txt_always_allowed",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "protego",
+   "check": "crawl_delay",
+   "verdict": "pass",
+   "why": "a delay of 2.5; not in RFC 9309 (2.2.4 allows extra records)",
+   "value": 2.5
+  },
+  {
+   "library": "protego",
+   "check": "crawl_delay_whole_number",
+   "verdict": "pass",
+   "why": "a delay of 2",
+   "value": 2.0
+  },
+  {
+   "library": "protego",
+   "check": "backtracking_8_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00028
+  },
+  {
+   "library": "protego",
+   "check": "backtracking_12_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00034
+  },
+  {
+   "library": "protego",
+   "check": "file_500KB",
+   "verdict": "pass",
+   "why": "RFC 9309 2.5: 531 KiB; last rule read; parse 0.03 s, then 0.05 ms per question",
+   "value": 0.032
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "longest_match_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "longest_disallow_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "tie_goes_to_allow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "star_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "dollar_anchor",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "encoded_star_and_dollar",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "non_ascii_pattern",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "encoded_unreserved",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "hex_case",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "encoded_slash_is_not_slash",
+   "verdict": "fail",
+   "why": "RFC 9309 2.2.2: /a/b should be allowed"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "byte_order_mark",
+   "verdict": "fail",
+   "why": "RFC 9309 2.3 (UTF-8; a BOM is not mentioned): /x should be refused"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "groups_for_one_agent_merge",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "own_group_replaces_star",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "token_case_insensitive",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "part_of_a_token_is_another_agent",
+   "verdict": "fail",
+   "why": "RFC 9309 2.2.1: /q should be allowed"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "blank_line_inside_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (ABNF allows empty lines)"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "other_record_keeps_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.4"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "empty_disallow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (empty-pattern)"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "query_with_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2, 2.2.3"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "query_literal",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "robots_txt_always_allowed",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "crawl_delay",
+   "verdict": "fail",
+   "why": "a delay of 2.5; not in RFC 9309 (2.2.4 allows extra records)"
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "crawl_delay_whole_number",
+   "verdict": "pass",
+   "why": "a delay of 2",
+   "value": 2
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "backtracking_8_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00061
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "backtracking_12_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00062
+  },
+  {
+   "library": "urllib.robotparser",
+   "check": "file_500KB",
+   "verdict": "pass",
+   "why": "RFC 9309 2.5: 531 KiB; last rule read; parse 0.05 s, then 0.74 ms per question",
+   "value": 0.046
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "longest_match_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "longest_disallow_wins",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "tie_goes_to_allow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "star_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "dollar_anchor",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "encoded_star_and_dollar",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.3"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "non_ascii_pattern",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "encoded_unreserved",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "hex_case",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "encoded_slash_is_not_slash",
+   "verdict": "fail",
+   "why": "RFC 9309 2.2.2: /a/b should be allowed"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "byte_order_mark",
+   "verdict": "pass",
+   "why": "RFC 9309 2.3 (UTF-8; a BOM is not mentioned)"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "groups_for_one_agent_merge",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "own_group_replaces_star",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "token_case_insensitive",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "part_of_a_token_is_another_agent",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.1"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "blank_line_inside_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (ABNF allows empty lines)"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "other_record_keeps_group",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.4"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "empty_disallow",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2 (empty-pattern)"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "query_with_wildcard",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2, 2.2.3"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "query_literal",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "robots_txt_always_allowed",
+   "verdict": "pass",
+   "why": "RFC 9309 2.2.2"
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "crawl_delay",
+   "verdict": "pass",
+   "why": "a delay of 2.5; not in RFC 9309 (2.2.4 allows extra records)",
+   "value": 2.5
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "crawl_delay_whole_number",
+   "verdict": "pass",
+   "why": "a delay of 2",
+   "value": 2.0
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "backtracking_8_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00037
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "backtracking_12_wildcards",
+   "verdict": "pass",
+   "why": "200-character path, allowed=True",
+   "value": 0.00031
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "file_500KB",
+   "verdict": "pass",
+   "why": "RFC 9309 2.5: 531 KiB; last rule read; parse 0.03 s, then 2.62 ms per question",
+   "value": 0.031
+  },
+  {
+   "library": "coffeedata.RobotsRules",
+   "check": "token_is_an_argument",
+   "verdict": "fail",
+   "why": "ROBOTS_TOKENS is a module constant; every case above had to use that token"
+  }
+ ]
+}

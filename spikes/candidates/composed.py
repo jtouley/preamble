@@ -1,0 +1,46 @@
+# /// script
+# requires-python = "==3.13.*"
+# dependencies = ["httpcore2==2.18.4", "protego==0.7.0", "pydantic==2.14.4", "pyyaml==6.0.5"]
+# ///
+"""A thin factory over maintained libraries (spikes/composed): each task becomes a YAML project file, and nothing else.
+
+Written for this assessment by the same hands that wrote the questions, so its passes show that the design can be
+met, and not that it is better tested than the tools beside it.
+"""
+
+from spikes.common.candidate import Task, each, run
+
+
+def handle(task: Task) -> None:
+    import yaml
+
+    from spikes.composed.config import load, plan
+    from spikes.composed.engine import Runner
+
+    pages = {
+        "get": {"type": "single"},
+        "link": {"type": "link", "field": task.link},
+        "number": {"type": "number", "parameter": task.param, "items": task.items},
+    }[task.op]
+    policy = {
+        "hosts": task.hosts,
+        "max_bytes": task.max_bytes,
+        "interval_s": task.interval_s,
+        "robots": task.robots,
+    }
+    sources = {
+        f"source-{n}": {
+            "url": url, "headers": task.headers, "secret_headers": task.secret_headers,
+            "pages": pages, "sha256": task.sha256,
+        }
+        for n, url in enumerate(task.urls)
+    }  # fmt: skip
+    project = load(yaml.safe_dump({
+        "version": 1, "name": "spike", "user_agent": task.user_agent, "policy": policy, "sources": sources,
+    }))  # fmt: skip
+    runner = Runner(task.state, task.out)
+    each(list(sources), lambda name: runner.run(plan(project, name), "run-1"))
+
+
+if __name__ == "__main__":
+    run(handle)

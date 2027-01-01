@@ -1,0 +1,180 @@
+{
+ "topic": "descriptor",
+ "packages": {
+  "frictionless": "5.21.0",
+  "bagit": "1.9.0",
+  "pydantic": "2.14.4",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "frictionless",
+   "check": "altered_byte_caught",
+   "verdict": "pass",
+   "why": "table task, rows read: 400, errors ['hash-count']"
+  },
+  {
+   "library": "frictionless",
+   "check": "checks_without_reading_a_table",
+   "verdict": "fail",
+   "why": "table task, rows read: 400, errors []"
+  },
+  {
+   "library": "frictionless",
+   "check": "payload_unchanged",
+   "verdict": "pass",
+   "why": "the file stays where and as it was"
+  },
+  {
+   "library": "frictionless",
+   "check": "notices_an_unlisted_file",
+   "verdict": "fail",
+   "why": "a second file beside the listed one"
+  },
+  {
+   "library": "frictionless, type=file",
+   "check": "altered_byte_caught",
+   "verdict": "pass",
+   "why": "file task, rows read: none, errors ['hash-count']"
+  },
+  {
+   "library": "frictionless, type=file",
+   "check": "checks_without_reading_a_table",
+   "verdict": "pass",
+   "why": "file task, rows read: none, errors []"
+  },
+  {
+   "library": "frictionless, type=file",
+   "check": "payload_unchanged",
+   "verdict": "pass",
+   "why": "the file stays where and as it was"
+  },
+  {
+   "library": "frictionless, type=file",
+   "check": "notices_an_unlisted_file",
+   "verdict": "fail",
+   "why": "a second file beside the listed one"
+  },
+  {
+   "library": "frictionless",
+   "check": "carries_the_receipt",
+   "verdict": "pass",
+   "why": "per resource, custom properties kept through a load; lost: none"
+  },
+  {
+   "library": "bagit",
+   "check": "bag_info_labels_round_trip",
+   "verdict": "fail",
+   "why": "lost: ['preamble:etag', 'preamble:fetched_at']; read back as ['etag: abc', 'fetched_at: 2027-01-01T00:00:00Z'] under 'preamble'"
+  },
+  {
+   "library": "bagit",
+   "check": "carries_the_receipt",
+   "verdict": "fail",
+   "why": "path and hash per file; size only as a total (Payload-Oxum 13774.1); sources, licenses and custom properties only for the whole bag (manifest as expected: True)"
+  },
+  {
+   "library": "bagit",
+   "check": "payload_unchanged",
+   "verdict": "fail",
+   "why": "same bytes, but make_bag moved the file into data/ (moved: True)"
+  },
+  {
+   "library": "bagit",
+   "check": "notices_an_unlisted_file",
+   "verdict": "pass",
+   "why": "a second file in data/"
+  },
+  {
+   "library": "bagit",
+   "check": "altered_byte_caught",
+   "verdict": "pass",
+   "why": "Bag.is_valid(); hashes only"
+  },
+  {
+   "library": "bagit",
+   "check": "checks_without_reading_a_table",
+   "verdict": "pass",
+   "why": "it never parses a payload"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "payload_unchanged",
+   "verdict": "pass",
+   "why": "written beside the file"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "altered_byte_caught",
+   "verdict": "pass",
+   "why": "verify()"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "checks_without_reading_a_table",
+   "verdict": "pass",
+   "why": "it never parses a payload"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "carries_the_receipt",
+   "verdict": "pass",
+   "why": "the model is the receipt"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "notices_an_unlisted_file",
+   "verdict": "fail",
+   "why": "it looks at its own file only"
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of _receipt.py",
+   "value": 28
+  },
+  {
+   "library": "frictionless",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "distributions it pulls in: ['annotated-doc', 'annotated-types', 'attrs', 'certifi', 'chardet', 'charset-normalizer', 'humanize', 'idna', 'isodate', 'jinja2', 'jsonschema', 'jsonschema-specifications', 'markdown-it-py', 'marko', 'markupsafe', 'mdurl', 'petl', 'pydantic', 'pydantic-core', 'pygments', 'python-dateutil', 'python-slugify', 'pyyaml', 'referencing', 'requests', 'rfc3986', 'rich', 'rpds-py', 'shellingham', 'simpleeval', 'tabulate', 'text-unidecode', 'typer', 'typing-extensions', 'typing-inspection', 'tzdata', 'urllib3', 'validators']",
+   "value": 38
+  },
+  {
+   "library": "frictionless",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 154.2
+  },
+  {
+   "library": "bagit",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "distributions it pulls in: []",
+   "value": 0
+  },
+  {
+   "library": "bagit",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 48.2
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "distributions it pulls in: ['annotated-types', 'pydantic-core', 'typing-extensions', 'typing-inspection']",
+   "value": 4
+  },
+  {
+   "library": "pydantic receipt",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 63.4
+  }
+ ]
+}

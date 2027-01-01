@@ -1,0 +1,13 @@
+# Two more sources, of two more shapes. Adding them takes this file and no Python.
+profiles:
+  open-data: {hosts: [health.example], interval_s: 0.1, robots: true}
+  storefront: {hosts: [shop.example], interval_s: 0.2, robots: true, max_pages: 10}
+sources:
+  health-feed:
+    profile: open-data
+    url: https://health.example/odata/Good
+    pages: {type: link, field: "@odata.nextLink"}
+  shop-products:
+    profile: storefront
+    url: https://shop.example/products.json
+    pages: {type: number, parameter: page, items: products}

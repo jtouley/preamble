@@ -1,0 +1,377 @@
+{
+ "topic": "retry",
+ "packages": {
+  "tenacity": "9.2.1",
+  "stamina": "26.2.0",
+  "urllib3": "2.8.1",
+  "httpx-retries": "0.6.0",
+  "httpx": "0.28.1",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "tenacity settings only",
+   "check": "retry_after_seconds",
+   "verdict": "fail",
+   "why": "told 7 s; 2 requests, waited 0.15 s"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "retry_after_http_date",
+   "verdict": "fail",
+   "why": "told a date 30 s ahead; 2 requests, waited 0.24 s"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "long_wait_gives_up",
+   "verdict": "fail",
+   "why": "told 3600 s, cap 60: 4 requests, waits [0, 1, 2]"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "total_budget",
+   "verdict": "fail",
+   "why": "told 20 s each time, budget 50: 4 requests, waits [0.5, 1.6, 2.9]"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.01..3.99 s over 100 runs (full jitter reaches down to 0); longest first wait 1.00 s"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "tenacity settings only",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "retry_after_seconds",
+   "verdict": "fail",
+   "why": "told 7 s; 2 requests, waited 1.37 s"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "retry_after_http_date",
+   "verdict": "fail",
+   "why": "told a date 30 s ahead; 2 requests, waited 1.93 s"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "long_wait_gives_up",
+   "verdict": "fail",
+   "why": "told 3600 s, cap 60: 4 requests, waits [2, 2, 5]"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "total_budget",
+   "verdict": "fail",
+   "why": "told 20 s each time, budget 50: 4 requests, waits [1.7, 2.3, 4.6]"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "full_jitter",
+   "verdict": "fail",
+   "why": "base 1 s: third wait in 4.02..4.98 s over 100 runs (full jitter reaches down to 0); longest first wait 2.00 s"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "stamina settings only",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.26 s"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "long_wait_gives_up",
+   "verdict": "fail",
+   "why": "told 3600 s, cap 60: 2 requests, waits [50]"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "total_budget",
+   "verdict": "fail",
+   "why": "told 20 s each time, budget 50: 4 requests, waits [20.0, 20.0, 10.0]"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.04..7.93 s over 100 runs (full jitter reaches down to 0); longest first wait 1.97 s"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "httpx-retries settings only",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.9 s"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "long_wait_gives_up",
+   "verdict": "fail",
+   "why": "told 3600 s, cap 60: 4 requests, waits [60, 60, 60]"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "total_budget",
+   "verdict": "fail",
+   "why": "told 20 s each time, budget 50: 4 requests, waits [20.0, 20.0, 20.0]"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "full_jitter",
+   "verdict": "fail",
+   "why": "base 1 s: third wait in 4.01..4.99 s over 100 runs (full jitter reaches down to 0); longest first wait 0.00 s"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "urllib3.Retry settings only",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.73 s"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "long_wait_gives_up",
+   "verdict": "pass",
+   "why": "told 3600 s, cap 60: 1 requests, waits []"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "total_budget",
+   "verdict": "pass",
+   "why": "told 20 s each time, budget 50: 3 requests, waits [20.0, 20.0]"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.11..3.95 s over 100 runs (full jitter reaches down to 0); longest first wait 1.00 s"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "tenacity + glue",
+   "check": "glue_lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of the adapter",
+   "value": 15
+  },
+  {
+   "library": "stamina + glue",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.42 s"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "long_wait_gives_up",
+   "verdict": "pass",
+   "why": "told 3600 s, cap 60: 1 requests, waits []"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "total_budget",
+   "verdict": "pass",
+   "why": "told 20 s each time, budget 50: 3 requests, waits [20.0, 20.0]"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.01..3.98 s over 100 runs (full jitter reaches down to 0); longest first wait 0.99 s"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "stamina + glue",
+   "check": "glue_lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of the adapter",
+   "value": 20
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.12 s"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "long_wait_gives_up",
+   "verdict": "pass",
+   "why": "told 3600 s, cap 60: 1 requests, waits []"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "total_budget",
+   "verdict": "pass",
+   "why": "told 20 s each time, budget 50: 3 requests, waits [20.0, 20.0]"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.08..7.85 s over 100 runs (full jitter reaches down to 0); longest first wait 1.98 s"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "httpx-retries + glue",
+   "check": "glue_lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of the adapter",
+   "value": 13
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "retry_after_seconds",
+   "verdict": "pass",
+   "why": "told 7 s; 2 requests, waited 7.0 s"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "retry_after_http_date",
+   "verdict": "pass",
+   "why": "told a date 30 s ahead; 2 requests, waited 29.77 s"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "long_wait_gives_up",
+   "verdict": "pass",
+   "why": "told 3600 s, cap 60: 1 requests, waits []"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "total_budget",
+   "verdict": "pass",
+   "why": "told 20 s each time, budget 50: 3 requests, waits [20.0, 20.0]"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "full_jitter",
+   "verdict": "pass",
+   "why": "base 1 s: third wait in 0.00..4.00 s over 100 runs (full jitter reaches down to 0); longest first wait 0.00 s"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "post_sent_once",
+   "verdict": "pass",
+   "why": "1 requests"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "paid_get_can_be_sent_once",
+   "verdict": "pass",
+   "why": "1 requests, opted out per call"
+  },
+  {
+   "library": "urllib3.Retry + glue",
+   "check": "glue_lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of the adapter",
+   "value": 17
+  }
+ ]
+}

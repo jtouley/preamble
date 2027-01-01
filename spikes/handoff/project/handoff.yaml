@@ -1,0 +1,7 @@
+version: 1
+bindings:
+  - source: shop-orders
+    consumer: covenant
+    partition_by: [as_of]
+    media_types: [text/csv]
+    contract_ref: orders

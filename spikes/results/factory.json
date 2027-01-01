@@ -1,0 +1,94 @@
+{
+ "packages": {
+  "httpcore2": "2.18.4",
+  "protego": "0.7.0",
+  "pydantic": "2.14.4",
+  "pyyaml": "6.0.5"
+ },
+ "checks": [
+  {
+   "name": "config_only",
+   "question": "Do two sources of two other shapes need only configuration?",
+   "verdict": "pass",
+   "why": "13 lines of YAML, no Python; 8 parts, each as sent"
+  },
+  {
+   "name": "shape_offset",
+   "question": "Are pages of the shape `offset` read to the end, once each?",
+   "verdict": "pass",
+   "why": "3 pages, 25 rows"
+  },
+  {
+   "name": "shape_cursor",
+   "question": "Are pages of the shape `cursor` read to the end, once each?",
+   "verdict": "pass",
+   "why": "3 pages, 3 rows"
+  },
+  {
+   "name": "same_run_twice",
+   "question": "Is the same run asked for twice answered without a request?",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "name": "digest_stable",
+   "question": "Does adding sources leave another source's plan digest alone?",
+   "verdict": "pass",
+   "why": "1 digest"
+  },
+  {
+   "name": "digest_moves",
+   "question": "Does a changed address change it?",
+   "verdict": "pass",
+   "why": "a new digest"
+  },
+  {
+   "name": "plan_names_secrets",
+   "question": "Does a plan name a secret's variable and never its value?",
+   "verdict": "pass",
+   "why": "the name alone"
+  },
+  {
+   "name": "policy_tightens",
+   "question": "Can a source lift the project's limits?",
+   "verdict": "pass",
+   "why": "still 104857600 bytes and 0.1 s"
+  },
+  {
+   "name": "other_host",
+   "question": "Is a host outside the project's refused before a request?",
+   "verdict": "pass",
+   "why": "health-feed: its host is not in the hosts the configuration allows"
+  },
+  {
+   "name": "unknown_key",
+   "question": "Is a misspelt key refused?",
+   "verdict": "pass",
+   "why": "1 validation error for Project profiles.open-data.robot Extra inputs are not permitted [type=extra_forbidden] For further information visit https://errors.pydan"
+  },
+  {
+   "name": "no_copy_allowed",
+   "question": "Is a source that may not be stored refused before a request?",
+   "verdict": "pass",
+   "why": "health-feed: its publisher's terms allow no stored copy"
+  },
+  {
+   "name": "key_in_address",
+   "question": "Is a key written into an address refused?",
+   "verdict": "pass",
+   "why": "1 validation error for Project sources.health-feed Value error, the address carries a credential; name an environment variable instead [type=value_error] For fu"
+  },
+  {
+   "name": "twice_in_yaml",
+   "question": "Is a YAML key given twice refused?",
+   "verdict": "pass",
+   "why": "['name'] stands here twice in \"<unicode string>\", line 1, column 1: name: spike ^"
+  },
+  {
+   "name": "crash_before_checkpoint",
+   "question": "Killed after the bytes and before the checkpoint, does the next run finish?",
+   "verdict": "pass",
+   "why": "3 requests before the kill; 1 page asked for twice"
+  }
+ ]
+}

@@ -1,0 +1,196 @@
+{
+ "topic": "transport_httpx2",
+ "packages": {
+  "httpx2": "2.18.4",
+  "httpcore2": "2.18.4",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "httpx2 control: check, then connect by name",
+   "check": "dns_rebinding",
+   "verdict": "fail",
+   "why": "1 connects to the private address"
+  },
+  {
+   "library": "httpx2 control: .content",
+   "check": "stream_100MiB",
+   "verdict": "fail",
+   "why": "100 MiB held, peak RSS grew 201.8 MiB"
+  },
+  {
+   "library": "ipaddress is_global (the guard's test)",
+   "check": "covers_every_non_public_address",
+   "verdict": "fail",
+   "why": "called global: ['224.0.0.1', '64:ff9b::a00:5'] (multicast; NAT64 form of 10.0.0.5)"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "public_seam",
+   "verdict": "fail",
+   "why": "private attribute"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "private_refused",
+   "verdict": "pass",
+   "why": "name and literal IP; 0 connects",
+   "value": "spikes.libraries._transport.Refused"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "dns_rebinding",
+   "verdict": "pass",
+   "why": "0 private connects, request ok=True"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "tls_against_name",
+   "verdict": "pass",
+   "why": "SNI ['facts.example'], Host ['facts.example'], uncertified name: httpx2.ConnectError"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "pool_not_shared_across_names",
+   "verdict": "pass",
+   "why": "second name on the same address: refused (httpx2.ConnectError)"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "100 MiB read, peak RSS grew 2.0 MiB",
+   "value": 2.0
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "redirects_off_by_default",
+   "verdict": "pass",
+   "why": "status 302, 0 requests to the other host"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "api_key_dropped_cross_origin",
+   "verdict": "fail",
+   "why": "X-Api-Key survives (1 requests)"
+  },
+  {
+   "library": "httpx2 private _pool._network_backend",
+   "check": "query_not_in_errors_or_logs",
+   "verdict": "fail",
+   "why": "query key found in: ['exception', 'log httpx2']"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "public_seam",
+   "verdict": "pass",
+   "why": "httpcore2.ConnectionPool(network_backend=) under a BaseTransport; its errors stay httpcore's"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "private_refused",
+   "verdict": "pass",
+   "why": "name and literal IP; 0 connects",
+   "value": "spikes.libraries._transport.Refused"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "dns_rebinding",
+   "verdict": "pass",
+   "why": "0 private connects, request ok=True"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "tls_against_name",
+   "verdict": "pass",
+   "why": "SNI ['facts.example'], Host ['facts.example'], uncertified name: httpcore2.ConnectError"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "pool_not_shared_across_names",
+   "verdict": "pass",
+   "why": "second name on the same address: refused (httpcore2.ConnectError)"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "100 MiB read, peak RSS grew 2.8 MiB",
+   "value": 2.8
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "redirects_off_by_default",
+   "verdict": "pass",
+   "why": "status 302, 0 requests to the other host"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "api_key_dropped_cross_origin",
+   "verdict": "fail",
+   "why": "X-Api-Key survives (1 requests)"
+  },
+  {
+   "library": "httpx2 httpcore2 network_backend + custom transport",
+   "check": "query_not_in_errors_or_logs",
+   "verdict": "fail",
+   "why": "query key found in: ['exception', 'log httpx2']"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "public_seam",
+   "verdict": "pass",
+   "why": "BaseTransport subclass and the sni_hostname request extension"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "private_refused",
+   "verdict": "pass",
+   "why": "name and literal IP; 0 connects",
+   "value": "spikes.libraries._transport.Refused"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "dns_rebinding",
+   "verdict": "pass",
+   "why": "0 private connects, request ok=True"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "tls_against_name",
+   "verdict": "pass",
+   "why": "SNI ['facts.example'], Host ['facts.example'], uncertified name: httpx2.ConnectError"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "pool_not_shared_across_names",
+   "verdict": "fail",
+   "why": "second name on the same address: served over the first name's TLS session"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "stream_100MiB",
+   "verdict": "pass",
+   "why": "100 MiB read, peak RSS grew 2.7 MiB",
+   "value": 2.7
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "redirects_off_by_default",
+   "verdict": "pass",
+   "why": "status 302, 0 requests to the other host"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "api_key_dropped_cross_origin",
+   "verdict": "fail",
+   "why": "X-Api-Key survives (1 requests)"
+  },
+  {
+   "library": "httpx2 rewrite URL to the address + sni_hostname",
+   "check": "query_not_in_errors_or_logs",
+   "verdict": "fail",
+   "why": "query key found in: ['exception', 'log httpx2']"
+  }
+ ]
+}

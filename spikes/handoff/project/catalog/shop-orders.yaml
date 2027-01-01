@@ -1,0 +1,7 @@
+# Synthetic. Nothing is ever requested from this address.
+id: shop-orders
+title: Synthetic orders, one file a month
+endpoint_template: https://shop.example/exports/orders-{period}.csv
+adapter: preamble_receipt
+source: {format: csv}
+judged: true

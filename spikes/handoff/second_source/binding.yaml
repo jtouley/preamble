@@ -1,0 +1,5 @@
+  - source: stations
+    consumer: covenant
+    partition_by: [as_of]
+    media_types: [application/x-ndjson]
+    contract_ref: stations

@@ -1,0 +1,6 @@
+# Synthetic. A different format and different columns from shop-orders.
+id: stations
+title: Synthetic weather stations, one list replaced in place
+endpoint_template: https://health.example/stations.jsonl
+adapter: preamble_receipt
+source: {format: jsonl}

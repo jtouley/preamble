@@ -1,0 +1,314 @@
+{
+ "topic": "config",
+ "packages": {
+  "pydantic": "2.14.4",
+  "jsonschema": "4.26.0",
+  "msgspec": "0.23.0",
+  "pyyaml": "6.0.5",
+  "ruamel.yaml": "0.19.1",
+  "strictyaml": "1.7.3",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "pydantic",
+   "check": "accepts_the_good_catalog",
+   "verdict": "pass",
+   "why": ""
+  },
+  {
+   "library": "pydantic",
+   "check": "unknown_key_refused",
+   "verdict": "pass",
+   "why": "1 validation error for Catalog sources.1.paged.retires Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int] For further information visit https://errors.pydantic.dev/2."
+  },
+  {
+   "library": "pydantic",
+   "check": "unknown_component_named",
+   "verdict": "pass",
+   "why": "1 validation error for Catalog sources.0 Input tag 'ftp' found using 'component' does not match any of the expected tags: 'http_get', 'paged' [type=union_tag_invalid, input_value={'component': 'ftp', "
+  },
+  {
+   "library": "pydantic",
+   "check": "error_has_the_path_to_the_value",
+   "verdict": "pass",
+   "why": "1 validation error for Catalog sources.1.http_get.interval_s Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='soon', input_type=str] For further information visit https://errors.pydantic.d"
+  },
+  {
+   "library": "pydantic",
+   "check": "reports_every_error",
+   "verdict": "pass",
+   "why": "2 validation errors for Catalog sources.0.http_get.url Input should be a valid string [type=string_type, input_value=1, input_type=int] For further information visit https://errors.pydantic.dev/2.14/v/string_type sources.1.paged.next Input "
+  },
+  {
+   "library": "pydantic",
+   "check": "string_not_taken_for_a_number",
+   "verdict": "fail",
+   "why": "accepted '1' for a number by default"
+  },
+  {
+   "library": "pydantic",
+   "check": "json_schema_export",
+   "verdict": "pass",
+   "why": "the exported schema accepts the good catalog and refuses an unknown key"
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "accepts_the_good_catalog",
+   "verdict": "pass",
+   "why": ""
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "unknown_key_refused",
+   "verdict": "pass",
+   "why": "$.sources[1]: {'component': 'paged', 'id': 'b', 'url': 'https://health.example/b', 'next': '@odata.nextLink', 'retires': 3} is not valid under any of the given schemas"
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "unknown_component_named",
+   "verdict": "fail",
+   "why": "$.sources[0]: {'component': 'ftp', 'id': 'a', 'url': 'https://facts.example/a', 'interval_s': 1} is not valid under any of the given schemas"
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "error_has_the_path_to_the_value",
+   "verdict": "fail",
+   "why": "$.sources[1]: {'component': 'http_get', 'id': 'c', 'url': 'https://facts.example/a', 'interval_s': 'soon'} is not valid under any of the given schemas"
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "reports_every_error",
+   "verdict": "pass",
+   "why": "$.sources[0]: {'component': 'http_get', 'id': 'a', 'url': 1, 'interval_s': 1} is not valid under any of the given schemas; $.sources[1]: {'component': 'paged', 'id': 'b', 'url': 'https://health.example/b', 'next': 2} is not valid under any "
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "string_not_taken_for_a_number",
+   "verdict": "pass",
+   "why": "refused"
+  },
+  {
+   "library": "jsonschema oneOf",
+   "check": "json_schema_export",
+   "verdict": "pass",
+   "why": "the exported schema accepts the good catalog and refuses an unknown key"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "accepts_the_good_catalog",
+   "verdict": "pass",
+   "why": ""
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "unknown_key_refused",
+   "verdict": "pass",
+   "why": "$.sources[1]: Additional properties are not allowed ('retires' was unexpected)"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "unknown_component_named",
+   "verdict": "pass",
+   "why": "$.sources[0].component: 'ftp' is not one of ['http_get', 'paged']"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "error_has_the_path_to_the_value",
+   "verdict": "pass",
+   "why": "$.sources[1].interval_s: 'soon' is not of type 'number'"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "reports_every_error",
+   "verdict": "pass",
+   "why": "$.sources[0].url: 1 is not of type 'string'; $.sources[1].next: 2 is not of type 'string'"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "string_not_taken_for_a_number",
+   "verdict": "pass",
+   "why": "refused"
+  },
+  {
+   "library": "jsonschema if/then",
+   "check": "json_schema_export",
+   "verdict": "pass",
+   "why": "the exported schema accepts the good catalog and refuses an unknown key"
+  },
+  {
+   "library": "msgspec",
+   "check": "accepts_the_good_catalog",
+   "verdict": "pass",
+   "why": ""
+  },
+  {
+   "library": "msgspec",
+   "check": "unknown_key_refused",
+   "verdict": "pass",
+   "why": "Object contains unknown field `retires` - at `$.sources[1]`"
+  },
+  {
+   "library": "msgspec",
+   "check": "unknown_component_named",
+   "verdict": "pass",
+   "why": "Invalid value 'ftp' - at `$.sources[0].component`"
+  },
+  {
+   "library": "msgspec",
+   "check": "error_has_the_path_to_the_value",
+   "verdict": "pass",
+   "why": "Expected `float`, got `str` - at `$.sources[1].interval_s`"
+  },
+  {
+   "library": "msgspec",
+   "check": "reports_every_error",
+   "verdict": "fail",
+   "why": "Expected `str`, got `int` - at `$.sources[0].url`"
+  },
+  {
+   "library": "msgspec",
+   "check": "string_not_taken_for_a_number",
+   "verdict": "pass",
+   "why": "refused"
+  },
+  {
+   "library": "msgspec",
+   "check": "json_schema_export",
+   "verdict": "pass",
+   "why": "the exported schema accepts the good catalog and refuses an unknown key"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "duplicate_keys_refused",
+   "verdict": "fail",
+   "why": "the second value silently won"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "no_on_dates_stay_strings",
+   "verdict": "fail",
+   "why": "{'a': False, 'b': True, 'c': datetime.date(2026, 1, 1), 'd': 8}"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "anchors",
+   "verdict": "n/a",
+   "why": "resolved"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "billion_laughs_refused",
+   "verdict": "fail",
+   "why": "loaded in 0.002 s; a copy or a dump of it would visit 3,922,632,450 values",
+   "value": 3922632450
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "deep_nesting_is_a_yaml_error",
+   "verdict": "fail",
+   "why": "RecursionError"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "syntax_error_has_a_line",
+   "verdict": "pass",
+   "why": "while parsing a flow sequence in \"<unicode string>\", line 2, column 4: b: [1, 2 ^ expected ',' or ']', but got ':' in \"<unicode string>\", line 3, column 2: c: 3"
+  },
+  {
+   "library": "PyYAML safe_load",
+   "check": "line_of_a_value",
+   "verdict": "pass",
+   "why": "compose() and walk the nodes; line 5, truth 5",
+   "value": 5
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "duplicate_keys_refused",
+   "verdict": "pass",
+   "why": "DuplicateKeyError"
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "no_on_dates_stay_strings",
+   "verdict": "fail",
+   "why": "{'a': 'no', 'b': 'on', 'c': datetime.date(2026, 1, 1), 'd': 10}"
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "anchors",
+   "verdict": "n/a",
+   "why": "resolved"
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "billion_laughs_refused",
+   "verdict": "fail",
+   "why": "loaded in 0.005 s; a copy or a dump of it would visit 3,922,632,450 values",
+   "value": 3922632450
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "deep_nesting_is_a_yaml_error",
+   "verdict": "fail",
+   "why": "RecursionError"
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "syntax_error_has_a_line",
+   "verdict": "pass",
+   "why": "while parsing a flow sequence in \"<unicode string>\", line 2, column 4: b: [1, 2 ^ (line: 2) expected ',' or ']', but got ':' in \"<unicode string>\", line 3, colu"
+  },
+  {
+   "library": "ruamel.yaml (round trip)",
+   "check": "line_of_a_value",
+   "verdict": "pass",
+   "why": ".lc on the loaded map; line 5, truth 5",
+   "value": 5
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "duplicate_keys_refused",
+   "verdict": "pass",
+   "why": "DuplicateKeysDisallowed"
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "no_on_dates_stay_strings",
+   "verdict": "pass",
+   "why": "{'a': 'no', 'b': 'on', 'c': '2026-01-01', 'd': '010'}"
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "anchors",
+   "verdict": "n/a",
+   "why": "refused (AnchorTokenDisallowed)"
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "billion_laughs_refused",
+   "verdict": "pass",
+   "why": "refused: AnchorTokenDisallowed",
+   "value": 0
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "deep_nesting_is_a_yaml_error",
+   "verdict": "fail",
+   "why": "RecursionError"
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "syntax_error_has_a_line",
+   "verdict": "pass",
+   "why": "While scanning in \"<unicode string>\", line 2, column 4: b: [1, 2 ^ (line: 2) Found ugly disallowed JSONesque flow mapping (surround with ' and ' to make text ap"
+  },
+  {
+   "library": "strictyaml (no schema)",
+   "check": "line_of_a_value",
+   "verdict": "pass",
+   "why": ".start_line on the value; line 5, truth 5",
+   "value": 5
+  }
+ ]
+}

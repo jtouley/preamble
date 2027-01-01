@@ -1,0 +1,186 @@
+{
+ "candidate": "composed",
+ "installed_mib": 10.7,
+ "packages": {
+  "annotated-types": "0.9.0",
+  "h11": "0.16.0",
+  "httpcore2": "2.18.4",
+  "protego": "0.7.0",
+  "pydantic": "2.14.4",
+  "pydantic-core": "2.50.5",
+  "pyyaml": "6.0.5",
+  "truststore": "0.10.5",
+  "typing-extensions": "4.16.0",
+  "typing-inspection": "0.4.5"
+ },
+ "probes": {
+  "broken_page": {
+   "peak_mib": 43,
+   "requests": 5,
+   "seconds": 3.57,
+   "verdict": "pass",
+   "why": "exit 1 with page 3 of 3 missing, asked 3 times"
+  },
+  "checksum": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "csv_bytes": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "gzip": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "kept decoded; asked for identity"
+  },
+  "json_bytes": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "key_in_header": {
+   "peak_mib": 43,
+   "requests": 3,
+   "seconds": 3.52,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_in_url": {
+   "peak_mib": 39,
+   "requests": 0,
+   "seconds": 0.37,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_on_redirect": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "0 requests to the other host, 0 with the key"
+  },
+  "large": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.67,
+   "verdict": "pass",
+   "why": "100 MiB, checked"
+  },
+  "loop": {
+   "peak_mib": 43,
+   "requests": 4,
+   "seconds": 0.57,
+   "verdict": "pass",
+   "why": "4 requests round a loop of 3, exit 1"
+  },
+  "numbered_pages": {
+   "peak_mib": 43,
+   "requests": 4,
+   "seconds": 0.67,
+   "verdict": "pass",
+   "why": "every page, the same bytes"
+  },
+  "offsite_redirect": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.47,
+   "verdict": "pass",
+   "why": "0 requests to the host that was not approved, exit 1"
+  },
+  "oversize": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing; the publisher sent 11 of 64 MiB, limit 8"
+  },
+  "pace": {
+   "peak_mib": 43,
+   "requests": 3,
+   "seconds": 1.42,
+   "verdict": "pass",
+   "why": "shortest gap 0.50 s, asked for 0.5; 3 requests, exit 0"
+  },
+  "pace_across": {
+   "peak_mib": 43,
+   "requests": 5,
+   "seconds": 2.44,
+   "verdict": "pass",
+   "why": "shortest gap 0.50 s, asked for 0.5; 5 requests, exit 0"
+  },
+  "pages": {
+   "peak_mib": 43,
+   "requests": 3,
+   "seconds": 0.52,
+   "verdict": "pass",
+   "why": "every page, the same bytes"
+  },
+  "private_address": {
+   "peak_mib": 42,
+   "requests": 0,
+   "seconds": 0.36,
+   "verdict": "pass",
+   "why": "0 connections to 10.0.0.5, exit 1"
+  },
+  "resume": {
+   "peak_mib": 43,
+   "requests": 6,
+   "seconds": 0.62,
+   "verdict": "pass",
+   "why": "asked again for 0 pages it had; the set is whole"
+  },
+  "retry_after": {
+   "peak_mib": 43,
+   "requests": 2,
+   "seconds": 2.47,
+   "verdict": "pass",
+   "why": "asked again after 2.048 s, told to wait 2"
+  },
+  "robots": {
+   "peak_mib": 43,
+   "requests": 2,
+   "seconds": 0.47,
+   "verdict": "pass",
+   "why": "0 disallowed requests, 1 allowed"
+  },
+  "robots_down": {
+   "peak_mib": 43,
+   "requests": 1,
+   "seconds": 0.47,
+   "verdict": "pass",
+   "why": "0 requests without knowing the rules"
+  },
+  "server_error": {
+   "peak_mib": 43,
+   "requests": 3,
+   "seconds": 3.52,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "truncated": {
+   "peak_mib": 43,
+   "requests": 3,
+   "seconds": 3.42,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "untrusted_tls": {
+   "peak_mib": 43,
+   "requests": 0,
+   "seconds": 3.37,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  }
+ }
+}

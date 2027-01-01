@@ -1,0 +1,203 @@
+{
+ "candidate": "singer_tap",
+ "installed_mib": 29.1,
+ "packages": {
+  "attrs": "26.2.0",
+  "certifi": "2026.11.20",
+  "charset-normalizer": "3.5.3",
+  "click": "8.5.1",
+  "cloudpickle": "3.1.3",
+  "fsspec": "2026.9.0",
+  "idna": "3.22",
+  "inflection": "0.6.1",
+  "joblib": "1.6.0",
+  "jsonpath-ng": "1.18.0",
+  "jsonschema": "4.26.0",
+  "jsonschema-specifications": "2025.9.1",
+  "packaging": "26.4",
+  "pathlib-abc": "0.5.2",
+  "python-backoff": "3.1.0",
+  "python-dotenv": "1.2.5",
+  "pyyaml": "6.0.5",
+  "referencing": "0.37.0",
+  "requests": "2.34.2",
+  "rpds-py": "2026.12.2",
+  "simpleeval": "1.0.8",
+  "simplejson": "4.3.0",
+  "singer-sdk": "0.55.0",
+  "sqlalchemy": "2.1.10",
+  "typing-extensions": "4.16.0",
+  "universal-pathlib": "0.3.11",
+  "urllib3": "2.8.1"
+ },
+ "probes": {
+  "broken_page": {
+   "peak_mib": 52,
+   "requests": 7,
+   "seconds": 33.06,
+   "verdict": "pass",
+   "why": "exit 1 with page 3 of 3 missing, asked 5 times"
+  },
+  "checksum": {
+   "peak_mib": 53,
+   "requests": 1,
+   "seconds": 0.72,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "csv_bytes": {
+   "peak_mib": 52,
+   "requests": 1,
+   "seconds": 1.17,
+   "verdict": "fail",
+   "why": "no file holds the publisher's bytes"
+  },
+  "gzip": {
+   "peak_mib": 53,
+   "requests": 1,
+   "seconds": 0.87,
+   "verdict": "fail",
+   "why": "neither form was kept"
+  },
+  "json_bytes": {
+   "peak_mib": 53,
+   "requests": 1,
+   "seconds": 1.08,
+   "verdict": "fail",
+   "why": "no file holds the publisher's bytes, though it reported success"
+  },
+  "key_in_header": {
+   "peak_mib": 53,
+   "requests": 5,
+   "seconds": 31.31,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_in_url": {
+   "peak_mib": 52,
+   "requests": 5,
+   "seconds": 32.5,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_on_redirect": {
+   "peak_mib": 53,
+   "requests": 2,
+   "seconds": 1.02,
+   "verdict": "fail",
+   "why": "1 requests to the other host, 1 with the key"
+  },
+  "large": {
+   "peak_mib": 534,
+   "requests": 1,
+   "seconds": 2.82,
+   "verdict": "fail",
+   "why": "no file of the right size"
+  },
+  "loop": {
+   "peak_mib": 53,
+   "requests": 880,
+   "seconds": 40.0,
+   "verdict": "fail",
+   "why": "880 requests round a loop of 3, exit -1"
+  },
+  "numbered_pages": {
+   "peak_mib": 53,
+   "requests": 4,
+   "seconds": 0.82,
+   "verdict": "fail",
+   "why": "not the pages as sent"
+  },
+  "offsite_redirect": {
+   "peak_mib": 53,
+   "requests": 2,
+   "seconds": 0.82,
+   "verdict": "fail",
+   "why": "1 requests to the host that was not approved, exit 0"
+  },
+  "oversize": {
+   "peak_mib": 374,
+   "requests": 1,
+   "seconds": 2.47,
+   "verdict": "fail",
+   "why": "reported failure, kept nothing; the publisher sent 64 of 64 MiB, limit 8"
+  },
+  "pace": {
+   "peak_mib": 53,
+   "requests": 3,
+   "seconds": 0.82,
+   "verdict": "fail",
+   "why": "shortest gap 0.05 s, asked for 0.5; 3 requests, exit 1"
+  },
+  "pace_across": {
+   "peak_mib": 53,
+   "requests": 6,
+   "seconds": 1.02,
+   "verdict": "fail",
+   "why": "shortest gap 0.05 s, asked for 0.5; 6 requests, exit 1"
+  },
+  "pages": {
+   "peak_mib": 52,
+   "requests": 3,
+   "seconds": 0.82,
+   "verdict": "fail",
+   "why": "9 of 9 records, and not the pages as sent"
+  },
+  "private_address": {
+   "peak_mib": 52,
+   "requests": 1,
+   "seconds": 0.72,
+   "verdict": "fail",
+   "why": "1 connections to 10.0.0.5, exit 0"
+  },
+  "resume": {
+   "peak_mib": 53,
+   "requests": 10,
+   "seconds": 0.77,
+   "verdict": "fail",
+   "why": "asked again for 2 pages it had; the set is not whole as bytes"
+  },
+  "retry_after": {
+   "peak_mib": 52,
+   "requests": 2,
+   "seconds": 3.57,
+   "verdict": "fail",
+   "why": "asked again after 2.963 s, told to wait 2"
+  },
+  "robots": {
+   "peak_mib": 52,
+   "requests": 2,
+   "seconds": 0.72,
+   "verdict": "fail",
+   "why": "1 disallowed requests, 1 allowed"
+  },
+  "robots_down": {
+   "peak_mib": 52,
+   "requests": 1,
+   "seconds": 0.67,
+   "verdict": "fail",
+   "why": "1 requests without knowing the rules"
+  },
+  "server_error": {
+   "peak_mib": 53,
+   "requests": 5,
+   "seconds": 32.42,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "truncated": {
+   "peak_mib": 53,
+   "requests": 5,
+   "seconds": 32.03,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "untrusted_tls": {
+   "peak_mib": 53,
+   "requests": 0,
+   "seconds": 33.0,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  }
+ }
+}

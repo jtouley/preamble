@@ -1,0 +1,48 @@
+{
+ "topic": "transport_others",
+ "packages": {
+  "aiohttp": "3.14.5",
+  "urllib3": "2.8.1",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "aiohttp resolver",
+   "check": "public_seam",
+   "verdict": "pass",
+   "why": "TCPConnector(resolver=)"
+  },
+  {
+   "library": "aiohttp resolver",
+   "check": "private_refused",
+   "verdict": "fail",
+   "why": "name: 0 connects; literal IP: 1 connects",
+   "value": "aiohttp.client_exceptions.ClientConnectorCertificateError"
+  },
+  {
+   "library": "aiohttp resolver",
+   "check": "dns_rebinding",
+   "verdict": "pass",
+   "why": "0 private connects, request ok=True"
+  },
+  {
+   "library": "urllib3 pool by address",
+   "check": "public_seam",
+   "verdict": "pass",
+   "why": "server_hostname= and assert_hostname=; per request"
+  },
+  {
+   "library": "urllib3 pool by address",
+   "check": "private_refused",
+   "verdict": "pass",
+   "why": "name: 0 connects; literal IP: 0 connects",
+   "value": "spikes.libraries._transport.Refused"
+  },
+  {
+   "library": "urllib3 pool by address",
+   "check": "dns_rebinding",
+   "verdict": "pass",
+   "why": "0 private connects, request ok=True"
+  }
+ ]
+}
