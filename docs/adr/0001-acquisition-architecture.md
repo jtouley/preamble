@@ -117,23 +117,26 @@ and each is listed so that none returns by accident:
 
 ## Before building
 
-These block production code. Each is a measurement or a rule, not a design change.
+These block production code. Each is a measurement or a rule, not a design change. A comment on the pull request, from the
+maintainer on 1 January 2027, narrows the list to three groups, and keeps the full design. This list follows that comment.
 
-1. **Hugging Face as the state store.** Nothing measured commit latency or concurrency for it. The spike used a local folder. Write a
-   small spike with realistic per-page checkpoints, and say what lives in Hugging Face, Google Cloud, SQLite and the cache.
-2. **Shared state across runners.** Two machines read at the same moment with a 0.00 s gap, and two data folders bought one paid item
-   twice (`spike-results.md`). GitHub concurrency groups don't cover a Space's live read, or a Cloud Run job with a GitHub Actions
-   fallback. Define the lock or limiter for each combination of hosts.
-3. **Streaming.** `Part` in `spikes/handoff/handshake.py` reads every part into memory. The spec promises that a 100 MiB file streams.
-   `Part` must give a verified path or a stream.
-4. **Security found by the spikes.** Each of these is a rule that the spec must carry:
+1. **Freeze the formats, and record departures.** Freeze the v1 formats: Receipt, Evaluation, Offer, Choices, Runs, and the core
+   `preamble.yaml`. Departures from the first specification are listed above, and the rest are decided before the freeze.
+2. **Prove the runtime seams early,** before the Health and Coffee cutover:
+   - **Hugging Face as the state store.** Nothing measured commit latency or concurrency for it. The spike used a local folder. Write a
+     small spike with realistic per-page checkpoints, and say what lives in Hugging Face, Google Cloud, SQLite and the cache.
+   - **Shared state across runners.** Two machines read at the same moment with a 0.00 s gap, and two data folders bought one paid item
+     twice (`spike-results.md`). GitHub concurrency groups don't cover a Space's live read, or a Cloud Run job with a GitHub Actions
+     fallback. Define the lock or limiter for each combination of hosts.
+   - **Streaming.** `Part` in `spikes/handoff/handshake.py` reads every part into memory. The spec promises that a 100 MiB file streams.
+     `Part` must give a verified path or a stream.
+3. **Track the security fixes the spikes found.** Each of these is a rule that the spec must carry:
    - A ZIP member can state a false size with a matching checksum and be cut to that size with no error. Cap the bytes that are actually
      decompressed, and never trust the header's size.
    - A provider can echo a key in JSON-escaped form (`\/`), and it was saved to disk. Redact raw, URL-encoded and JSON-escaped forms of
      each secret, and don't keep an echoed error body by default.
    - The private project's upload must bound its expansion, purge temporary files on import and expiry, and write no payload content to a
      receipt or a log. These belong under `upload`, `keep` and `public_log`.
-5. **Freeze the v1 formats:** Receipt, Evaluation, Offer, Choices, Runs, and the core `preamble.yaml`.
 
 ## Refused
 
@@ -168,9 +171,9 @@ Given on 1 January 2027.
    - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
    - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
      there is none.
-3. **Build all of it first, or in waves?** The spec says build everything, then move. A review suggests three waves: core and
-   QuantFlux's move first, then crawls, the control plane and the generator, then paid calls and uploads. Both keep Health, Coffee,
-   Wine Registry and QuantFlux as the order of moving. Choose one before building.
+3. **Build all of it first, or in waves?** The spec says build everything, then move. A review suggested three waves. A later
+   comment on the pull request keeps build-everything-first, and the order Health, Coffee, Wine Registry, QuantFlux, because Health
+   and Coffee put the real pressure up front. That comment isn't confirmed here, so it stays open.
 
 ## What would change this decision
 
