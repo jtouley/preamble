@@ -18,6 +18,9 @@ NAMES = {
     "scrapy_spider": "Scrapy", "airbyte_manifest": "Airbyte CDK", "dlt_rest": "dlt", "singer_tap": "Singer SDK",
     "pooch_get": "Pooch", "bento": "Bento",
 }  # fmt: skip
+PROJECTS = {
+    "health": "Health", "coffee": "Coffee", "covenant": "Covenant", "wine": "Wine Registry", "quantflux": "QuantFlux",
+}  # fmt: skip
 SIGNS = {"pass": "✓", "fail": "✗", "unsupported": "–", "not run": "·"}
 
 
@@ -167,6 +170,31 @@ def real() -> str:
     return table(["", *projects], rows)
 
 
+def extraction() -> str:
+    """The projects' own ingestion code, by the part of Preamble that it would become."""
+    held = read("extraction")
+    parts: dict[str, list[dict[str, Any]]] = {}
+    for module in held["modules"]:
+        parts.setdefault(module["part"], []).append(module)
+    rows = []
+    for part, modules in parts.items():
+        by_project: dict[str, list[str]] = {}
+        for m in modules:
+            by_project.setdefault(m["project"], []).append(f"`{m['module']}`{'' if m['whole'] else '\\*'}")
+        files = ". ".join(f"{PROJECTS[project]}: {', '.join(names)}" for project, names in by_project.items())
+        brings = [m["brings_lines"] for m in modules]
+        rows.append(
+            [
+                part,
+                files,
+                f"{sum(m['lines'] for m in modules):,}",
+                " to ".join(f"{n:,}" for n in sorted({min(brings), max(brings)})),
+            ]
+        )
+    rows.append(["**All**", "", f"**{sum(m['lines'] for m in held['modules']):,}**", ""])
+    return table(["Part of Preamble", "Where it is today", "Lines", "Lines each file brings along"], rows)
+
+
 def tables() -> dict[str, str]:
     results = {name: read(name) for name in NAMES}
     return {
@@ -176,6 +204,7 @@ def tables() -> dict[str, str]:
         "limits": library("limits_shared"), "config": library("config"), "plugins": library("plugins"),
         "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(), "weighing": weighing(),
         "storage": library("storage"), "descriptor": library("descriptor"), "archives": library("archives"),
+        "extraction": extraction(), "remote": checks(read("remote")["checks"]),
     }  # fmt: skip
 
 

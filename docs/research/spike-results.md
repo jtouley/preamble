@@ -13,6 +13,10 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
 - A prototype of about 570 lines over four libraries answered all 24 questions.
 - Of the 207 sources in three projects' real catalogs, 138 can be written as configuration for the prototype. 47 of the
   rest need a browser.
+- The same prototype with **Health's own connection code** in place of an outside library also answered all 24
+  (`moved_transport`). One thing was added: it counts the bytes, so that a file cut short is refused.
+- A run that is kept only on its own machine is lost with it. Kept through Covenant's store interface, an empty machine
+  went on where the last one stopped.
 - Covenant, unchanged, took a file that the prototype had fetched, with the prototype's receipt. The route that the
   specification names doesn't work, and another does.
 
@@ -32,7 +36,8 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
   calls was [tested separately](#paid-calls).
 - **"The specification"** is the written brief that this work started from. It isn't public. Where a document here departs
   from it, the part that changes is described.
-- **Not measured:** real publishers, many hours of running, Windows or macOS, object storage, more than one machine.
+- **Not measured:** real publishers, many hours of running, Windows or macOS, Hugging Face or any other storage service, two
+  real machines.
 
 ## Twenty-four questions
 
@@ -310,6 +315,35 @@ this says what configuration can express and not that a publisher would answer.
 - **Health overrides robots.txt for United States government hosts,** on purpose and in writing. The prototype's setting
   covers only a robots.txt that can't be read. Ignoring one that says no needs a way to record the exception and its
   reason before those sources can move.
+
+## Runs on machines that are wiped
+
+The projects' scheduled jobs start with an empty disk. `spikes/remote/` runs the prototype on one empty folder after
+another and keeps each run through Covenant's own store interface. Its folder store stands in for its Hugging Face one, so
+**this shows that the order of work is right, and not that Hugging Face behaves**.
+
+<!-- spikes:remote -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| After a failure on page 3, does an empty machine ask only for page 3, with nothing kept elsewhere? | ✗ | 3 pages asked for; the design as first proposed |
+| The same, with the run kept in a store? | ✓ | 1 page asked for; 3 parts, each as sent |
+| Is a finished run answered on a third machine, by the same receipt and with no request? | ✓ | 0 requests |
+| Cut off while sending, is there no note without its file, and does the next try finish? | ✓ | 0 notes after the cut, 4 after the next try |
+| Does a run bring back only its own files? | ✓ | 3 of the 5 files there |
+| Do two machines that send at once both keep their work? | ✓ | 2 of 2 receipts there |
+| Do two machines keep half a second apart between them? | ✗ | shortest gap 0.00 s |
+| Is a file that was damaged in the store refused? | ✓ | heals daily-1 has a receipt, and a file it names is missing or changed |
+| Is a store that is public refused before anything is sent? | ✓ | owner/kept is not private, so nothing was sent or read |
+
+<!-- /spikes:remote -->
+
+- **The prototype alone fails the first question,** and that was the design as first proposed. Keeping the run in a store
+  took about 90 lines (`spikes/remote/keep.py`).
+- **Files go up before the notes that name them,** each step in one commit. Nothing that was sent is changed later, so two
+  machines can't undo each other's work.
+- **The pace isn't shared between machines.** Health avoids the problem today: jobs that read the same publisher wait for
+  each other, and they share a record of the last request.
 
 ## Receipts handed to Covenant
 

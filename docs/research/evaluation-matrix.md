@@ -7,6 +7,9 @@ How each candidate compares on the ten criteria, as of 1 January 2027. The facts
 
 - **The prototype is not a fair competitor.** Whoever wrote "Composed" also wrote the 24 questions. Its result shows
   that the combination can be made to work. It doesn't show that it's better than tools with years of use behind them.
+- **The scores compare tools. They don't choose where the code comes from.** Covenant's and Health's fetchers come second and
+  third, ahead of every outside tool, and [build or adopt](build-vs-adopt.md) starts from them. Storage away from the machine
+  and crawls of many pages weren't scored.
 - **A score of 0 to 3:** 0 is that it can't, or works against it. 1 is that most of it would be our own code. 2 is that
   it does most of it. 3 is that it does it with its own settings.
 - **The weights** were set before anything was measured, in the discussion that this work started from, which isn't

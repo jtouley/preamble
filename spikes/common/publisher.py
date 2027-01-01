@@ -41,8 +41,8 @@ class State:
 
     log: list[Seen] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
-    healed: bool = False
-    rules_moved: bool = False  # the paid host answers for its robots.txt with a redirect to the shop's  # the broken page of /odata/Heals works from now on
+    healed: bool = False  # the broken page of /odata/Heals works from now on
+    rules_moved: bool = False  # the paid host answers for its robots.txt with a redirect to the shop's
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def count(self, key: str) -> int:

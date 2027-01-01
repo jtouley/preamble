@@ -8,5 +8,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - The build-or-adopt study: six tools run on made-up data beside the maintainer's own fetchers, four more read about, and
-  a proposed architecture ([ADR 0001](docs/adr/0001-acquisition-architecture.md)).
+  a proposed architecture ([ADR 0001](docs/adr/0001-acquisition-architecture.md)): the five projects' own ingestion code,
+  moved into one service in front of Covenant.
 - The Apache-2.0 licence.

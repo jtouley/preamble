@@ -16,7 +16,9 @@ python3 -m spikes.run scrapy_spider --probe truncated --keep /tmp/seen   # one q
 export PYTHONPATH=.
 uv run --locked --script spikes/composed/factory.py    # what configuration alone can do
 uv run --locked --script spikes/handoff/run.py         # receipts handed to the real Covenant
+uv run --locked --script spikes/remote/run.py          # runs on machines that are wiped
 uv run --locked --script spikes/real_sources.py        # the projects' real sources as configuration
+python3 -m spikes.extraction                           # the projects' own ingestion code, counted
 for s in spikes/libraries/[a-z]*.py; do uv run --locked --script "$s"; done
 
 python3 -m spikes.report                   # write the measured tables into docs/research/
@@ -25,12 +27,12 @@ python3 -m spikes.report                   # write the measured tables into docs
 **A run without `--probe` overwrites that tool's file in `results/`** with your machine's times, and then `make check` says
 that the documents are out of date. `git checkout spikes/results` puts the published ones back.
 
-Three need something from outside:
+Some need something from outside:
 
 - **Bento** is a Go program. Build 1.22.0 as [candidates/bento.http.py](candidates/bento.http.py) says, and put its path
   in `SPIKE_BENTO`. Without it, each question is answered "unsupported", and that
   replaces the published answers too.
-- **real_sources.py** needs a folder with checkouts of the four public projects in `SPIKE_PROJECTS`.
+- **real_sources.py** and **extraction.py** need a folder with checkouts of the four public projects in `SPIKE_PROJECTS`.
 - **libraries/spend.py** needs a checkout of wine-registry in `WINE_REGISTRY_CHECKOUT`, because the package leaves its
   own configuration out.
 

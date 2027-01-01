@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from spikes import report
+from spikes import extraction, report
 from spikes.common import fixtures, offline
 from spikes.common.candidate import UNSUPPORTED
 from spikes.common.probes import KILLED, PROBES, Probe, Run, verdict
@@ -100,3 +100,17 @@ def test_the_documents_show_what_was_measured() -> None:
     for path in sorted(report.DOCS.glob("*.md")):
         text = path.read_text()
         assert report.filled(text, made) == text, f"{path.name} is out of date: python3 -m spikes.report"
+
+
+def test_what_a_file_brings_along_is_followed_to_the_end(tmp_path: Path) -> None:
+    files = {
+        "__init__.py": "",
+        "a.py": "from __future__ import annotations\nfrom .b import x\n\ndef later():\n    from . import unused\n",
+        "b.py": "import pkg.c\nfrom typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from pkg import unused\nx = 1\n",
+        "c.py": "from pkg import a\n",
+        "unused.py": "",
+    }
+    (tmp_path / "pkg").mkdir()
+    for name, text in files.items():
+        (tmp_path / "pkg" / name).write_text(text)
+    assert extraction.Package(tmp_path, "pkg").brings("pkg.a") == {"pkg", "pkg.b", "pkg.c"}

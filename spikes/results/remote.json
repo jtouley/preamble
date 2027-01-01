@@ -1,0 +1,63 @@
+{
+ "packages": {
+  "odcs-covenant": "0.5.0",
+  "httpcore2": "2.18.4",
+  "pydantic": "2.14.4"
+ },
+ "checks": [
+  {
+   "name": "wiped_alone",
+   "question": "After a failure on page 3, does an empty machine ask only for page 3, with nothing kept elsewhere?",
+   "verdict": "fail",
+   "why": "3 pages asked for; the design as first proposed"
+  },
+  {
+   "name": "wiped_kept",
+   "question": "The same, with the run kept in a store?",
+   "verdict": "pass",
+   "why": "1 page asked for; 3 parts, each as sent"
+  },
+  {
+   "name": "finished_kept",
+   "question": "Is a finished run answered on a third machine, by the same receipt and with no request?",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "name": "cut_short",
+   "question": "Cut off while sending, is there no note without its file, and does the next try finish?",
+   "verdict": "pass",
+   "why": "0 notes after the cut, 4 after the next try"
+  },
+  {
+   "name": "only_its_own",
+   "question": "Does a run bring back only its own files?",
+   "verdict": "pass",
+   "why": "3 of the 5 files there"
+  },
+  {
+   "name": "two_at_once",
+   "question": "Do two machines that send at once both keep their work?",
+   "verdict": "pass",
+   "why": "2 of 2 receipts there"
+  },
+  {
+   "name": "pace_machines",
+   "question": "Do two machines keep half a second apart between them?",
+   "verdict": "fail",
+   "why": "shortest gap 0.00 s"
+  },
+  {
+   "name": "damaged",
+   "question": "Is a file that was damaged in the store refused?",
+   "verdict": "pass",
+   "why": "heals daily-1 has a receipt, and a file it names is missing or changed"
+  },
+  {
+   "name": "public",
+   "question": "Is a store that is public refused before anything is sent?",
+   "verdict": "pass",
+   "why": "owner/kept is not private, so nothing was sent or read"
+  }
+ ]
+}

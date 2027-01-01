@@ -53,6 +53,7 @@ None of the pages read for NiFi, Kestra, Dagster or Meltano describes robots.txt
 | [DBOS](https://docs.dbos.dev/architecture) | Checkpoints through a database for a need that one SQLite file covers | Return a finished step's answer and don't do it again |
 | [BagIt](https://www.rfc-editor.org/rfc/rfc8493.html) | A folder format: it has no place for a request, its time or its policy | "Complete" and "valid" as two separate questions |
 | [OpenLineage](https://openlineage.io/docs/spec/object-model) | An event format that needs something to receive the events | A receipt could be sent as such an event later |
+| [Orchestra](https://docs.getorchestra.io/docs/core-concepts/tasks) | A hosted service that starts other tools. Preamble mustn't need one to run | Tasks that name what they wait for |
 | `advocate` | Guards `requests` against private addresses. Last release 2020 | Nothing |
 
 ## Libraries, by job
@@ -67,19 +68,45 @@ None of the pages read for NiFi, Kestra, Dagster or Meltano describes robots.txt
 | YAML | PyYAML 6.0, ruamel.yaml 0.19, strictyaml 1.7 | strictyaml's last release was in 2023 |
 | Plugins | pluggy 1.7, stevedore 5.10, Python's entry points, a table in code | All four measured |
 | Storage | fsspec 2026.9, obstore 0.12, cloudpathlib 0.26, smart-open 10.1, plain files | The first two and plain files measured, on a local disk only |
+| Commands and logs | Typer 0.35, Click 8.5, structlog 26.1, Python's `argparse` and `logging` | Read only, and no need was found for more than Python's own |
 | Receipts | Frictionless, BagIt 1.9, RO-Crate 0.17, in-toto 0.9, a small model of our own | RO-Crate describes research objects, in-toto describes builds. Neither was run |
 
 ## The five projects today
 
-The fetch code each project has, at the commit that was read. Lines include comments.
+Read from their public repositories at the commits below. Content Engine is private, so nothing from it stands here beyond
+that it reads a ZIP that its owner picks.
 
-| Project | Fetch code | Lines | Commit |
+| Project | Ingestion and crawling | Where it runs | Where the files and the state are kept |
 |---|---|---|---|
-| [Health](https://github.com/jtouley/health-data-registry) | `fetch.py`, `crawl.py`, `checkpoint.py`, `access.py` | 3,225 | `b62702a` |
-| [Coffee](https://github.com/jtouley/coffee-data-tracker) | `http.py`, `netguard.py`, `ratelimit.py` | 2,112 | `4b806b1` |
-| [QuantFlux](https://github.com/jtouley/quantflux) | `sec.py`, and Covenant's `lake/fetch.py` and `lake/checkpoint.py` | 178 and 457 | `c485b3a`, `424cf77` |
-| [Wine Registry](https://github.com/jtouley/wine-registry) | `enrichment/vivino.py` | 803 | `ede1edf` |
-| Content Engine | Reads a ZIP that its owner picks. The repository is private, so nothing from it stands here | | |
+| [Health](https://github.com/jtouley/health-data-registry) `b62702a` | A crawler factory: adapter types, a block of settings for each source and named extensions. Harvests of papers, listing crawls that take days, sitemaps, a browser reader | GitHub Actions. Each job starts with an empty disk | Private Hugging Face datasets, and a bucket through which one job hands its files to the next. A shared record holds the time of the last request to each host, and who refused |
+| [Coffee](https://github.com/jtouley/coffee-data-tracker) `4b806b1` | One crawl job for each kind of shop, which can be run again and goes on where it stopped | Google Cloud Run, as its weekly workflow file says. GitHub Actions is the fallback | A Hugging Face dataset. Unfinished crawls wait in a Google Cloud bucket |
+| [QuantFlux](https://github.com/jtouley/quantflux) `c485b3a` | Covenant's fetcher and adapters, and a check for the contact address that the SEC wants | GitHub Actions | Private Hugging Face datasets, by Covenant's `push` and `pull` |
+| [Wine Registry](https://github.com/jtouley/wine-registry) `ede1edf` | Outside files, a barcode lookup, and a paid API with a record of each call | The owner's computer, and a server at Hugging Face | A private Hugging Face dataset |
+| [Covenant](https://github.com/jtouley/covenant) `424cf77`, not one of the five | A fetcher, checkpoints and two adapter types, which leave it once QuantFlux has moved | Inside a project | A store interface with two forms: Hugging Face datasets, and a folder |
+
+**How much code that is, and where it would go.** `\*` marks a file that also holds work that stays in its project, such as
+reading rows or picking shops. The last column is how much more of its own project a file loads when it's imported, as
+counted by `spikes/extraction.py`. The lines include comments, and all of a `\*` file is counted.
+
+<!-- spikes:extraction -->
+
+| Part of Preamble | Where it is today | Lines | Lines each file brings along |
+| --- | --- | --- | --- |
+| Transport and address guard | Health: `fetch`. Coffee: `netguard`, `http`\*. Covenant: `lake.fetch` | 2,846 | 0 to 5,405 |
+| Publisher's rules, pace, retry | Health: `access`, `crawl`\*, `retries`. Coffee: `ratelimit` | 2,667 | 827 to 17,547 |
+| Checkpoints and saved state | Health: `checkpoint`, `handoff`\*, `landing`\*. Covenant: `lake.checkpoint` | 871 | 5,708 to 17,845 |
+| Jobs: what to read, resume, keep | Health: `ingest`\*. Coffee: `connectors`\*, `control`\*, `ingest`\*. Covenant: `lake.ingest`\*. QuantFlux: `ingest`\* | 3,611 | 98 to 20,969 |
+| Configuration factory | Health: `source_config`\*, `adapters`\*, `adapters._types`, `adapters.extensions`\* | 2,822 | 827 to 17,339 |
+| Readers of files and APIs | Health: `adapters.https_file`\*, `adapters.https_csv`\*, `adapters.odata`\*, `adapters.socrata`\*, `adapters.archive`, `doi_harvest`\*, `eutils_harvest`\*, `openalex_harvest`\*. Covenant: `adapters.file`\*, `adapters.json_api`\*, `adapters.periods`. Wine Registry: `enrichment.outside`\*, `enrichment.openfoodfacts`\* | 4,107 | 1,723 to 21,273 |
+| Crawlers | Health: `listing`\*, `site_crawl`\*, `sitemaps`\*, `crawl_jobs`\*, `editions`\*, `document_watch`\*. Coffee: `sitemap`, `adapters.shopify`\*, `adapters.woocommerce`\*, `adapters.squarespace`\*, `adapters.square_online`\*, `adapters.generic`\*, `importers`\* | 6,209 | 1,776 to 28,424 |
+| Browser reader | Health: `browser_fetch` | 1,288 | 3,353 |
+| Paid calls | Wine Registry: `enrichment.vivino`\* | 803 | 1,723 |
+| **All** |  | **25,224** |  |
+
+<!-- /spikes:extraction -->
+
+**An earlier version of this page was wrong.** It counted about 6,800 lines, because it looked only at the files that open
+connections, and it didn't say where the projects keep anything.
 
 They don't agree on everything. When a publisher's robots.txt answers with a server error, Health fetches anyway and says
 so in its documentation, and Coffee doesn't fetch. The maintainer's answer is a setting for each
