@@ -1,0 +1,97 @@
+[project]
+name = "preamble"
+version = "0.1.0"
+description = "Preamble collects files from configured sources and records where each file came from."
+readme = "README.md"
+requires-python = ">=3.13"
+authors = [{ name = "Jason Touleyrou" }]
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/jtouley/preamble"
+Issues = "https://github.com/jtouley/preamble/issues"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7",
+    "pytest>=9",
+    "mypy>=1.17",
+    "pytest-deadfixtures>=4",
+    "vulture>=2.14",
+    "ruff>=0.17.8",
+    "complexipy>=9",
+    "pytest-cov>=6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/preamble"]
+
+# --- jtouley/repo-standard baseline: scripts/audit.py checks these values. Tighten freely; loosen with a reason. ---
+
+[tool.ruff]
+line-length = 110 # the target version comes from requires-python
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+# The experiments of Phase 0. Each one names the third-party code it tries inside a function, after the process is off
+# the network, and an assert in one guards an experiment and not a user.
+"spikes/**" = ["S101"]
+
+[tool.pytest]
+minversion = "9"
+testpaths = ["tests"]
+strict = true # strict config, markers, xfail and parametrize ids
+addopts = ["-ra", "-q", "--import-mode=importlib", "--durations=10"]
+pythonpath = ["."]
+markers = [
+    "network: requires live external services",
+    "slow: expensive deterministic verification",
+    "smoke: critical offline paths",
+]
+log_level = "INFO"
+filterwarnings = ["error"]
+
+[tool.mypy]
+python_version = "3.13"
+files = ["src"]
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.coverage.run]
+source = ["preamble"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+
+[tool.complexipy]
+paths = ["src"]
+max-complexity-allowed = 15
+
+# sp-repo-review (a pre-commit hook) checks this file and the hooks against Scientific Python's guide. These checks
+# are off on purpose, each for a reason in the standard:
+[tool.repo-review]
+ignore = [
+    "PY004",  # a docs/ folder: the README is the documentation until a repo outgrows it
+    "PY007",  # nox or tox: the Makefile is the task runner
+    "GH200",  # Dependabot: Renovate updates every repo, from jtouley/repo-standard's preset
+    "PC110",  # ruff-format, mypy and ruff run as local hooks from uv.lock, so sp-repo-review doesn't see them
+    "PC140",
+    "PC190",
+    "PC160",  # a spell checker
+    "PC170",  # pygrep hooks: only for reStructuredText, and the standard is Markdown
+    "PC180",  # a Markdown formatter
+    "PC901",  # pre-commit.ci settings: CI runs the hooks itself
+    "PC902",
+    "PC903",
+    "PY003",  # a LICENSE file: the owner has not chosen a licence yet
+]

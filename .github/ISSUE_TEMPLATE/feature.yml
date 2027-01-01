@@ -1,0 +1,15 @@
+name: Something you'd like it to do
+description: A task it can't help with yet.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What you're trying to do
+      description: The task in your own words, not the feature you imagine. What do you do today instead?
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How you'd know it worked

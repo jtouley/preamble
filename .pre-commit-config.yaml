@@ -1,0 +1,102 @@
+# Install once: `make hooks`. Run on everything: `uv run pre-commit run --all-files`.
+# Every commit goes through these hooks; `--no-verify` is never used (.claude/hooks/guard.py refuses it).
+# The baseline below is jtouley/repo-standard's: scripts/audit.py checks every hook id in it is still here.
+# Add this repo's own hooks at the end, under "This repo's hooks".
+default_install_hook_types: [pre-commit]
+repos:
+  # --- baseline: hygiene ---
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: mixed-line-ending
+        args: [--fix=lf]
+      - id: check-added-large-files # data belongs outside git
+        args: [--maxkb=500]
+      - id: detect-private-key
+
+  # --- baseline: secrets ---
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  # --- baseline: workflows ---
+  # actionlint runs shellcheck on every `run:` block only when shellcheck is on PATH; the extra dependency puts it
+  # there, so the shell checks can't be skipped without anyone noticing.
+  - repo: https://github.com/Mateusz-Grzelinski/actionlint-py
+    rev: v1.7.12.25
+    hooks:
+      - id: actionlint
+        additional_dependencies: [shellcheck-py==0.12.0.1]
+  # zizmor: template injection, excessive permissions, unpinned actions, credential persistence.
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: [--offline] # deterministic everywhere; CodeQL's actions scan runs the online checks in CI
+
+  # --- baseline: Python, from the locked dev environment (uv.lock), so the hook, `make lint` and CI agree ---
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+      - id: test-layout
+        name: Test ownership and shared fixtures
+        entry: uv run --frozen python tests/check_layout.py
+        language: system
+        files: ^tests/.*[.]py$
+        pass_filenames: false
+      - id: dead-code
+        name: Unreachable code and unused variables
+        entry: uv run --frozen vulture src --min-confidence 100
+        language: system
+        files: ^src/.*[.]py$
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --frozen ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy (strict, settings in pyproject.toml)
+        entry: uv run --frozen mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      # Cognitive complexity: no new or worsened function over 15, compared with the merge base of main.
+      - id: complexipy
+        name: cognitive complexity (no new or worsened function over 15)
+        entry: >-
+          bash -c 'base="${COMPLEXITY_BASE:-$(git merge-base HEAD "origin/${GITHUB_BASE_REF:-main}" 2>/dev/null)}";
+          if [ -z "$base" ]; then
+          if [ "${GITHUB_EVENT_NAME:-}" = pull_request ]; then echo "complexipy: no merge base with origin/${GITHUB_BASE_REF:-main}; run git fetch origin ${GITHUB_BASE_REF:-main}, or set COMPLEXITY_BASE"; exit 1; fi;
+          base=HEAD; fi;
+          exec uv run --frozen complexipy --diff "$base" --force-exclude --failed "$@"' --
+        language: system
+        types: [python]
+        require_serial: true
+
+  # Scientific Python's repo-review: packaging, pytest, mypy and ruff settings against their guide. Checks the
+  # standard has decided against are listed, with reasons, under [tool.repo-review] in pyproject.toml.
+  - repo: https://github.com/scientific-python/cookie
+    rev: 2026.08.14
+    hooks:
+      - id: sp-repo-review
+
+  # --- This repo's hooks ---
