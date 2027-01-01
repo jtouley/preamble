@@ -1,9 +1,12 @@
 # 0001. How Preamble acquires files
 
-- **Status:** proposed. The maintainer hasn't accepted it, and no production code is written until then.
+- **Status:** proposed. The maintainer has answered five of its questions, and hasn't yet accepted the whole. No production
+  code is written until then.
 - **Date:** 1 January 2027
 - **Evidence:** [build or adopt](../research/build-vs-adopt.md), [evaluation matrix](../research/evaluation-matrix.md),
   [measured results](../research/spike-results.md), [landscape](../research/landscape.md)
+- **The specification** is the brief that this work started from. It isn't public, so this page describes each part that it
+  changes.
 - **Related:** jtouley/covenant#44, which stays open
 
 ## Context
@@ -35,21 +38,26 @@ preamble.yaml ─► factory ─► plan + digest ─► engine ─► files + r
 
 1. **One guarded way out.** Only the transport opens connections. It resolves a name once, refuses it unless every
    address is public, and connects to the address it checked. It follows a redirect only to an approved host, and drops
-   secrets on the way to a new one. It's httpcore2 through its public `network_backend` argument.
+   secrets on the way to a new one (measured: `moved_to_approved`, `offsite_redirect`, `key_on_redirect`). It's httpcore2 through its public `network_backend` argument.
 2. **Configuration makes a plan.** Defaults, then project, then profile, then source. A later layer can tighten a limit
    and never loosen it. Components are named by ID from a table in the code, so YAML can't name a module to import. The
    plan names secrets, never holds them, and has a digest.
-3. **The publisher's rules come first.** Protego reads robots.txt. A source whose terms forbid a stored copy is refused
-   before any request. A `Retry-After` longer than the time allowed ends the run.
+3. **The publisher's rules come first.** Protego reads robots.txt. When it can't be read, Preamble fetches nothing, unless
+   the source is set to `robots_unreadable: fetch`. The receipt then says so, and a project can forbid it. A source whose terms forbid a stored copy is refused
+   before any request. A `Retry-After` holds back every process that shares the host, and one that is longer than the time
+   allowed ends the run.
 4. **Bytes, then note, then receipt.** A part is written, synced and renamed before SQLite notes it. The receipt is
    committed once, when the last part is in. The same plan and run asked for twice gives the same receipt and sends
-   nothing.
-5. **The receipt is ours.** One JSON document for each run, checked by a pydantic model. It follows the specification's
-   version 1, and each part also carries **its own address, without secrets, and the time it arrived**. Covenant records
+   nothing, after checking that the files are still there.
+5. **The receipt is ours.** One JSON document for each run, checked by a pydantic model. It is also the manifest of
+   its files, by hash and by place in the folder, so the folder can be copied to another machine. It follows the
+   specification's version 1, and each part also carries **its own address, without secrets, and the time it arrived**. Covenant records
    both for every file, and the specification gives one time for the whole receipt.
-6. **The handoff is explicit in both directions.** A bridge in the project reads `handoff.yaml`, checks the receipt's
-   bytes again, and gives them to Covenant through `Landing.keep`, `Landing.save` and `ingest.reparse`. It records an
-   intent before, and an evaluation after. The evaluation names the contract's revision. The plan doesn't, so a changed
+6. **The handoff is explicit in both directions, and isn't only for Covenant.** One handshake checks the receipt's bytes
+   again, gives them to a consumer, and records an intent before and an evaluation after. A consumer is a small bridge that
+   answers for its own rules, and any device with a copy of the folder can have one. Covenant's reads `handoff.yaml` and
+   calls one new public function of Covenant's, and until that exists `Landing.keep`, `Landing.save` and
+   `ingest.reparse`. When a receipt expires, each consumer is asked to let go of its copy, and its answer is written down. The evaluation names the contract's revision. The plan doesn't, so a changed
    contract never looks like a changed fetch. A rejection never causes a fetch: a new one takes a follow-up request from
    the project or a person.
 7. **Later, when something needs it:** an HTTP service with a job queue, a pace shared by machines, object storage,
@@ -65,24 +73,27 @@ adopt](../research/build-vs-adopt.md#component-by-component).
 |---|---|
 | **ADOPT** | Protego for robots rules, pydantic for configuration and receipts |
 | **WRAP** | httpcore2 for connections, PyYAML with a loader that refuses a key given twice |
-| **EXTEND** | Coffee's address guard, Wine Registry's paid-call ledger, and Covenant, by one public function |
-| **BUILD** | Factory and plan, table of components, paging, retry, shared pace, checkpoints and receipts, local files, bounded ZIP reader, handoff bridge |
+| **EXTEND** | Coffee's address guard, Wine Registry's paid-call client, and Covenant, by one public function |
+| **BUILD** | Factory and plan, table of components, paging, retry, shared pace, checkpoints and receipts, local files, bounded ZIP reader, handshake, Covenant's bridge |
 | **DEFER** | HTTP service, pace across machines, object storage, outside plugins, scheduler, tracing |
 
 ## What follows from it
 
-**Better:** one place to fix a rule for five projects. Four dependencies named, ten packages installed, 11 MiB. A later reader can check any file against its receipt.
+**Better:** one place to fix a rule for five projects. Four dependencies named, ten packages installed, 11 MiB. A later
+reader can check any file against its receipt.
 
 **Not everything moves:** 138 of the 207 sources in Health, QuantFlux and Wine Registry can be written as configuration,
-and so can 1,302 of Coffee's shops. 47 of Health's need a browser. Those stay with Health.
+and so can 1,302 of Coffee's 3,203 shops (41%). The other 1,901 have no settled platform or have to be crawled. 47 of
+Health's sources need a browser, and stay with Health.
 
-**Worse:** one maintainer owns code that security depends on. About 2,000 lines are expected, against about 6,800 in the
-projects today. Until a project moves, there's one more fetcher than before.
+**Worse:** one maintainer owns code that security depends on. About 2,000 lines are expected, and as many again of tests. The
+projects have about 6,800 today without their tests, and not all of it goes away: Health keeps what its browser sources
+need. Until a project moves, there's one more fetcher than before.
 
 **Risks:**
 
-- httpcore2 is a young fork. The way back is open: with only the name changed to httpcore 1.0.9, the prototype passed the
-  same 24 questions. That was tried once by hand, and no result file was kept.
+- httpcore2 is a young fork. The way back is open: with httpcore 1.0.9 in its place, the prototype passed the same 24
+  questions (`composed_httpcore`).
 - The bridge uses names that Covenant exports and doesn't document as an interface. A change there could break it.
 - SQLite's pace works on one machine. Two machines that share a quota would exceed it.
 
@@ -94,22 +105,30 @@ projects today. Until a project moves, there's one more fetcher than before.
 - **Hand files to Covenant through `load_file`,** as the specification says. Measured: a project that refuses files by
   hand refuses these too, the time and address recorded are the loading's and not the fetch's, and a receipt with three
   parts becomes three loads, of which a build reads one.
-- **Do nothing.** The Health project's fetcher accepts a file that was cut short. Fixing that in one place doesn't fix
+- **Do nothing.** Health's fetcher accepts a file that was cut short. Fixing that in one place doesn't fix
   it in the next.
 
-## Questions only the maintainer can answer
+## The maintainer's answers
 
-1. **Is this accepted?** In particular, a library first and the HTTP service later.
-2. **When robots.txt can't be read, does Preamble fetch?** Recommended: no, as Coffee does, and a source can record a
-   reason and an end date for an exception. Health would change its behaviour when it moves. It also overrides
-   robots.txt for United States government hosts, and that would become such an exception.
-3. **May Covenant gain one public function,** for example `ingest.load_fetches(context, scope, fetches)`? It would save
-   every part before checking, and refuse a source that may not be stored. Until then the bridge does both.
-4. **What should happen to Covenant's copy when a receipt expires?** Covenant has no expiry, so an expired private file
-   stays in its `raw/` folder and a build still reads it. Recommended: no private source moves before this is settled.
-5. **Which licence?** Code would come from Coffee and Wine Registry (MIT), and perhaps Health (Apache-2.0). Their
-   notices have to be kept.
-6. **Which project moves first?** Recommended: one Health CSV, and then one QuantFlux company file.
+Given on 1 January 2027.
+
+1. **When robots.txt can't be read:** a setting, which Health and Coffee can use. Without it Preamble stops. Health also
+   overrides robots.txt for United States government hosts. This setting doesn't cover that, and it has to be settled
+   before those sources move.
+2. **One public function in Covenant:** yes, if a spike of it passes. It did, with 22 of 26 questions, the same as the best
+   route that exists today (`spikes/handoff/proposed.py`). Adding it is work for a pull request in Covenant.
+3. **Expiry and the handoff:** Preamble has a manifest and a handshake with Covenant that other devices can use too. Both
+   were spiked with a second consumer. Covenant has no way to delete an accepted file, so it answers "kept" when a receipt
+   expires. **No private source should move until it can delete one.**
+4. **Licence:** the same as Covenant, Apache-2.0. Code that comes from Coffee and Wine Registry (MIT) or Health
+   (Apache-2.0) keeps its notices, as Covenant's `NOTICE` does.
+5. **Order of moving:** Health, Coffee, Wine Registry, QuantFlux.
+
+## Still to answer
+
+1. **Is the whole accepted?** In particular, a library first and the HTTP service later.
+2. **May these public documents name Content Engine?** Its repository is private. They say that it exists and that it reads
+   a ZIP that its owner picks. The alternative is to call it "a private project".
 
 ## What would change this decision
 

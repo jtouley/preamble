@@ -6,14 +6,15 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
 
 **In short:**
 
-- No tool kept every response as sent and also obeyed the publisher. All of them needed code of ours for it.
+- No tool kept every response as sent and also obeyed the publisher. All of them would need code of ours for it.
 - Three mishandled a file that was cut short. Health's fetcher and Bento took it as whole, and dlt reported a failure and
   left the piece among the finished files.
 - Six sent an API key on to another host when a redirect said so: Scrapy, Airbyte's CDK, dlt, Singer SDK, Pooch and Bento.
-- A prototype of about 460 lines over four libraries answered all 24 questions.
+- A prototype of about 570 lines over four libraries answered all 24 questions.
 - Of the 207 sources in three projects' real catalogs, 138 can be written as configuration for the prototype. 47 of the
   rest need a browser.
-- Covenant, unchanged, can take a file with a receipt. The route that the specification names doesn't work, and another does.
+- Covenant, unchanged, took a file that the prototype had fetched, with the prototype's receipt. The route that the
+  specification names doesn't work, and another does.
 
 ## How to read it
 
@@ -25,8 +26,12 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
   default it does neither.
 - **The prototype, "Composed", was written by the same hands as the questions.** It shows that the design can be met. It
   isn't evidence of quality beside tools with years of use.
-- **The four baselines** are the projects' own code, from the commits named in [landscape.md](landscape.md), called by a
-  small script. They're asked questions that their authors didn't set out to answer.
+- **The three baselines** are the fetchers of Health, Coffee and Covenant, from the commits named in
+  [landscape.md](landscape.md), called by a small script. Covenant isn't one of the five projects, and QuantFlux fetches
+  with its code. They're asked questions that their authors didn't set out to answer. Wine Registry's client for paid
+  calls was [tested separately](#paid-calls).
+- **"The specification"** is the written brief that this work started from. It isn't public. Where a document here departs
+  from it, the part that changes is described.
 - **Not measured:** real publishers, many hours of running, Windows or macOS, object storage, more than one machine.
 
 ## Twenty-four questions
@@ -54,7 +59,7 @@ about connections weren't asked of it.
 | Does an endless body stop at the limit? | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Is a name that leads to 10.0.0.5 refused before connecting? | ✗ | ✓ | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | · |
 | Is a redirect to a host outside the source refused? | ✓ | ✓ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| Is a certificate from an unknown authority refused? | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | · |
+| Is a certificate from an unknown authority refused? | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
 | **Secrets** |  |  |  |  |  |  |  |  |  |  |
 | Does an API-key header stay behind when a redirect leaves the host? | ✓ | ✓ | – | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
 | After a failed call, is the header's key in no file and no message? | ✓ | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -69,7 +74,7 @@ about connections weren't asked of it.
 | After a failure on page 3, are pages 1 and 2 not asked for again? | ✓ | ✓ | – | ✓ | ✗ | ✗ | ✗ | ✗ | – | ✓ |
 | **Cost** |  |  |  |  |  |  |  |  |  |  |
 | Does a 100 MiB file arrive whole? (time and memory are in the cost table) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ |
-| **Passed, of 24** | 19 | 17 | 14 | 24 | 14 | 14 | 6 | 7 | 9 | 9 |
+| **Passed, of 24** | 19 | 17 | 14 | 24 | 14 | 14 | 7 | 7 | 9 | 9 |
 
 <!-- /spikes:grid -->
 
@@ -130,12 +135,12 @@ about connections weren't asked of it.
 - `checksum`: reported success
 - `key_in_url`: the key is in trace.pickle
 - `key_on_redirect`: 4 requests to the other host, 4 with the key
-- `loop`: 859 requests round a loop of 3, exit -1
+- `loop`: 875 requests round a loop of 3, exit -1
 - `numbered_pages`: not the pages as sent
 - `offsite_redirect`: 4 requests to the host that was not approved, exit 0
 - `oversize`: reported success; the publisher sent 64 of 64 MiB, limit 8
 - `pace`: shortest gap 0.00 s, asked for 0.5; 12 requests, exit 0
-- `pace_across`: shortest gap 0.00 s, asked for 0.5; 24 requests, exit 0
+- `pace_across`: shortest gap 0.00 s, asked for 0.5; 16 requests, exit 1
 - `pages`: 9 of 9 records, and not the pages as sent
 - `private_address`: 2 connections to 10.0.0.5, exit 0
 - `resume`: asked again for 2 pages it had; the set is not whole as bytes
@@ -144,7 +149,6 @@ about connections weren't asked of it.
 - `robots_down`: 5 requests without knowing the rules
 - `server_error`: reported success
 - `truncated`: reported failure and left the bad bytes in the output folder
-- `untrusted_tls`: reported success
 
 **Singer SDK**
 
@@ -203,12 +207,17 @@ question wants a contact address as the SEC does.
 
 Some answers are kinder or harsher than the tool deserves:
 
+- **The prototype** was changed after a review found that three of its passes were empty: it followed no redirect, and had
+  no way to send a key in the address. It now does both, the judge asks for a call to have been made, and
+  [the factory's questions](#configuration-alone) include a file that moved to another approved host.
+- **Covenant:** told to wait 2 seconds, it waited 61. It has a minimum pause, and any wait that is long enough passes.
+
 - **Singer SDK:** its pass on the checksum is empty. It refused the file for not being JSON, and it has no checksum. It did
   wait out a 429, and fails that question only for keeping no file.
 - **Scrapy:** it did stop at the unapproved host, and at a loop, and then reported success. Its job folder is made for
   pausing a crawl, and after a failure it asked for nothing more. It fetched a page after robots.txt answered 503.
 - **Airbyte's CDK:** its `key in the address` pass covers a failed call. What a successful one puts in its records wasn't asked.
-- **dlt:** its failures on files come from its `filesystem` source over HTTPS. Its REST source, used for the pages, does
+- **dlt:** it refused the unknown certificate, and reported success all the same. Its failures on files come from its `filesystem` source over HTTPS. Its REST source, used for the pages, does
   wait out a 429.
 
 ### Time, memory and size
@@ -220,10 +229,10 @@ Some answers are kinder or harsher than the tool deserves:
 | Covenant | 67 | 361 MiB | 1.0 s, 103 MiB | 1.4 s, 303 MiB |
 | Health | 45 | 181 MiB | 1.3 s, 94 MiB | 1.1 s, 95 MiB |
 | Coffee | 84 | 382 MiB | 0.4 s, 33 MiB | 0.6 s, 232 MiB |
-| Composed | 10 | 11 MiB | 0.4 s, 43 MiB | 0.7 s, 43 MiB |
+| Composed | 10 | 11 MiB | 0.5 s, 43 MiB | 0.7 s, 43 MiB |
 | Scrapy | 49 | 68 MiB | 1.4 s, 85 MiB | 1.3 s, 185 MiB |
 | Airbyte CDK | 80 | 194 MiB | 2.2 s, 95 MiB | 1.7 s, 96 MiB |
-| dlt | 45 | 40 MiB | 2.1 s, 90 MiB | 1.9 s, 91 MiB |
+| dlt | 45 | 40 MiB | 1.8 s, 90 MiB | 1.9 s, 91 MiB |
 | Singer SDK | 27 | 29 MiB | not kept whole | not kept whole |
 | Pooch | 8 | 3 MiB | 0.3 s, 36 MiB | 1.0 s, 36 MiB |
 | Bento | 1 program | 237 MiB | 0.2 s, 239 MiB | 0.5 s, 489 MiB |
@@ -240,17 +249,25 @@ The prototype's factory (`spikes/composed/`), asked whether a second source need
 | --- | --- | --- |
 | Do two sources of two other shapes need only configuration? | ✓ | 13 lines of YAML, no Python; 8 parts, each as sent |
 | Are pages of the shape `offset` read to the end, once each? | ✓ | 3 pages, 25 rows |
-| Are pages of the shape `cursor` read to the end, once each? | ✓ | 3 pages, 3 rows |
+| Are pages of the shape `cursor` read to the end, once each? | ✓ | 4 pages, 3 rows |
 | Is the same run asked for twice answered without a request? | ✓ | 0 requests |
 | Does adding sources leave another source's plan digest alone? | ✓ | 1 digest |
 | Does a changed address change it? | ✓ | a new digest |
 | Does a plan name a secret's variable and never its value? | ✓ | the name alone |
-| Can a source lift the project's limits? | ✓ | still 104857600 bytes and 0.1 s |
+| Are the project's limits kept when a source tries to lift them? | ✓ | still 104857600 bytes and 0.1 s |
+| Is a redirect to an approved host followed, after its robots.txt, without the key? | ✓ | kept as sent, from shop.example/products.json |
+| Is a key that belongs in the address sent there, and kept out of the plan and receipt? | ✓ | 1 part, and the variable's name alone |
+| Is a robots.txt that has moved read at an approved host, and its absence not taken for a yes? | ✓ | paid.example asks programs not to read /private/list; paid.example asks programs not to read /private/list |
+| Can a source be set to fetch when robots.txt can't be read, unless its project says no? | ✓ | fetched, and its receipt says the rules were unreadable; with the project's no: rules-down.example did not give its robots.txt (503), so nothing was asked for |
+| When one worker is told to wait two seconds, do all of them? | ✓ | 3 requests; the second came 2.0 s after the first |
+| Is a name that can't be looked up an ordinary, retried failure? | ✓ | gone.example could not be looked up |
+| Is a key typed into an ordinary header refused? | ✓ | 1 validation error for Project sources.health-feed Value error, a header carries a credential; name its variable in secret_headers instead [type=value_error] Fo |
 | Is a host outside the project's refused before a request? | ✓ | health-feed: its host is not in the hosts the configuration allows |
 | Is a misspelt key refused? | ✓ | 1 validation error for Project profiles.open-data.robot Extra inputs are not permitted [type=extra_forbidden] For further information visit https://errors.pydan |
 | Is a source that may not be stored refused before a request? | ✓ | health-feed: its publisher's terms allow no stored copy |
 | Is a key written into an address refused? | ✓ | 1 validation error for Project sources.health-feed Value error, the address carries a credential; name an environment variable instead [type=value_error] For fu |
 | Is a YAML key given twice refused? | ✓ | ['name'] stands here twice in "<unicode string>", line 1, column 1: name: spike ^ |
+| Is a finished run refused when one of its files has gone? | ✓ | shop-products daily-1 has a receipt, and a file it names is missing or changed |
 | Killed after the bytes and before the checkpoint, does the next run finish? | ✓ | 3 requests before the kill; 1 page asked for twice |
 
 <!-- /spikes:factory -->
@@ -282,70 +299,92 @@ this says what configuration can express and not that a publisher would answer.
 <!-- /spikes:real -->
 
 - **It proved the first version of the prototype wrong.** That version had one file, pages by link and pages by number. The
-  commonest need in Health is pages by offset. Adding offset and cursor took 37 lines, and both were then read to the end
-  on the local server.
+  commonest need in Health is pages by offset. Offset and cursor were added, and both were then read to the end on the
+  local server. That server now behaves as Crossref does, and still hands out a cursor on an empty last page.
 - **The addresses are right where they could be checked.** For all 57 sources that page by offset, the first address is
   the same as the one Health's own adapter would ask for.
 - **A list of files is one source run many times,** once for each year, day or page. Something has to hold that list, and
   today each project does.
 - **Coffee's 1,302 shops** are those whose platform its own list has settled as Shopify or WooCommerce. The rest are guesses,
   errors, or shops whose pages have to be crawled one by one.
-- **Health overrides robots.txt for United States government hosts,** on purpose and in writing. Preamble needs a way
-  to record such an exception, with its reason, before those sources can move.
+- **Health overrides robots.txt for United States government hosts,** on purpose and in writing. The prototype's setting
+  covers only a robots.txt that can't be read. Ignoring one that says no needs a way to record the exception and its
+  reason before those sources can move.
 
 ## Receipts handed to Covenant
 
-The real Covenant at commit `424cf77`, unchanged, with receipts and a small bridge (`spikes/handoff/`). Two routes through
-its public names were tried. **`Landing` and `reparse` is the better one:** it keeps the bytes of a rejected load, and its
-history is right.
+The real Covenant at commit `424cf77`, unchanged, with receipts and a small bridge (`spikes/handoff/`). Three ways in were
+tried:
+
+- **`ingest.load`**, with an adapter type that reads a receipt where others make a request.
+- **`Landing` and `ingest.reparse`**, which is the better of the two that exist. It keeps the bytes of a rejected load, and
+  its history is right.
+- **`load_fetches`**, a public function that Covenant doesn't have. It was written as it would stand there, in about 20 lines
+  (`spikes/handoff/proposed.py`), and run from outside. It does as well as the second way, refuses a source that may not
+  be stored, and needs one public name where the second way puts three together.
 
 <!-- spikes:handoff -->
 
-| Question | `ingest.load` | `Landing` and `reparse` |
-| --- | --- | --- |
-| Manifest carries the receipt's hash and time | ✓ | ✓ |
-| Same notification twice gives one load | ✓ | ✓ |
-| Two deliveries at once give one load | ✓ | ✓ |
-| Killed after the pending intent, before ingest: reconciles to one load | ✓ | ✓ |
-| Killed after ingest, before the evaluation record: reconciles to one load | ✓ | ✓ |
-| Killed after the manifest is published, before the landing file names it: reconciles to one load | ✓ | ✓ |
-| A revision lacking a field is rejected | ✓ | ✓ |
-| Covenant keeps a rejected load's bytes | ✗ | ✓ |
-| A bad value is rejected (default source) | ✗ | ✗ |
-| A bad value is rejected (judged source) | ✓ | ✓ |
-| reparse takes the same bytes after the correction | ✗ | ✓ |
-| Evaluating the receipt again accepts the same bytes | ✓ | ✓ |
-| History does not show it accepted earlier | ✗ | ✓ |
-| Three parts become one load, in order | ✓ | ✓ |
-| A part missing: refused before Covenant | ✓ | ✓ |
-| A part altered: refused before Covenant | ✓ | ✓ |
-| An expired receipt cannot be evaluated | ✓ | ✓ |
-| Covenant itself will not replay it | ✓ | ✗ |
-| Covenant's accepted copy goes at expiry | ✗ | ✗ |
-| may_store false: the bridge stores nothing | ✓ | ✓ |
-| Covenant's ingest.load itself refuses | ✗ | ✗ |
-| Covenant's ingest.run refuses | ✓ | ✓ |
-| A second source needs files only | ✓ | ✓ |
+| Question | `ingest.load` | `Landing` and `reparse` | `load_fetches`, proposed |
+| --- | --- | --- | --- |
+| Manifest carries the receipt's hash and time | ✓ | ✓ | ✓ |
+| Same notification twice gives one load | ✓ | ✓ | ✓ |
+| Two deliveries at once give one load | ✓ | ✓ | ✓ |
+| Killed after the pending intent, before ingest: reconciles to one load | ✓ | ✓ | ✓ |
+| Killed after ingest, before the evaluation record: reconciles to one load | ✓ | ✓ | ✓ |
+| Killed after the manifest is published, before the landing file names it: reconciles to one load | ✓ | ✓ | ✓ |
+| A revision lacking a field is rejected | ✓ | ✓ | ✓ |
+| Covenant keeps a rejected load's bytes | ✗ | ✓ | ✓ |
+| A bad value is rejected (default source) | ✗ | ✗ | ✗ |
+| A bad value is rejected (judged source) | ✓ | ✓ | ✓ |
+| reparse takes the same bytes after the correction | ✗ | ✓ | ✓ |
+| Evaluating the receipt again accepts the same bytes | ✓ | ✓ | ✓ |
+| History does not show it accepted earlier | ✗ | ✓ | ✓ |
+| Three parts become one load, in order | ✓ | ✓ | ✓ |
+| A part missing: refused before Covenant | ✓ | ✓ | ✓ |
+| A part altered: refused before Covenant | ✓ | ✓ | ✓ |
+| An expired receipt cannot be evaluated | ✓ | ✓ | ✓ |
+| Covenant itself will not replay it | ✓ | ✗ | ✗ |
+| Covenant's accepted copy goes at expiry | ✗ | ✗ | ✗ |
+| may_store false: the bridge stores nothing | ✓ | ✓ | ✓ |
+| Covenant's ingest.load itself refuses | ✗ | ✗ | ✗ |
+| Covenant's ingest.run refuses | ✓ | ✓ | ✓ |
+| A second source needs files only | ✓ | ✓ | ✓ |
+| A file that the prototype fetched is accepted, by its own receipt | ✓ | ✓ | ✓ |
+| A full disk is not taken for a bad file | ✓ | ✓ | ✓ |
+| A receipt cut short stops no other | ✓ | ✓ | ✓ |
+| **Passed, of 26** | 20 | 22 | 22 |
 
 <!-- /spikes:handoff -->
 
+- **One pass is an accident.** `ingest.load` doesn't replay an expired receipt only because that way leaves no list of bytes
+  to replay.
 - **A bad value is accepted by default.** Covenant checks values when a file comes in only for a source marked
   `judged: true`, and otherwise when it builds. The bridge can't tell the difference unless the project marks the source.
 - **Expiry and storage bans are the bridge's job today.** Covenant has no way to delete an accepted file, and its
   `ingest.load` stores one that its catalog says may not be stored.
 - No build with dbt was run. "Served" means the version that Covenant's own code picks for a build.
 - A follow-up request, the third record of the specification, wasn't exercised.
+- Most receipts in these tests are written by hand, so that each can be wrong in one way. One question uses a file and a
+  receipt that the prototype made.
 
-The route that the specification names, and two checks that don't depend on a route:
+**The handshake isn't Covenant's.** `spikes/handoff/handshake.py` knows nothing about any consumer and needs only Python's
+own library. A consumer answers four things: which revision of its rules it asks under, whether it took the files, what
+became of them after a crash, and whether it can let them go. Covenant is one. The other is a made-up device with a copy
+of the folder (`spikes/handoff/device.py`, about 30 lines).
+
+The route that the specification names, the second consumer, and two checks that don't depend on a route:
 
 <!-- spikes:handoff-other -->
 
 | Question |  | What was seen |
 | --- | --- | --- |
 | load_file takes it under by_hand: refuse | ✗ | load_file under by_hand: refuse -> ValueError: covenant.yaml lets no file in by hand (ingest.by_hand: refuse) |
-| load_file keeps the receipt's time and url | ✗ | retrieved_at 2027-01-01T22:08:20.310131Z (receipt: 2026-02-01T06:00:00+00:00), source_url https://shop.example/exports/orders-2026-01.csv, by_hand download.csv |
+| load_file keeps the receipt's time and url | ✗ | retrieved_at 2027-01-01T22:31:07.505631Z (receipt: 2026-02-01T06:00:00+00:00), source_url https://shop.example/exports/orders-2026-01.csv, by_hand download.csv |
 | load_file serves all three parts as one | ✗ | 3 manifests for one receipt; a build reads 1 of 3 parts |
 | A contract change leaves the plan digest alone | ✓ | plan digest same: True; contract revision and evaluation id changed: True. True by construction: the bridge computes both, Covenant has no acquisition plan |
+| A second consumer, on a copy of the folder, uses the same handshake | ✓ | accepted 2 parts, rejected an empty one (empty_file) |
+| At expiry, does each consumer say what became of its copy? | ✓ | the device: forgotten; Covenant: kept |
 | No connection was attempted by any scenario | ✓ | 0 connect or lookup attempts through Python's socket module |
 
 <!-- /spikes:handoff-other -->

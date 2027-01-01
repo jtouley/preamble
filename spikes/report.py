@@ -5,6 +5,7 @@ in spikes/results/ and is never edited by hand.
 """
 
 import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -87,17 +88,19 @@ def checks(said: list[dict[str, str]]) -> str:
 
 
 def handoff() -> str:
-    """Each question against the two ways into Covenant, and then the questions asked of one route only."""
+    """Each question against the three ways into Covenant."""
     answers: dict[str, dict[str, str]] = {}
     for said in read("handoff")["scenarios"]:
         route = said["name"].partition("[")[2].rstrip("]")
         answers.setdefault(said["question"], {})[route] = SIGNS[said["verdict"]]
-    both = [[q, got["load"], got["land"]] for q, got in answers.items() if {"load", "land"} <= set(got)]
-    return table(["Question", "`ingest.load`", "`Landing` and `reparse`"], both)
+    ways = ("load", "land", "proposed")
+    rows = [[q, *(got[way] for way in ways)] for q, got in answers.items() if set(ways) <= set(got)]
+    rows.append([f"**Passed, of {len(rows)}**", *(str(sum(r[n] == "✓" for r in rows)) for n in (1, 2, 3))])
+    return table(["Question", "`ingest.load`", "`Landing` and `reparse`", "`load_fetches`, proposed"], rows)
 
 
 def handoff_other() -> str:
-    return checks([c for c in read("handoff")["scenarios"] if not c["name"].endswith(("[load]", "[land]"))])
+    return checks([c for c in read("handoff")["scenarios"] if not c["name"].endswith("]")])
 
 
 def library(*names: str) -> str:
@@ -130,6 +133,25 @@ def scorecard() -> str:
     return table(head, [[NAMES[name], f"**{total(s)}**", *map(str, s)] for name, s in ranked])
 
 
+def weighing(draws: int = 5000) -> str:
+    """Where each candidate comes when every weight is drawn between a third and three times its own."""
+    held = json.loads((HERE / "scores.json").read_text())
+    weights, scores = list(held["weights"].values()), held["scores"]
+    places: dict[str, list[int]] = {name: [] for name in scores}
+    draw = random.Random(1)  # noqa: S311 - the same draws each time, and nothing secret
+    for _ in range(draws):
+        drawn = [weight * 3 ** draw.uniform(-1, 1) for weight in weights]
+        total = {name: sum(w * s for w, s in zip(drawn, said, strict=True)) for name, said in scores.items()}
+        for place, name in enumerate(sorted(total, key=lambda name: -total[name]), 1):
+            places[name].append(place)
+    ranked = sorted(places.items(), key=lambda item: sum(item[1]))
+    rows = []
+    for name, got in ranked:
+        usual = max(set(got), key=got.count)
+        rows.append([NAMES[name], f"{usual} ({got.count(usual) / draws:.0%})", f"{min(got)} to {max(got)}"])
+    return table(["", "Most frequent place", "Places seen"], rows)
+
+
 def real() -> str:
     """What the projects' real sources need, and how many of them configuration alone can say."""
     held = read("real_sources")
@@ -152,7 +174,7 @@ def tables() -> dict[str, str]:
         "factory": checks(read("factory")["checks"]), "handoff": handoff(), "handoff-other": handoff_other(),
         "transport": library("transport_httpx2", "transport_others"), "retry": library("retry"),
         "limits": library("limits_shared"), "config": library("config"), "plugins": library("plugins"),
-        "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(),
+        "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(), "weighing": weighing(),
         "storage": library("storage"), "descriptor": library("descriptor"), "archives": library("archives"),
     }  # fmt: skip
 

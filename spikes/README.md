@@ -6,7 +6,7 @@ Each script here tries one tool, or one kind of library, on made-up files. Nothi
 
 ## Run them
 
-From the repository root, with uv and `openssl` installed:
+From the repository root, on Linux, with uv, `openssl`, `strace` and Python 3.11 or later:
 
 ```bash
 python3 -m spikes.run                      # every tool, about 8 minutes
@@ -22,10 +22,14 @@ for s in spikes/libraries/[a-z]*.py; do uv run --locked --script "$s"; done
 python3 -m spikes.report                   # write the measured tables into docs/research/
 ```
 
+**A run without `--probe` overwrites that tool's file in `results/`** with your machine's times, and then `make check` says
+that the documents are out of date. `git checkout spikes/results` puts the published ones back.
+
 Three need something from outside:
 
 - **Bento** is a Go program. Build 1.22.0 as [candidates/bento.http.py](candidates/bento.http.py) says, and put its path
-  in `SPIKE_BENTO`. Without it, each question is answered "unsupported".
+  in `SPIKE_BENTO`. Without it, each question is answered "unsupported", and that
+  replaces the published answers too.
 - **real_sources.py** needs a folder with checkouts of the four public projects in `SPIKE_PROJECTS`.
 - **libraries/spend.py** needs a checkout of wine-registry in `WINE_REGISTRY_CHECKOUT`, because the package leaves its
   own configuration out.
@@ -35,7 +39,8 @@ Three need something from outside:
 - [common/publisher.py](common/publisher.py) is a local server that plays every publisher: one that cuts a file short,
   one that says "wait two seconds", one that redirects to a stranger.
 - [common/offline.py](common/offline.py) sends made-up names such as `health.example` to that server and refuses every
-  other connection. The names get addresses that look public, except one, which leads to 10.0.0.5.
+  other connection made through Python's `socket` module. The names get addresses that look public, except one, which
+  leads to 10.0.0.5. It can't stop a program that isn't Python, so Bento is given the local server's address directly.
 - [common/probes.py](common/probes.py) holds the 24 questions. Each answer comes from the files left behind, the
   server's log and the list of connections, and never from what the tool says about itself.
 - [candidates/](candidates/) has one script for each tool. It uses the tool's own settings, and adds nothing for what
@@ -47,4 +52,5 @@ Three need something from outside:
 
 Only the shapes: one JSON document per company (QuantFlux), a CSV and a paged feed (Health), a shop's numbered pages
 (Coffee), an API that wants a key and charges for a call (Wine Registry), and a ZIP that a person picks (Content Engine).
-Every value is invented. The four baselines install the projects' own public code at a pinned commit.
+Every value is invented. The baselines install public code at a pinned commit: the fetchers of Health, Coffee and
+Covenant, which is asked because QuantFlux uses it, and Wine Registry's client for paid calls.

@@ -2,9 +2,11 @@
 
 Preamble collects files from configured sources and records where each file came from.
 
-It is meant for five projects by one maintainer that each download other people's data with their own code. Nothing
-here collects anything yet: this repository holds the study that decides what to build and what to adopt, and the
-experiments behind it.
+It is meant for five projects by one maintainer that each download other people's data with their own code. Those five
+downloaders disagree, and a mistake has to be found and fixed in each: one of them accepts a file that arrived cut short.
+
+**Nothing here collects anything yet.** This repository holds a study, which recommends building one small library from
+parts that exist already, and the experiments behind it. That is a proposal until the maintainer accepts it.
 
 ## What you can do
 
@@ -15,16 +17,18 @@ experiments behind it.
 
 ## Start
 
-You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 if needed), Git and `openssl`.
+You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.13 if needed), Git, `make` and `openssl`. Only Linux has
+been tried.
 
 ```bash
 git clone https://github.com/jtouley/preamble.git
 cd preamble
 make install
-uv run python -m spikes.run pooch_get
+uv run python -m spikes.run pooch_get --probe truncated --probe oversize --probe key_on_redirect
 ```
 
-The last command installs one tool in an environment of its own, asks it 24 questions and prints an answer to each.
+The last command installs one tool in an environment of its own, asks it three of the 24 questions and prints an answer
+to each.
 
 ## Example
 
@@ -34,8 +38,8 @@ pooch_get        oversize           fail         reported success; the publisher
 pooch_get        key_on_redirect    fail         1 requests to the other host, 1 with the key
 ```
 
-Pooch noticed that a file had arrived incomplete. It has no size limit to set, and it sent an API key on to a second
-host when the first one redirected it there.
+Pooch noticed that a file had arrived incomplete. It has no size limit to set, so it took all 64 MiB of a file that
+should have been stopped at 8. It also sent an API key on to a second host when the first one redirected it there.
 
 ## What it won't do
 
@@ -65,6 +69,7 @@ Jason Touleyrou ([jtouley](https://github.com/jtouley)) made it and maintains it
 
 [![OpenSSF
 Scorecard](https://api.scorecard.dev/projects/github.com/jtouley/preamble/badge)](https://scorecard.dev/viewer/?uri=github.com/jtouley/preamble)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/jtouley/preamble/actions/workflows/ci.yml/badge.svg)](https://github.com/jtouley/preamble/actions/workflows/ci.yml)
 
 ### Run it locally
@@ -77,5 +82,5 @@ make check     # all CI hooks and tests
 
 ### Licence and security
 
-- **Code:** no licence has been chosen yet, so all rights are reserved.
+- **Code:** [Apache-2.0](LICENSE).
 - **Security:** report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes.

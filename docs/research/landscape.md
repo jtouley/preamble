@@ -82,5 +82,5 @@ The fetch code each project has, at the commit that was read. Lines include comm
 | Content Engine | Reads a ZIP that its owner picks. The repository is private, so nothing from it stands here | | |
 
 They don't agree on everything. When a publisher's robots.txt answers with a server error, Health fetches anyway and says
-so in its documentation, and Coffee doesn't fetch. One library needs one answer, and
-[ADR 0001](../adr/0001-acquisition-architecture.md) asks the maintainer for it.
+so in its documentation, and Coffee doesn't fetch. The maintainer's answer is a setting for each
+source, which [ADR 0001](../adr/0001-acquisition-architecture.md) records.

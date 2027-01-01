@@ -75,7 +75,8 @@ This repo's own:
   network; live access stays off until the transport's safeguards are tested.
 - **The five projects and Covenant are read only from here.** Changing one is work for a pull request in that repo.
   jtouley/covenant#44 stays open until the projects have moved: refer to it, never with a closing keyword.
-- **Only the maintainer chooses** the licence, the package name on PyPI, visibility, and which project moves first.
+- **Only the maintainer chooses** the package name on PyPI, visibility, and whether ADR 0001 is accepted. Chosen on
+  1 January 2027: Apache-2.0, and the order of moving: Health, Coffee, Wine Registry, QuantFlux.
 
 ## Architecture map
 

@@ -9,7 +9,8 @@ How each candidate compares on the ten criteria, as of 1 January 2027. The facts
   that the combination can be made to work. It doesn't show that it's better than tools with years of use behind them.
 - **A score of 0 to 3:** 0 is that it can't, or works against it. 1 is that most of it would be our own code. 2 is that
   it does most of it. 3 is that it does it with its own settings.
-- **The weights** were set in the design discussion before anything was measured. Two of its headings are split here to
+- **The weights** were set before anything was measured, in the discussion that this work started from, which isn't
+  public. Two of its headings are split here to
   match the criteria of this study, and their totals are unchanged.
 - **"Fit with the five projects"** comes from that discussion too. It's how much of what the five do today a candidate
   would take over.
@@ -23,7 +24,7 @@ How each candidate compares on the ten criteria, as of 1 January 2027. The facts
 | Health | **62** | 2 | 2 | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 2 | 3 |
 | Bento | **58** | 3 | 3 | 2 | 1 | 1 | 1 | 2 | 1 | 1 | 3 | 1 |
 | Airbyte CDK | **57** | 3 | 3 | 1 | 1 | 1 | 2 | 2 | 1 | 1 | 2 | 2 |
-| Coffee | **54** | 1 | 1 | 3 | 1 | 2 | 3 | 1 | 1 | 2 | 2 | 2 |
+| Coffee | **52** | 1 | 1 | 3 | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 2 |
 | Scrapy | **51** | 1 | 1 | 3 | 1 | 2 | 1 | 1 | 1 | 2 | 3 | 2 |
 | dlt | **50** | 3 | 3 | 1 | 1 | 0 | 0 | 1 | 1 | 2 | 3 | 2 |
 | Pooch | **49** | 1 | 1 | 3 | 1 | 0 | 1 | 1 | 1 | 3 | 2 | 3 |
@@ -31,9 +32,27 @@ How each candidate compares on the ten criteria, as of 1 January 2027. The facts
 
 <!-- /spikes:scorecard -->
 
-**How much the weights matter.** With 5,000 random sets of weights, each between a third and three times the one above,
-the prototype came first every time and Covenant's fetcher came second in 94 of 100. The order below them does change,
-so read third to eighth as a tie.
+**How much the weights matter.** This is where each one comes with 5,000 random sets of weights, each between a third and
+three times the one above:
+
+<!-- spikes:weighing -->
+
+|  | Most frequent place | Places seen |
+| --- | --- | --- |
+| Composed | 1 (100%) | 1 to 1 |
+| Covenant | 2 (94%) | 2 to 6 |
+| Health | 3 (67%) | 2 to 6 |
+| Bento | 4 (31%) | 2 to 9 |
+| Airbyte CDK | 5 (30%) | 2 to 9 |
+| Coffee | 6 (25%) | 2 to 9 |
+| Scrapy | 7 (31%) | 3 to 9 |
+| dlt | 9 (41%) | 2 to 9 |
+| Pooch | 9 (35%) | 3 to 9 |
+| Singer SDK | 10 (100%) | 10 to 10 |
+
+<!-- /spikes:weighing -->
+
+The first two hold, and so does the last. **Read third to ninth as a tie.**
 
 ## What each score rests on
 
@@ -50,9 +69,10 @@ so read third to eighth as a tie.
 
 ### Original bytes
 
-- **Same bytes for files and pages (M):** Composed, Covenant, Scrapy, Bento. Pooch and Coffee for files, which is all
-  they do.
-- **Health (M):** the same bytes, and it also accepted a file that the publisher cut short.
+- **Same bytes for files and pages (M):** Composed, Covenant, Scrapy, Bento. Pooch for files, which is all it does. Coffee
+  for files: it reads pages too, and keeps none of them.
+- **Health (M):** the same bytes where it got an answer. It fails the JSON question because that publisher wants a contact
+  address, as the SEC does, and Health sends one fixed name. It also accepted a file that the publisher cut short.
 - **Bento (M):** the same bytes, and a cut-short file was reported as success.
 - **dlt, Airbyte CDK (M):** the same bytes for a file. A page is read into records, and the response isn't kept.
 - **Singer SDK (M):** nothing is kept but records.
@@ -60,22 +80,24 @@ so read third to eighth as a tie.
 
 ### Covenant handoff
 
-- **Covenant (M)** has nothing to hand over. **Composed (M)** writes a receipt, and the handoff spike shows one reaching
-  Covenant. Everything else would need the receipt and the bridge written around it.
+- **Covenant (M)** has nothing to hand over. **Composed (M)** writes a receipt, and the handoff spike shows Covenant
+  accepting a file that it fetched, by that receipt. Everything else would need the receipt and the bridge written around it.
 
 ### Publisher's rules
 
 - **Robots rules by a setting (M):** Scrapy. **By design (M):** Coffee and Health.
 - **When robots.txt is down (M):** Coffee stops. Health and Scrapy fetch.
 - **A pace shared by two processes (M):** Covenant and Composed only.
-- **`Retry-After` (M):** Airbyte CDK, Covenant, Health, Coffee and Composed wait as told. So does the Singer SDK,
-  which fails that question only because it keeps no file.
+- **`Retry-After` (M):** Airbyte CDK, Covenant, Health, Coffee and Composed wait at least as long as told. Covenant waits a
+  minute or more, whatever it's told. The Singer SDK waits too, and fails that question only because it keeps no file.
 
 ### Security and privacy
 
 - **Private addresses refused (M):** Health, Coffee, Composed, and Airbyte's CDK in its cloud mode.
 - **A key sent on to another host by a redirect (M):** Pooch, Scrapy, dlt, Bento, Airbyte's CDK and the Singer SDK did
   this. The Singer SDK can be told not to follow redirects.
+- **A redirect to a host that nobody approved (M):** Coffee follows it by design, because shops move. That is why it has 2
+  and not 3.
 - **Private data stays on the machine (M):** all of them can run with no hosted service. dlt's telemetry is on unless
   it's turned off (R).
 
@@ -86,6 +108,16 @@ so read third to eighth as a tie.
 - **Incremental state (R):** dlt, Airbyte and Singer are good at "only what's new", which is a different question from
   "finish what was interrupted".
 
+### Fit with the five projects
+
+How much of what the five do today each would take over. **3** is all of it, and nobody has that.
+
+- **Composed: 2.** 138 of the 207 sources in three catalogs can be written as its configuration (M), and it has nothing for
+  a page that needs a browser or a ZIP that a person picks.
+- **The rest: 1.** Each could take the plain downloads. The publisher's rules, the receipts or the pages as sent would stay
+  with each project (M, from the questions they fail).
+- **Singer SDK: 0.** Every project needs the original file, and it keeps none (M).
+
 ### Dependencies, operation, time and memory
 
 <!-- spikes:cost -->
@@ -95,10 +127,10 @@ so read third to eighth as a tie.
 | Covenant | 67 | 361 MiB | 1.0 s, 103 MiB | 1.4 s, 303 MiB |
 | Health | 45 | 181 MiB | 1.3 s, 94 MiB | 1.1 s, 95 MiB |
 | Coffee | 84 | 382 MiB | 0.4 s, 33 MiB | 0.6 s, 232 MiB |
-| Composed | 10 | 11 MiB | 0.4 s, 43 MiB | 0.7 s, 43 MiB |
+| Composed | 10 | 11 MiB | 0.5 s, 43 MiB | 0.7 s, 43 MiB |
 | Scrapy | 49 | 68 MiB | 1.4 s, 85 MiB | 1.3 s, 185 MiB |
 | Airbyte CDK | 80 | 194 MiB | 2.2 s, 95 MiB | 1.7 s, 96 MiB |
-| dlt | 45 | 40 MiB | 2.1 s, 90 MiB | 1.9 s, 91 MiB |
+| dlt | 45 | 40 MiB | 1.8 s, 90 MiB | 1.9 s, 91 MiB |
 | Singer SDK | 27 | 29 MiB | not kept whole | not kept whole |
 | Pooch | 8 | 3 MiB | 0.3 s, 36 MiB | 1.0 s, 36 MiB |
 | Bento | 1 program | 237 MiB | 0.2 s, 239 MiB | 0.5 s, 489 MiB |
