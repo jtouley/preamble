@@ -103,6 +103,38 @@ on, as today.
 - Hugging Face and Postgres themselves weren't tried, only a folder behind Covenant's interface, and SQLite.
 - The bridge to Covenant uses names that Covenant doesn't document as an interface, until its one new function exists.
 
+## Departures from the original specification
+
+The first specification asked for a job API and a worker, a `covenant.yaml`-shaped file and receipt-level pipelines. These change,
+and each is listed so that none returns by accident:
+
+| Original | Now | Open |
+|---|---|---|
+| `POST /v1/jobs` and a worker, then the API | A Python package that each platform runs. A separate control plane writes the choices | Deliberate, for one maintainer. The API can return when a second consumer needs it |
+| QuantFlux's `covenant.yaml` shape | The `preamble.yaml` shape in the spec | No importer or equality check yet. Decide between a converter and a one-time check |
+| Receipt-level `pipelines`, `needs` and `handoff.yaml` | `jobs: {reads: [...]}` and guards | Logical partition keys such as `as_of`, and how `contract_ref` resolves, are not yet specified |
+| Follow-up request v1, and holding incremental gaps before expiry | Not in the spec | Not spiked. Spike before building it |
+
+## Before building
+
+These block production code. Each is a measurement or a rule, not a design change.
+
+1. **Hugging Face as the state store.** Nothing measured commit latency or concurrency for it. The spike used a local folder. Write a
+   small spike with realistic per-page checkpoints, and say what lives in Hugging Face, Google Cloud, SQLite and the cache.
+2. **Shared state across runners.** Two machines read at the same moment with a 0.00 s gap, and two data folders bought one paid item
+   twice (`spike-results.md`). GitHub concurrency groups don't cover a Space's live read, or a Cloud Run job with a GitHub Actions
+   fallback. Define the lock or limiter for each combination of hosts.
+3. **Streaming.** `Part` in `spikes/handoff/handshake.py` reads every part into memory. The spec promises that a 100 MiB file streams.
+   `Part` must give a verified path or a stream.
+4. **Security found by the spikes.** Each of these is a rule that the spec must carry:
+   - A ZIP member can state a false size with a matching checksum and be cut to that size with no error. Cap the bytes that are actually
+     decompressed, and never trust the header's size.
+   - A provider can echo a key in JSON-escaped form (`\/`), and it was saved to disk. Redact raw, URL-encoded and JSON-escaped forms of
+     each secret, and don't keep an echoed error body by default.
+   - The private project's upload must bound its expansion, purge temporary files on import and expiry, and write no payload content to a
+     receipt or a log. These belong under `upload`, `keep` and `public_log`.
+5. **Freeze the v1 formats:** Receipt, Evaluation, Offer, Choices, Runs, and the core `preamble.yaml`.
+
 ## Refused
 
 - **A framework, or a small library written anew.** The first can't keep the rules. The second would leave the crawls, jobs and storage
@@ -131,10 +163,14 @@ Given on 1 January 2027.
 ## Still to answer
 
 1. **Is this accepted, with its spec?**
-2. **Two places where Coffee should get stricter.** The rule is no regressions, so these need a yes:
+2. **Two places where Coffee should get stricter.** The rule is no regressions, so these need a yes from the maintainer. A comment on
+   the pull request reads them as yes, but that hasn't been confirmed here:
    - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
    - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
      there is none.
+3. **Build all of it first, or in waves?** The spec says build everything, then move. A review suggests three waves: core and
+   QuantFlux's move first, then crawls, the control plane and the generator, then paid calls and uploads. Both keep Health, Coffee,
+   Wine Registry and QuantFlux as the order of moving. Choose one before building.
 
 ## What would change this decision
 
