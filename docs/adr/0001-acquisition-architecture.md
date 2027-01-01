@@ -1,162 +1,142 @@
-# 0001. How Preamble acquires files
+# 0001. One codebase for ingestion
 
-- **Status:** proposed. The maintainer has answered six of its questions, and hasn't yet accepted the whole. No production
-  code is written until then.
-- **Date:** 1 January 2027. Rewritten the same day, after the maintainer corrected its purpose
-- **Evidence:** [build or adopt](../research/build-vs-adopt.md), [evaluation matrix](../research/evaluation-matrix.md),
-  [measured results](../research/spike-results.md), [landscape](../research/landscape.md)
-- **The specification** is the brief that this work started from. It isn't public, so this page describes each part that it
-  changes.
+- **Status:** proposed. The maintainer has settled the purpose and nine questions, and hasn't yet accepted the whole. No
+  production code is written until then.
+- **Date:** 1 January 2027. Rewritten twice that day, each time after the maintainer corrected it
+- **What exactly is built:** [the spec](0001-acquisition-architecture-spec.md)
+- **Evidence:** [what would move](../research/landscape.md#everything-that-would-move),
+  [measured results](../research/spike-results.md), [build or adopt](../research/build-vs-adopt.md),
+  [evaluation matrix](../research/evaluation-matrix.md)
 - **Related:** jtouley/covenant#44, which stays open
 
 ## Context
 
-**Preamble's purpose is to take the ingestion and crawling code out of the maintainer's projects, and turn it into a service
-that complements Covenant** (the maintainer, 1 January 2027). The first version of this page lost sight of that. It proposed
-a small library written anew, and it left storage away from the machine for later, though the projects depend on it.
+**The maintainer keeps several codebases that do the same job.** Health, Coffee, Wine Registry and QuantFlux each fetch other
+people's files with code of their own, and so does a private project. Covenant had the same problem with transformation,
+and solved it: one library, and the projects' copies deleted. Preamble is to do that for ingestion, without losing anything
+the projects can do today (the maintainer, 1 January 2027).
 
-Five projects each fetch other people's files with code of their own. The rules in that code overlap and disagree: one
-paces requests across processes and the others don't, one stops when robots.txt is down and another doesn't, and one
-accepts a file that was cut short. Covenant#44 asks for one careful way to get a file, shared by all of them.
+**How much it is.** All 776 code and settings files of the four public projects and Covenant were listed by a script, and each
+file, or each function in it, got one verdict (counted: `census`):
 
-What is fixed already:
+- **44,481 of 280,556 lines** fetch, crawl, schedule, store or report on fetching. They go to Preamble.
+- **3,328 more** start, pause and pick. They belong to a control plane.
 
-- Preamble is driven by configuration. Adding a source of a known shape needs no new code.
-- Preamble ends at saved bytes and a receipt. Covenant begins when it reads them. Neither writes the other's state.
-- Nothing private leaves the project that it belongs to. Its own private storage counts as the project.
-- The projects' scheduled jobs start with an empty disk. Files, checkpoints and the record of who refused are kept on
-  Hugging Face, and Coffee's unfinished crawls in a Google Cloud bucket.
+Earlier versions of this page said 6,800 and then 25,224, because the files were picked by hand. They missed Coffee's admin,
+the schedules and the workflows.
+
+**How much of it is the same.** Agents listed 552 separate needs in that code. 535 fit into 55 words of configuration. The other 17 are
+mostly about reading rows, and stay. 45 of the words are needed by two projects or more.
 
 ## Decision
 
-**Move the projects' own ingestion and crawling code into one service, with Health's crawler factory as its frame. Use
-outside libraries only where no project has a good answer. Don't adopt a framework.**
+**Build one package for ingestion out of the projects' own code. Everything around it plugs in through small documents. When a
+project has moved, its own copy is deleted.**
 
 ```text
-preamble.yaml ─► factory ─► plan + digest ─► engine ─► files + receipt ─┐
-  (project,        (checks, only             (pages, retries,           │
-   profile,         tightens policy)          pace, checkpoints)        ▼
-   source)                                        │              handoff bridge ◄── handoff.yaml
-                                                  ▼                 │       ▲
-                                      guarded transport             ▼       │
-                                      (the only way out)         Covenant ──┘ evaluation
+  a project's catalog ──►  PREAMBLE  ──► receipt + files ──► Covenant
+  (one fact, one place)    ingestion ◄──────── verdict ────── (or another consumer)
+                            ▲     │
+                    choices │     │ offer, runs
+                            │     ▼
+                         a control plane
+                  (Coffee's admin, a file, or none)
 ```
 
-1. **One guarded way out,** from Health's `fetch.py` and Coffee's `netguard.py`. Only the transport opens connections. It resolves a name once, refuses it unless every
-   address is public, and connects to the address it checked. It follows a redirect only to an approved host, and drops
-   secrets on the way to a new one (measured: `moved_to_approved`, `offsite_redirect`, `key_on_redirect`).
-   Health's code under the factory passed all 24 questions, once it counted the bytes (measured: `moved_transport`).
-2. **Configuration makes a plan,** from Health's factory. `preamble.yaml` stands beside `covenant.yaml`, and both read the
-   project's one catalog, so a source is described once. Defaults, then project, then profile, then source. A later layer can tighten a limit
-   and never loosen it. Components are named by ID from a table in the code, so YAML can't name a module to import. The
-   plan names secrets, never holds them, and has a digest.
-3. **The publisher's rules come first.** Protego reads robots.txt. When it can't be read, Preamble fetches nothing, unless
-   the source is set to `robots_unreadable: fetch`. The receipt then says so, and a project can forbid it. A source whose terms forbid a stored copy is refused
-   before any request. A `Retry-After` holds back every process that shares the host, and one that is longer than the time
-   allowed ends the run. Who refused is remembered for every job, as Health does it.
-4. **Bytes, then note, then receipt,** from Covenant's and Health's checkpoints. A part is written, synced and renamed before SQLite notes it. The receipt is
-   committed once, when the last part is in. The same plan and run asked for twice gives the same receipt and sends
-   nothing, after checking that the files are still there.
-5. **The receipt is ours.** One JSON document for each run, checked by a pydantic model. It is also the manifest of
-   its files, by hash and by place in the folder, so the folder can be copied to another machine. It follows the
-   specification's version 1, and each part also carries **its own address, without secrets, and the time it arrived**. Covenant records
-   both for every file, and the specification gives one time for the whole receipt.
-6. **The handoff is explicit in both directions, and isn't only for Covenant.** One handshake checks the receipt's bytes
-   again, gives them to a consumer, and records an intent before and an evaluation after. A consumer is a small bridge that
-   answers for its own rules, and any device with a copy of the folder can have one. Covenant's reads `handoff.yaml` and
-   calls one new public function of Covenant's, and until that exists `Landing.keep`, `Landing.save` and
-   `ingest.reparse`. When a receipt expires, each consumer is asked to let go of its copy, and its answer is written down. The evaluation names the contract's revision. The plan doesn't, so a changed
-   contract never looks like a changed fetch. A rejection never causes a fetch: a new one takes a follow-up request from
-   the project or a person.
-7. **A run outlives its machine.** Files, notes and receipts go to the project's own private storage while the run goes on,
-   and an empty machine brings back what it needs. The store is Covenant's interface, which has a Hugging Face form and a
-   folder form (measured with the folder: `remote`). A store that isn't private is refused.
-8. **One worker, started in three ways:** by hand on the owner's machine, by a schedule on an empty one, and by the
-   service's job API. Private files that a person picks use the first and never need a server. The API comes after the
-   worker.
-9. **Crawls are part of it:** listings, sitemaps and shops. Preamble finds pages, asks for them and keeps them. Reading
-   rows, scoring links and picking shops stay in the projects. The browser reader moves last, as an optional part.
+1. **Configuration says it once.** A source is one block in the project's catalog, and a job another. Schedules, workflow files,
+   Terraform's input and the list a page offers are made from them. Coffee's 6 jobs, 15 schedule lines, 6 permissions and 5 blocks of settings, and
+   11 of Health's workflows, follow from such files exactly as they stand today (measured: `control`).
+2. **Three plugs, each a document with a version.** Covenant gets a receipt and gives a verdict. A control plane reads the offer and
+   the runs, and writes the choices. Each was swapped for another in a spike, with no change to Preamble (measured: `handoff`, `control`).
+3. **The control plane is a program of its own.** It may live in another repository. Coffee's admin is the first, and keeps its page, sign-in and
+   database. Preamble runs without one.
+4. **Open all the way through.** Readers, lists, guards, crawlers, launchers, stores and alerts are extensions, and the built-in ones
+   use the same interfaces. A project registers its own from its own package.
+5. **One guarded way out.** Every request, by any reader or extension, passes the same check of host, address, robots.txt, terms, opt-out, pace
+   and refusal. A layer, a choice or an extension can tighten a rule and never loosen it.
+6. **Bytes, then note, then receipt.** What arrived is saved before the next request. A receipt exists only for a whole read. Where a publisher's terms
+   forbid a copy, the receipt keeps the fingerprint.
+7. **It runs where the projects run.** GitHub Actions, Hugging Face Spaces and a laptop with SQLite and private Hugging Face
+   datasets. For Coffee also Google Cloud Run, through Terraform.
 
-### Which part is adopted and which is built
-
-The evidence, tradeoff and burden for every row are in [build or
-adopt](../research/build-vs-adopt.md#component-by-component).
+### What comes from where
 
 | | Components |
 |---|---|
-| **ADOPT** | Protego for robots rules, pydantic for configuration and receipts |
-| **WRAP** | PyYAML with a loader that refuses a key given twice |
-| **EXTEND**, from Health | Connections, scope rules, factory, extensions, readers, crawls, shared record of refusals, ZIP reader, browser reader |
-| **EXTEND**, from Covenant | Pace, checkpoints, file store, store interface, readers. Covenant also gains one public function |
-| **EXTEND**, from Coffee and Wine Registry | Address guard, shop crawls, jobs that resume. The paid-call client |
-| **BUILD** | Plan and digest, receipt, handshake, Covenant's bridge, job API, and what joins the parts |
-| **DEFER** | Scheduler, tracing, plugins from outside the repository |
+| **From Health** | The factory, connections, scope rules, readers, crawls, browser reader, live reads, the shared record of refusals |
+| **From Coffee** | Address guard, shop crawls, parked and resumed jobs, run records, guards, health of a crawl, alerts |
+| **From Covenant** | Pace, checkpoints, periods, paging, the two readers, the store that it starts from |
+| **From Wine Registry and QuantFlux** | The paid-call client and pinned files. The contact check, calendars and lateness |
+| **Adopted** | Protego for robots.txt, pydantic, and PyYAML behind a loader that refuses a repeated key |
+| **Written new** | The plan and its digest, the receipt, the three plugs, the generator, and what joins the parts |
+
+No framework is adopted whole. None keeps every response as sent and enforces a publisher's limits
+([why, for each](../research/build-vs-adopt.md#why-no-framework-whole)).
+
+## How it gets there
+
+Covenant's way, from the full list and not one example at a time:
+
+1. **Build all of the spec,** in parts that each pass the side-by-side proof: connections and rules, configuration and receipts, runs and
+   storage, jobs and generated files, readers, crawls, then browser, paid calls and live reads.
+2. **Prove it on whole workflows before anything moves:** Health's weekly refresh, a Coffee crawl that is stopped and resumed, Wine Registry's paid
+   calls, QuantFlux's daily prices. Old and new get the same recorded answers, and must do the same.
+3. **Move:** Health, Coffee, Wine Registry, QuantFlux. One pull request in each, by someone who works in that repository.
+4. **Delete** the project's old code after one full period. From then on its CI refuses code that fetches by itself. The list of
+   exceptions can only get shorter. Covenant loses its fetcher last, when QuantFlux has moved.
 
 ## What follows from it
 
-**Better:** one place to fix a rule for five projects, with code that already runs against real publishers. Covenant gets
-smaller, since its fetcher, checkpoints and adapters leave it. A later reader can check any file against its receipt.
+**Better:** a rule is fixed once. A source, a schedule or a platform is added in one place. Each project gets what only one has
+now, such as Coffee's address guard or Health's memory of refusals.
 
-**Slower than writing it anew.** 25,224 lines stand in the files concerned, and most of them have to be split. Health's
-checkpoint is 230 lines, and importing it loads 17,317 more lines of Health (counted: `extraction`). Each part is cut free,
-brought over with its tests, and only then used by its project.
-
-**Worse:** one maintainer owns code that security depends on, as today. Until a project moves, there's one more fetcher than
-before.
+**Worse:** it's a large move. Much of that code is tied to the rest of its project: Health's checkpoint is 230 lines, and importing it loads
+17,317 more (counted: `extraction`). Until a project has moved there is one codebase more, not fewer. One maintainer owns code that security depends
+on, as today.
 
 **Risks:**
 
-- The entangled parts may not come free at a fair price. That shows early, because checkpoints are among the first to move.
-- Hugging Face itself wasn't tried, only a folder behind the same interface.
-- The bridge uses names that Covenant exports and doesn't document as an interface. A change there could break it.
-- Two machines that read one publisher at the same moment break its pace (measured: `pace_machines`). Until the service has
-  a shared limiter, one job at a time may read a publisher, which is how Health does it.
+- The verdicts on the files come from reading, by agents, with spot checks. Some will turn out wrong when the code is cut. The
+  totals are right to the line, and what they sum is a judgement.
+- Two machines that read one publisher at the same moment break its pace (measured: `pace_machines`). Until they share a place for
+  turns, one job at a time may read a publisher, as Health does it with GitHub's groups.
+- Hugging Face and Postgres themselves weren't tried, only a folder behind Covenant's interface, and SQLite.
+- The bridge to Covenant uses names that Covenant doesn't document as an interface, until its one new function exists.
 
 ## Refused
 
-- **Adopt a framework whole.** None keeps every response as sent and enforces the publisher's limits. The reasons for
-  each are in the study.
-- **Make one project's fetcher the shared one, as it stands.** Each is missing something another one has.
-- **Write a small library anew,** which the first version of this page proposed. It answered all 24 questions, and so did
-  Health's own code with one fix. It would have left the crawls, the jobs and the storage in five places.
-- **Hand files to Covenant through `load_file`,** as the specification says. Measured: a project that refuses files by
-  hand refuses these too, the time and address recorded are the loading's and not the fetch's, and a receipt with three
-  parts becomes three loads, of which a build reads one.
-- **Do nothing.** Health's fetcher accepts a file that was cut short. Fixing that in one place doesn't fix
-  it in the next.
+- **A framework, or a small library written anew.** The first can't keep the rules. The second would leave the crawls, jobs and storage
+  in every project.
+- **Start with one Health CSV,** which this page proposed before. The maintainer told Covenant not to find gaps one project at a time, and
+  it holds here too.
+- **A control plane inside Preamble.** Only Coffee has one so far, and much of it is about coffee.
+- **Hand files to Covenant through `load_file`.** A project that refuses files by hand refuses these too, and a receipt with three
+  parts becomes three loads (measured: `handoff`).
 
 ## The maintainer's answers
 
 Given on 1 January 2027.
 
-1. **When robots.txt can't be read:** a setting, which Health and Coffee can use. Without it Preamble stops. Health also
-   overrides robots.txt for United States government hosts. This setting doesn't cover that, and it has to be settled
-   before those sources move.
-2. **One public function in Covenant:** yes, if a spike of it passes. It did, with 22 of 26 questions, the same as the best
-   route that exists today (`spikes/handoff/proposed.py`). Adding it is work for a pull request in Covenant.
-3. **Expiry and the handoff:** Preamble has a manifest and a handshake with Covenant that other devices can use too. Both
-   were spiked with a second consumer. Covenant has no way to delete an accepted file, so it answers "kept" when a receipt
-   expires. **No private source should move until it can delete one.**
+1. **When robots.txt can't be read:** a setting, which Health and Coffee can use.
+2. **One public function in Covenant:** yes, if a spike of it passes. It did. Adding it is work for a pull request there.
+3. **Manifest and handshake:** with Covenant, and open to other devices.
 4. **Licence:** the same as Covenant, Apache-2.0. Code that comes from Coffee and Wine Registry (MIT) or Health
-   (Apache-2.0) keeps its notices, as Covenant's `NOTICE` does.
+   (Apache-2.0) keeps its notices.
 5. **Order of moving:** Health, Coffee, Wine Registry, QuantFlux.
-6. **What Preamble is:** the projects' own ingestion and crawling, taken out and made into a service that complements Covenant.
+6. **Purpose:** the ingestion code of all the projects, made into one service that complements Covenant.
+7. **Consolidation as Covenant did it,** and no regressions.
+8. **The control plane** may be separate code, as long as it, Covenant and everything else stay plug and play and extensible.
+9. **Platforms:** Hugging Face Spaces and SQLite for Health and others, Google Cloud with Terraform for Coffee.
 
 ## Still to answer
 
-1. **Is the whole accepted?** In particular, the worker first and its job API second.
-2. **May these public documents name Content Engine?** Its repository is private. They say that it exists and that it reads
-   a ZIP that its owner picks. The alternative is to call it "a private project".
+1. **Is this accepted, with its spec?**
+2. **Two places where Coffee should get stricter.** The rule is no regressions, so these need a yes:
+   - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
+   - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
+     there is none.
 
 ## What would change this decision
 
-- The crawls are too entangled to move: look at Scrapy again.
-- The projects want records more than files: look at Airbyte's CDK again.
-- The first two projects don't end up with less ingestion code of their own: stop, and keep the five.
-
-## If it's accepted
-
-The first milestone is one Health CSV, from Health's catalog to a receipt and into Covenant, offline, **with Health's own
-code**: connections, scope rules, the factory's `https_csv` reader and the checkpoint, cut free from the rest of Health and
-brought with their tests. It runs on a machine that is wiped half way. The 24 questions in `spikes/common/probes.py` and the
-checks in `spikes/remote/` are its acceptance tests, and live access is still off.
+- The first two projects don't end up with less ingestion code of their own: stop, and keep them apart.
+- A whole workflow can't be reproduced from configuration and a few extensions: the words are wrong, and the spec goes back.

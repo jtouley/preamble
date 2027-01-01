@@ -1,8 +1,8 @@
-"""What ingestion code do the projects have, and how much of its project does each file bring with it?
+"""How much of its own project does each of these ingestion files bring with it?
 
 `SPIKE_PROJECTS=<folder of read-only checkouts> python -m spikes.extraction`. Nothing of theirs is run: this reads their
 imports. A file whose own imports lead to little can move as it is. One that leads to most of its project has to be
-split first. Where each file goes (`GOES`) is a proposal, made from reading the files. The lines are counted.
+split first. The files are a sample, picked by hand. `spikes/census/` has all of them.
 """
 
 import ast

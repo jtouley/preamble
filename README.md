@@ -5,12 +5,12 @@ Preamble collects files from configured sources and records where each file came
 It is meant for five projects by one maintainer that each download other people's data with their own code. Those five
 downloaders disagree, and a mistake has to be found and fixed in each: one of them accepts a file that arrived cut short.
 
-**Nothing here collects anything yet.** This repository holds a study, which recommends moving the five
-projects' own download code into one shared service, and the experiments behind it. That is a proposal until the maintainer accepts it.
+**Nothing here collects anything yet.** This repository holds a study, which recommends replacing the five
+downloaders with one shared program, and the experiments behind it. That is a proposal until the maintainer accepts it.
 
 ## What you can do
 
-- Read [the recommendation](docs/adr/0001-acquisition-architecture.md): what to move, what to adopt, and why.
+- Read [the recommendation](docs/adr/0001-acquisition-architecture.md): what moves, what plugs in, and why.
 - See [how six tools and three of the projects' own downloaders behaved](docs/research/spike-results.md) when a download
   was cut short, a key had to stay secret, or a publisher said "slow down".
 - Run the same experiments on your own machine. They use made-up files and never contact a real publisher.
@@ -60,7 +60,7 @@ Jason Touleyrou ([jtouley](https://github.com/jtouley)) made it and maintains it
 
 ## For developers
 
-- **What was decided, and why:** [docs/adr/](docs/adr/)
+- **What is proposed, and why:** [docs/adr/](docs/adr/), with [the spec](docs/adr/0001-acquisition-architecture-spec.md)
 - **The study behind it:** [build or adopt](docs/research/build-vs-adopt.md), [landscape](docs/research/landscape.md),
   [evaluation matrix](docs/research/evaluation-matrix.md), [measured results](docs/research/spike-results.md)
 - **The experiments:** [spikes/README.md](spikes/README.md)

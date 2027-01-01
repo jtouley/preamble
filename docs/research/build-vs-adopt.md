@@ -1,16 +1,15 @@
 # Build or adopt
 
-**Recommendation: take the ingestion and crawling code out of the five projects, and make it one service that stands in
-front of Covenant.** Health's crawler factory is the frame. Covenant's fetcher and checkpoints, Coffee's address guard and
+**Recommendation: take the ingestion and crawling code out of the five projects, and make it one package. Covenant and a
+control plane plug into it.** Health's crawler factory is the frame. Covenant's fetcher and checkpoints, Coffee's address guard and
 crawl jobs, and Wine Registry's record of paid calls go into it. Outside libraries fill only the gaps. No framework that was
 tried can be adopted whole.
 
 This is a recommendation for the maintainer's review, dated 1 January 2027. Nothing has been built for production.
 
-**It replaces an earlier version of the same day,** which recommended writing a small library anew. That version compared
-outside tools well and read the projects badly: it missed most of their ingestion code, and that they keep files and state
-on Hugging Face. The maintainer corrected it: Preamble's purpose is to turn the projects' own ingestion into a service that
-complements Covenant.
+**It replaces two earlier versions of the same day.** They compared outside tools well and read the projects badly. The first missed
+most of their ingestion code, and the second Coffee's admin and every schedule. Since then all their files have been listed
+and judged.
 
 - What was looked at: [landscape.md](landscape.md)
 - How each candidate compares on the ten criteria: [evaluation-matrix.md](evaluation-matrix.md)
@@ -56,8 +55,8 @@ code becomes the service as it stands.
 | Wine Registry | Writing down a paid call before sending it, and not repeating a doubtful one the same day | Written for one vendor. Buys again after one day. One data folder on one machine |
 | QuantFlux | The contact check that the SEC asks for | The rest comes from Covenant |
 
-**How much:** [25,224 lines](landscape.md#the-five-projects-today) in the files concerned, comments included. Much of that stays
-where it is, because most of those files also read rows, pick shops or score links.
+**How much:** [44,481 lines](landscape.md#everything-that-would-move) of the 280,556 in the four public projects and Covenant. It won't be
+as many here, because the same rule now stands in several of them.
 
 **It can't be copied as it is.** Health's checkpoint is 230 lines, and importing it loads 17,317 more of Health
 (`extraction`). Its connection code loads 18. So the work is to cut those ties, one part at a time, with each
@@ -94,8 +93,8 @@ it), BUILD or DEFER. Burden is an estimate for one maintainer: **low** is versio
 | ZIP files | **EXTEND** Health's `archive.py`, and a limit on size for a file that a person picks | Python alone unpacked 64 MiB from a small file. A 25-line reader with limits refused it (`lib_archives`). Health's reader was read and not measured | One lie is still believed by the 25-line one: a member that states a false size with a matching checksum is cut to that size without an error | Low |
 | Handing over | **BUILD** a handshake that names no consumer, and a small bridge for each | A second, made-up consumer used it unchanged (`handoff`) | One more interface to keep stable | Medium |
 | Covenant | **EXTEND** it by one public function, and take its fetcher, checkpoints and adapters out once QuantFlux has moved | 22 of 26 joint questions pass, as they do by the best route that exists today (`handoff`). The four others are Covenant's own gaps | Until it's there, the bridge uses public names that Covenant doesn't document | Low |
-| The service: a job API and a worker | **BUILD**, after the worker has run alone | The specification asks for it. Nothing here tried it | The worker comes first because scheduled jobs and private files need it without a server | Medium |
-| Scheduling | **DEFER** | GitHub Actions and Cloud Scheduler already start these jobs | There is no page that shows every run | None |
+| Jobs, schedules and the files that platforms want | **BUILD** a generator. **EXTEND** Coffee's run records and guards | One file gave 17 real jobs their schedule, limits and permissions, for Terraform and for GitHub (`control`) | The platforms still start the jobs. The generated files have to be checked in CI | Medium |
+| Control plane | **BUILD** only the plug: three documents. Coffee's admin stays Coffee's | It was swapped for another, and left out, with no change to Preamble (`control`) | One more interface to keep stable. Others get no page until someone builds one | Low |
 | Traces and metrics | **DEFER** OpenTelemetry and OpenLineage | The log of attempts answers today's questions | | None |
 
 ## What it costs, and what would change the answer

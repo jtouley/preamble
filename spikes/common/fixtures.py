@@ -79,7 +79,7 @@ def gzipped(data: bytes) -> bytes:
 
 
 def export_zip(kind: str = "good") -> bytes:
-    """Content Engine: an export a person picks by hand. Made up, and with no real message in it."""
+    """The private project: an export a person picks by hand. Made up, and with no real message in it."""
     held = io.BytesIO()
     with zipfile.ZipFile(held, "w", zipfile.ZIP_DEFLATED) as archive:
         note = json.dumps([{"id": "m1", "text": "synthetic"}])

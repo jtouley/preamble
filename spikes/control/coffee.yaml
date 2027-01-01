@@ -1,0 +1,20 @@
+# Coffee's five shop crawls, each fact stated once. What a job doesn't say comes from `defaults`.
+version: 1
+defaults:
+  launcher: cloud_run
+  exit: default
+  memory: 2Gi
+  retries: 1
+  times: {first: "17 9 * * 1", resume: "17 15 * * 1", retry: "47 21 * * 1"}
+sources:
+  shopify: {per_second: 1.5, pause_after_challenge_s: 840}
+  squarespace: {per_second: 2}
+  woocommerce: {}
+  square_online: {}
+  generic: {}
+jobs:
+  crawl-shopify: {reads: shopify, exit: shopify, retry_as: crawl-retry}
+  crawl-squarespace: {reads: squarespace, memory: 8Gi}
+  crawl-woocommerce: {reads: woocommerce, exit: woo_generic, memory: 4Gi}
+  crawl-square-online: {reads: square_online}
+  crawl-generic: {reads: generic, exit: woo_generic, memory: 8Gi}

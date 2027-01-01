@@ -17,6 +17,8 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
   (`moved_transport`). One thing was added: it counts the bytes, so that a file cut short is refused.
 - A run that is kept only on its own machine is lost with it. Kept through Covenant's store interface, an empty machine
   went on where the last one stopped.
+- Schedules, cloud jobs and permissions of 17 real jobs follow from two short files. A control plane plugs in through three
+  documents, can be swapped for another, and can be left out.
 - Covenant, unchanged, took a file that the prototype had fetched, with the prototype's receipt. The route that the
   specification names doesn't work, and another does.
 
@@ -344,6 +346,46 @@ another and keeps each run through Covenant's own store interface. Its folder st
   machines can't undo each other's work.
 - **The pace isn't shared between machines.** Health avoids the problem today: jobs that read the same publisher wait for
   each other, and they share a record of the last request.
+
+## Schedules from one file, and a control plane that plugs in
+
+`spikes/control/`. The first six checks compare with what Coffee and Health have today. The files were written from those, so what
+this shows is that one file has room for all of it, in the same words for Terraform and for GitHub. The rest runs the
+prototype against the local publisher.
+
+- [coffee.yaml](../../spikes/control/coffee.yaml) and [health.yaml](../../spikes/control/health.yaml) are the two files.
+- [port.py](../../spikes/control/port.py) is Preamble's side, and [plane.py](../../spikes/control/plane.py) a control plane in SQLite, in the
+  shape of Coffee's.
+
+<!-- spikes:control -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| Do Coffee's crawl jobs in Terraform follow from one file? | ✓ | 6 of 6 the same |
+| Does their schedule, also in Terraform? | ✓ | 15 of 15 the same |
+| Does the list of crawl jobs that the admin may start? | ✓ | 6 of 6 the same |
+| Do the connectors' settings in Python? | ✓ | 5 of 5 the same |
+| Do the times, options, locks and limits of Health's GitHub workflows, in the same words? | ✓ | 11 of 11 the same |
+| Do two added lines give a sixth crawl its job, schedule, grant and settings? | ✓ | {'jobs': 1, 'schedule': 3, 'grants': 1, 'code': 1} |
+| Does Preamble run with no control plane at all? | ✓ | 3 requests |
+| With choices that can't be read, and no earlier copy, is nothing asked for? | ✓ | the choices can't be read, and there is no earlier copy |
+| Is the control plane a program that imports nothing of Preamble's? | ✓ | contextlib, hashlib, json, pathlib, sqlite3, typing |
+| Does it know from Preamble's list alone what there is to choose? | ✓ | it was offered good, other |
+| Is a paused source refused before any request, while another still runs? | ✓ | 0 requests for it, 3 for the other |
+| Does the pause hold when the choices can no longer be read? | ✓ | good is paused by choice 1 |
+| Does it hold when a newer control plane says it in words that Preamble doesn't know? | ✓ | good is paused by choice 1 |
+| Is a change refused when somebody changed the source first? | ✓ | good was changed by choice 1, and the page showed None |
+| Does the same request sent twice count once? | ✓ | choice 2 both times |
+| After it's resumed, is the plan the one from before, so that old receipts still stand? | ✓ | 3 requests, same digest |
+| Can a choice slow a source down, and not speed it up? | ✓ | asked for 0 s and got 0.2 s, asked for 5 s and got 5 s |
+| Can another control plane take its place, here a file written by hand, with no change to Preamble? | ✓ | other is paused by choice line 4 |
+| Does the control plane learn how each run ended? | ✓ | 9 runs |
+| Of eight starts of one source at once, does one go ahead? | ✓ | 1 started |
+| Can it start again when a run died without saying so? | ✓ | once its time was up |
+
+<!-- /spikes:control -->
+
+**Not tried:** Coffee's own admin, Postgres, a start on Cloud Run, and turns shared by two machines.
 
 ## Receipts handed to Covenant
 

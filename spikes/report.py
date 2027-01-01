@@ -1,6 +1,6 @@
 """Writes the measured tables into the research documents: `python3 -m spikes.report`, or `--check` to compare.
 
-A table in docs/research/ that stands between `<!-- spikes:NAME -->` and `<!-- /spikes:NAME -->` comes from the files
+A table in docs/ that stands between `<!-- spikes:NAME -->` and `<!-- /spikes:NAME -->` comes from the files
 in spikes/results/ and is never edited by hand.
 """
 
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).parent
-DOCS = HERE.parent / "docs" / "research"
+DOCS = HERE.parent / "docs"
 NAMES = {
     "covenant_get": "Covenant", "health_get": "Health", "coffee_get": "Coffee", "composed": "Composed",
     "scrapy_spider": "Scrapy", "airbyte_manifest": "Airbyte CDK", "dlt_rest": "dlt", "singer_tap": "Singer SDK",
@@ -170,29 +170,41 @@ def real() -> str:
     return table(["", *projects], rows)
 
 
-def extraction() -> str:
-    """The projects' own ingestion code, by the part of Preamble that it would become."""
-    held = read("extraction")
-    parts: dict[str, list[dict[str, Any]]] = {}
-    for module in held["modules"]:
-        parts.setdefault(module["part"], []).append(module)
+def moving() -> str:
+    """The lines of each project's code that would move, by the part of Preamble that they become."""
+    held = read("census")
+    totals = {
+        part: sum(said["parts"].get(part, 0) for said in held.values())
+        for said in held.values()
+        for part in said["parts"]
+    }
+    rows = [
+        [part.capitalize(), *(f"{said['parts'].get(part, 0):,}" for said in held.values()), f"{total:,}"]
+        for part, total in sorted(totals.items(), key=lambda item: -item[1])
+        if part != "control"
+    ]
+    control = [said["parts"].get("control", 0) for said in held.values()]
+    ingestion = [said["lines"]["moves"] - n for said, n in zip(held.values(), control, strict=True)]
+    stays = [said["lines"]["stays"] for said in held.values()]
+    for name, lines in (
+        ("**To Preamble**", ingestion),
+        ("**To a control plane**", control),
+        ("**Stays**", stays),
+    ):
+        rows.append([name, *(f"{n:,}" for n in lines), f"{sum(lines):,}"])
+    return table(["Lines of code", *(PROJECTS[name] for name in held), "All"], rows)
+
+
+def words() -> str:
+    """The words of the specification, and how many needs of each project they answer."""
+    needs = json.loads((HERE / "census" / "needs.json").read_text())
     rows = []
-    for part, modules in parts.items():
-        by_project: dict[str, list[str]] = {}
-        for m in modules:
-            by_project.setdefault(m["project"], []).append(f"`{m['module']}`{'' if m['whole'] else '\\*'}")
-        files = ". ".join(f"{PROJECTS[project]}: {', '.join(names)}" for project, names in by_project.items())
-        brings = [m["brings_lines"] for m in modules]
-        rows.append(
-            [
-                part,
-                files,
-                f"{sum(m['lines'] for m in modules):,}",
-                " to ".join(f"{n:,}" for n in sorted({min(brings), max(brings)})),
-            ]
-        )
-    rows.append(["**All**", "", f"**{sum(m['lines'] for m in held['modules']):,}**", ""])
-    return table(["Part of Preamble", "Where it is today", "Lines", "Lines each file brings along"], rows)
+    for group, said in json.loads((HERE / "census" / "words.json").read_text()).items():
+        rows.append([f"**{group}**", *[""] * (len(needs) + 1)])
+        for word, meaning in said.items():
+            uses = [len(project.get(word, [])) for project in needs.values()]
+            rows.append([f"`{word}`", meaning, *(str(n or "") for n in uses)])
+    return table(["Word", "What it says", *(PROJECTS[name] for name in needs)], rows)
 
 
 def tables() -> dict[str, str]:
@@ -204,7 +216,7 @@ def tables() -> dict[str, str]:
         "limits": library("limits_shared"), "config": library("config"), "plugins": library("plugins"),
         "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(), "weighing": weighing(),
         "storage": library("storage"), "descriptor": library("descriptor"), "archives": library("archives"),
-        "extraction": extraction(), "remote": checks(read("remote")["checks"]),
+        "moving": moving(), "words": words(), "control": checks(read("control")["checks"]), "remote": checks(read("remote")["checks"]),
     }  # fmt: skip
 
 
@@ -217,7 +229,7 @@ def filled(text: str, made: dict[str, str]) -> str:
 
 def main() -> int:
     made, stale = tables(), list[str]()
-    for path in sorted(DOCS.glob("*.md")):
+    for path in sorted(DOCS.rglob("*.md")):
         text = path.read_text()
         if (new := filled(text, made)) != text:
             stale.append(path.name)

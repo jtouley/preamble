@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from spikes import extraction, report
+from spikes.census import count
 from spikes.common import fixtures, offline
 from spikes.common.candidate import UNSUPPORTED
 from spikes.common.probes import KILLED, PROBES, Probe, Run, verdict
@@ -97,7 +98,7 @@ def test_every_experiment_has_locked_dependencies() -> None:
 
 def test_the_documents_show_what_was_measured() -> None:
     made = report.tables()
-    for path in sorted(report.DOCS.glob("*.md")):
+    for path in sorted(report.DOCS.rglob("*.md")):
         text = path.read_text()
         assert report.filled(text, made) == text, f"{path.name} is out of date: python3 -m spikes.report"
 
@@ -114,3 +115,39 @@ def test_what_a_file_brings_along_is_followed_to_the_end(tmp_path: Path) -> None
     for name, text in files.items():
         (tmp_path / "pkg" / name).write_text(text)
     assert extraction.Package(tmp_path, "pkg").brings("pkg.a") == {"pkg", "pkg.b", "pkg.c"}
+
+
+def test_every_line_of_a_file_belongs_to_one_part_of_it(tmp_path: Path) -> None:
+    (tmp_path / "workflows").mkdir()
+    texts = {
+        "a.py": f"import os\n\n@os.x\ndef f():\n    pass\nclass Long:\n    def g(self):\n{'        pass\n' * 400}",
+        "workflows/b.yml": "on: push\njobs:\n  one:\n    steps: []\n  two:  # said\n    steps: []\n",
+        "c.sql": "-- why\ncreate table a.b (\n  x int);\n",
+    }
+    for name, text in texts.items():
+        (tmp_path / name).write_text(text)
+    sizes = {name: count.units(tmp_path / name) for name in texts}
+    assert sizes == {
+        "a.py": {"f": 3, "Long.g": 401, "(rest)": 3},
+        "workflows/b.yml": {"one": 2, "two": 2, "(rest)": 2},
+        "c.sql": {"a.b": 2, "(rest)": 1},
+    }
+
+
+def test_a_verdict_that_is_missing_or_given_twice_is_found() -> None:
+    listed = {"a.py": {"f": 1, "g": 1, "(rest)": 0}, "b.py": {"(rest)": 9}}
+    split = {"verdict": "split", "why": "both", "moves": {"runs": ["f"]}, "stays": ["g", "(rest)"]}
+    assert count.faults(listed, {"a.py": split}) == ["b.py: no verdict"]
+    twice = split | {"stays": ["f"]}
+    assert len(count.faults(listed, {"a.py": twice, "b.py": {"verdict": "stays", "why": "its own"}})) == 3
+    total = count.tally(listed, {"a.py": split, "b.py": {"verdict": "moves", "part": "state", "why": "all"}})
+    assert total["lines"] == {"moves": 10, "stays": 1}
+
+
+def test_every_need_has_a_word_of_the_spec() -> None:
+    census = ROOT / "spikes" / "census"
+    groups = json.loads((census / "words.json").read_text()).values()
+    needs = json.loads((census / "needs.json").read_text()).values()
+    assert {word for project in needs for word in project} - {"outside"} <= {
+        word for group in groups for word in group
+    }

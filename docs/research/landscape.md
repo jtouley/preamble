@@ -73,40 +73,58 @@ None of the pages read for NiFi, Kestra, Dagster or Meltano describes robots.txt
 
 ## The five projects today
 
-Read from their public repositories at the commits below. Content Engine is private, so nothing from it stands here beyond
-that it reads a ZIP that its owner picks.
+Read from their public repositories at the commits below. The fifth project is private. The experiments use one fact about it: it reads a
+ZIP that its owner picks.
 
 | Project | Ingestion and crawling | Where it runs | Where the files and the state are kept |
 |---|---|---|---|
-| [Health](https://github.com/jtouley/health-data-registry) `b62702a` | A crawler factory: adapter types, a block of settings for each source and named extensions. Harvests of papers, listing crawls that take days, sitemaps, a browser reader | GitHub Actions. Each job starts with an empty disk | Private Hugging Face datasets, and a bucket through which one job hands its files to the next. A shared record holds the time of the last request to each host, and who refused |
-| [Coffee](https://github.com/jtouley/coffee-data-tracker) `4b806b1` | One crawl job for each kind of shop, which can be run again and goes on where it stopped | Google Cloud Run, as its weekly workflow file says. GitHub Actions is the fallback | A Hugging Face dataset. Unfinished crawls wait in a Google Cloud bucket |
+| [Health](https://github.com/jtouley/health-data-registry) `b62702a` | A crawler factory: adapter types, a block of settings for each source and named extensions. Harvests of papers, listing crawls that take days, sitemaps, a browser reader | GitHub Actions, where each job starts with an empty disk. Its server is a Hugging Face Space, and reads some publishers when it's asked a question | Private Hugging Face datasets, and a bucket through which one job hands its files to the next. A shared record holds the time of the last request to each host, and who refused |
+| [Coffee](https://github.com/jtouley/coffee-data-tracker) `4b806b1` | One crawl job for each kind of shop, which can be run again and goes on where it stopped. An admin where a person starts, stops and pauses them | Google Cloud Run, set up with Terraform. GitHub Actions is the fallback | A Hugging Face dataset. Unfinished crawls wait in a Google Cloud bucket, and the admin's choices in Postgres |
 | [QuantFlux](https://github.com/jtouley/quantflux) `c485b3a` | Covenant's fetcher and adapters, and a check for the contact address that the SEC wants | GitHub Actions | Private Hugging Face datasets, by Covenant's `push` and `pull` |
 | [Wine Registry](https://github.com/jtouley/wine-registry) `ede1edf` | Outside files, a barcode lookup, and a paid API with a record of each call | The owner's computer, and a server at Hugging Face | A private Hugging Face dataset |
 | [Covenant](https://github.com/jtouley/covenant) `424cf77`, not one of the five | A fetcher, checkpoints and two adapter types, which leave it once QuantFlux has moved | Inside a project | A store interface with two forms: Hugging Face datasets, and a folder |
 
-**How much code that is, and where it would go.** `\*` marks a file that also holds work that stays in its project, such as
-reading rows or picking shops. The last column is how much more of its own project a file loads when it's imported, as
-counted by `spikes/extraction.py`. The lines include comments, and all of a `\*` file is counted.
+### Everything that would move
 
-<!-- spikes:extraction -->
+Every code and settings file of the five repositories above is listed by `spikes/census/count.py`, 776 in all. Each has one
+verdict in [spikes/census/](../../spikes/census/): it moves, it stays, or it's split, and then every function, table, job or block in it has
+one. The script fails when one is missing or named twice. Comments count as lines.
 
-| Part of Preamble | Where it is today | Lines | Lines each file brings along |
-| --- | --- | --- | --- |
-| Transport and address guard | Health: `fetch`. Coffee: `netguard`, `http`\*. Covenant: `lake.fetch` | 2,846 | 0 to 5,405 |
-| Publisher's rules, pace, retry | Health: `access`, `crawl`\*, `retries`. Coffee: `ratelimit` | 2,667 | 827 to 17,547 |
-| Checkpoints and saved state | Health: `checkpoint`, `handoff`\*, `landing`\*. Covenant: `lake.checkpoint` | 871 | 5,708 to 17,845 |
-| Jobs: what to read, resume, keep | Health: `ingest`\*. Coffee: `connectors`\*, `control`\*, `ingest`\*. Covenant: `lake.ingest`\*. QuantFlux: `ingest`\* | 3,611 | 98 to 20,969 |
-| Configuration factory | Health: `source_config`\*, `adapters`\*, `adapters._types`, `adapters.extensions`\* | 2,822 | 827 to 17,339 |
-| Readers of files and APIs | Health: `adapters.https_file`\*, `adapters.https_csv`\*, `adapters.odata`\*, `adapters.socrata`\*, `adapters.archive`, `doi_harvest`\*, `eutils_harvest`\*, `openalex_harvest`\*. Covenant: `adapters.file`\*, `adapters.json_api`\*, `adapters.periods`. Wine Registry: `enrichment.outside`\*, `enrichment.openfoodfacts`\* | 4,107 | 1,723 to 21,273 |
-| Crawlers | Health: `listing`\*, `site_crawl`\*, `sitemaps`\*, `crawl_jobs`\*, `editions`\*, `document_watch`\*. Coffee: `sitemap`, `adapters.shopify`\*, `adapters.woocommerce`\*, `adapters.squarespace`\*, `adapters.square_online`\*, `adapters.generic`\*, `importers`\* | 6,209 | 1,776 to 28,424 |
-| Browser reader | Health: `browser_fetch` | 1,288 | 3,353 |
-| Paid calls | Wine Registry: `enrichment.vivino`\* | 803 | 1,723 |
-| **All** |  | **25,224** |  |
+<!-- spikes:moving -->
 
-<!-- /spikes:extraction -->
+| Lines of code | Coffee | Covenant | Health | QuantFlux | Wine Registry | All |
+| --- | --- | --- | --- | --- | --- | --- |
+| Crawlers | 1,650 | 39 | 7,383 | 85 | 15 | 9,172 |
+| Runs | 2,531 | 534 | 4,059 | 148 | 54 | 7,326 |
+| Readers | 1,684 | 221 | 2,358 | 346 | 260 | 4,869 |
+| Storage | 970 | 67 | 2,248 | 56 | 788 | 4,129 |
+| Reporting | 2,300 | 53 | 1,441 | 194 | 0 | 3,988 |
+| Rules and pace | 2,025 | 20 | 1,601 | 7 | 24 | 3,677 |
+| Connections | 337 | 329 | 1,975 | 9 | 0 | 2,650 |
+| Configuration | 373 | 170 | 1,817 | 94 | 108 | 2,562 |
+| Paid calls | 662 | 0 | 1,161 | 0 | 475 | 2,298 |
+| Browser | 0 | 0 | 1,716 | 0 | 0 | 1,716 |
+| Schedule | 1,017 | 0 | 458 | 100 | 0 | 1,575 |
+| State | 20 | 0 | 475 | 9 | 15 | 519 |
+| **To Preamble** | 13,569 | 1,433 | 26,692 | 1,048 | 1,739 | 44,481 |
+| **To a control plane** | 2,536 | 82 | 634 | 53 | 23 | 3,328 |
+| **Stays** | 46,664 | 35,260 | 98,141 | 21,856 | 30,826 | 232,747 |
 
-**An earlier version of this page was wrong.** It counted about 6,800 lines, because it looked only at the files that open
-connections, and it didn't say where the projects keep anything.
+<!-- /spikes:moving -->
+
+- **The lines are counted. The verdicts are judged,** by agents that read the code under the same instructions. All the files that stay and
+  mention a network library or a schedule were looked at again. A separate count with `wc` gave the same totals, to one line.
+- **Not in it:** tests, lists in CSV files, data contracts, dbt models and documents. Settings in Health's 190 catalog files were read as
+  needs and not counted as lines.
+- **It isn't Preamble's size.** The same rule stands in several projects, and is needed once.
+- **Control** is what starts, pauses and picks. Most of it is in Coffee's admin, and it doesn't go into Preamble. It stays where it is until
+  there is a control plane to share.
+
+**Two earlier versions of this page were wrong.** They counted 6,800 and then 25,224 lines in files that were picked by hand. That
+left out Coffee's admin and every schedule and workflow.
+
+**Much of it is tied to the rest of its project.** Health's checkpoint is 230 lines, and importing it loads 17,317 more of Health. Its
+connection code loads 18 (`spikes/extraction.py`).
 
 They don't agree on everything. When a publisher's robots.txt answers with a server error, Health fetches anyway and says
 so in its documentation, and Coffee doesn't fetch. The maintainer's answer is a setting for each

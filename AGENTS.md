@@ -2,7 +2,7 @@
 
 preamble: Preamble collects files from configured sources and records where each file came from.
 
-Its users are the maintainer's own projects (Health, Coffee, QuantFlux, Wine Registry, Content Engine), which each fetch
+Its users are the maintainer's own projects (Health, Coffee, QuantFlux, Wine Registry and a private one), which each fetch
 files with code of their own today. They need bytes kept exactly as sent, a publisher's rules obeyed, and a record a
 later reader can check. The README is for a reader who doesn't program; docs/adr/ and docs/research/ are for developers.
 
@@ -84,7 +84,7 @@ This repo's own:
 - `docs/adr/`: decisions, numbered and dated. `docs/research/`: the study behind 0001.
 - `spikes/`: experiments, each script with its own locked dependencies. Nothing in `src/` may import from it, and no
   experiment's dependency goes into `pyproject.toml`.
-- `spikes/results/`: what the experiments measured. `python -m spikes.report` writes the tables in docs/research/ from
+- `spikes/results/`: what the experiments measured. `python -m spikes.report` writes the tables in docs/ from
   it, and a test fails when they differ, so a table is never edited by hand.
 
 ## Hard rules
