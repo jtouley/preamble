@@ -1,17 +1,14 @@
-"""Preamble receipts handed to Covenant: a registered adapter type and the loop around it.
+"""Covenant as a consumer of Preamble's receipts: what the handshake (handshake.py) asks, answered from Covenant's files.
 
-Covenant is not changed. The adapter type `preamble_receipt` resolves a receipt and never calls
-the network getter. Two routes into the lake are measured:
+Covenant is not changed. The adapter type `preamble_receipt` resolves a receipt and never calls the network getter.
+Three ways into the lake are measured:
 
-    load   Covenant's ingest.load, which calls `pages` and then the check
-    land   save the parts with Landing.keep, then check them with ingest.reparse
+    load      Covenant's ingest.load, which calls `pages` and then the check
+    land      save the parts with Landing.keep, then check them with ingest.reparse
+    proposed  the one function that Covenant would gain (proposed.py)
 """
 
-import fcntl
 import hashlib
-import json
-from collections.abc import Iterator
-from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -35,55 +32,18 @@ from covenant.lake.sources import (
     refuse_barred,
     register,
 )
-from covenant.lake.store import RawFetch, atomic_write
+from covenant.lake.store import RawFetch
 from covenant.project import Project
+
+from spikes.handoff import handshake
+from spikes.handoff.handshake import Part, Receipt, Rejected, Unresolved, digest, read_receipt
+from spikes.handoff.proposed import load_fetches
 
 RECEIPTS_ENV = "PREAMBLE_RECEIPTS"  # a folder of <receipt_id>.json beside an objects/ folder
 
 
-class Unresolved(ValueError):
-    """A receipt that must not reach Covenant. `code` is safe to record."""
-
-    def __init__(self, code: str) -> None:
-        super().__init__(code)
-        self.code = code
-
-
-def read_receipt(folder: Path, receipt_id: str) -> dict[str, Any]:
-    try:
-        receipt = json.loads((folder / f"{receipt_id}.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        raise Unresolved("receipt_unreadable") from None
-    if receipt.get("schema_version") != 1 or receipt.get("receipt_id") != receipt_id:
-        raise Unresolved("receipt_unsupported")
-    return receipt
-
-
-def resolve(folder: Path, receipt: dict[str, Any], max_bytes: int) -> list[RawFetch]:
-    """Every part in order, whole and unchanged, or nothing."""
-    expires = receipt["expires_at"]
-    if expires is not None and datetime.fromisoformat(expires) <= datetime.now(UTC):
-        raise Unresolved("receipt_expired")
-    parts = sorted(receipt["parts"], key=lambda part: part["ordinal"])
-    wanted = receipt["completion"]["part_count"]
-    if not parts or [p["ordinal"] for p in parts] != list(range(1, wanted + 1)):
-        raise Unresolved("part_missing")
-    fetches = []
-    for part in parts:
-        path = (folder / part["object_ref"]).resolve()
-        if not path.is_relative_to(folder.resolve()) or not path.is_file():
-            raise Unresolved("part_missing")
-        content = path.read_bytes()
-        if len(content) != part["byte_length"]:
-            raise Unresolved("part_length_mismatch")
-        if hashlib.sha256(content).hexdigest() != part["sha256"]:
-            raise Unresolved("part_hash_mismatch")
-        # ingest.load does not apply the source's max_bytes to what `pages` returns.
-        if len(content) > max_bytes:
-            raise Unresolved("part_too_large")
-        at = datetime.fromisoformat(part["retrieved_at"])
-        fetches.append(RawFetch(part["url"], content, part["sha256"], at))
-    return fetches
+def fetches_of(parts: list[Part]) -> list[RawFetch]:
+    return [RawFetch(p.url, p.content, p.sha256, p.retrieved_at) for p in parts]
 
 
 class ReceiptConfig(Format):
@@ -92,7 +52,9 @@ class ReceiptConfig(Format):
 
 def _pages(given: Context, scope: Scope, _get: Get) -> list[RawFetch]:
     folder = Path(given.env[RECEIPTS_ENV])
-    return resolve(folder, read_receipt(folder, scope["receipt"]), given.source.max_bytes)
+    return fetches_of(
+        handshake.resolve(folder, read_receipt(folder, scope["receipt"]), given.source.max_bytes)
+    )
 
 
 def _jobs(given: Context, asked: Asked) -> list[Scope]:
@@ -112,10 +74,6 @@ register(
         request=lambda given: Request(headers=given.headers()),
     )
 )
-
-
-def digest(value: Any) -> str:
-    return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def binding_for(root: Path, source_id: str) -> dict[str, Any]:
@@ -155,14 +113,6 @@ def reason_code(why: str) -> str:
     return "refused_other"
 
 
-@contextmanager
-def _locked(path: Path) -> Iterator[None]:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        yield
-
-
 def history(given: Context, receipt: dict[str, Any], before: list[str]) -> tuple[str, str] | None:
     """What Covenant's own files say came of this receipt since the intent was written:
     (outcome, accepted version or reason code), or None when nothing came of it."""
@@ -188,6 +138,8 @@ def history(given: Context, receipt: dict[str, Any], before: list[str]) -> tuple
 
 def _ingest(given: Context, scope: Scope, fetches: list[RawFetch], route: str) -> str:
     """The accepted version, or the exception of Covenant's refusal."""
+    if route == "proposed":
+        return load_fetches(given, scope, fetches).dataset_version
     refuse_barred([given.source])  # ingest.load and Landing do not ask; run and reparse do
     if route == "load":
         with httpx.Client() as client:
@@ -199,8 +151,10 @@ def _ingest(given: Context, scope: Scope, fetches: list[RawFetch], route: str) -
     try:
         return ingest.reparse(given, landing.load).dataset_version
     except Exception as exc:
-        # reparse leaves the landing file as it was when the check fails.
-        Landing.reopen(given.lake, given.source, landing.load).save(problem=str(exc))
+        # reparse leaves the landing file as it was when the check fails. Covenant refuses with a ValueError, and
+        # anything else, such as a full disk, says nothing about the data.
+        why = str(exc) if isinstance(exc, ValueError) else f"interrupted: {exc}"
+        Landing.reopen(given.lake, given.source, landing.load).save(problem=why)
         raise
 
 
@@ -212,58 +166,55 @@ def open_context(root: Path, source_id: str, receipts: Path) -> Context:
     return Context(made.lake, made.source, made.tables, made.ingest, env)
 
 
-def evaluate(root: Path, receipts: Path, state: Path, receipt_id: str, route: str = "load") -> dict[str, Any]:
-    """One notification. Returns the evaluation record, written once for its key."""
-    receipt = read_receipt(receipts, receipt_id)
-    given = open_context(root, receipt["source"], receipts)
-    binding = binding_for(root, receipt["source"])
-    key = {
-        "consumer": binding["consumer"],
-        "receipt_id": receipt_id,
-        "binding_revision": digest(binding),
-        "contract_revision": contract_revision(given),
-        "load_key": f"{receipt['source']}/{receipt['partition']['as_of']}",
-    }
-    name = digest(key)
-    record = state / "evaluations" / f"{name}.json"
-    intent = state / "intents" / f"{name}.json"
+class Covenant:
+    """One source of one project, as a consumer."""
 
-    def finish(outcome: str, code: str | None = None, version: str | None = None) -> dict[str, Any]:
-        said = {"evaluation_id": name, **key, "outcome": outcome, "reason_code": code}
-        said |= {"accepted_version": version, "evaluated_at": datetime.now(UTC).isoformat()}
-        # A refusal of the handoff itself may pass later, so it is not the key's last word.
-        path = record if outcome != "unavailable" else state / "unavailable" / f"{name}.json"
-        atomic_write(path, json.dumps(said, indent=2))
-        return said
+    def __init__(self, root: Path, receipts: Path, source_id: str, route: str) -> None:
+        self.given, self.route = open_context(root, source_id, receipts), route
+        self.binding = binding_for(root, source_id)
+        self.media_types: list[str] = self.binding["media_types"]
+        self.max_bytes: int = self.given.source.max_bytes
 
-    with _locked(state / "locks" / name):
-        if record.is_file():
-            return json.loads(record.read_text(encoding="utf-8"))
+    def key(self, receipt: Receipt) -> dict[str, str]:
+        return {
+            "consumer": self.binding["consumer"],
+            "receipt_id": receipt["receipt_id"],
+            "binding_revision": digest(self.binding),
+            "contract_revision": contract_revision(self.given),
+            "load_key": f"{receipt['source']}/{receipt['partition']['as_of']}",
+        }
+
+    def marks(self) -> list[str]:
+        return [load for load, _ in landings(self.given.lake, self.given.source.id)]
+
+    def found(self, receipt: Receipt, marks: list[str]) -> tuple[str, str] | None:
+        return history(self.given, receipt, marks)
+
+    def take(self, receipt: Receipt, parts: list[Part]) -> str:
+        scope = {"period": receipt["partition"]["as_of"], "receipt": receipt["receipt_id"]}
         try:
-            fetches = resolve(receipts, receipt, given.source.max_bytes)
-            if any(p["media_type"] not in binding["media_types"] for p in receipt["parts"]):
-                raise Unresolved("media_type")
-        except Unresolved as exc:
-            return finish("unavailable", exc.code)
-        if intent.is_file():
-            before = json.loads(intent.read_text(encoding="utf-8"))["landings_before"]
-            if found := history(given, receipt, before):
-                outcome, what = found
-                if outcome == "accepted":
-                    return finish(outcome, version=what)
-                return finish(outcome, code=what)
-        else:
-            before = [load for load, _ in landings(given.lake, given.source.id)]
-            atomic_write(intent, json.dumps({**key, "landings_before": before}))
-        scope = {"period": receipt["partition"]["as_of"], "receipt": receipt_id}
-        try:
-            version = _ingest(given, scope, fetches, route)
+            return _ingest(self.given, scope, fetches_of(parts), self.route)
         except ValueError as exc:
-            return finish("rejected", reason_code(str(exc)))
-        return finish("accepted", version=version)
+            raise Rejected(reason_code(str(exc))) from exc
+
+    def forget(self, receipt: Receipt) -> bool:
+        return False  # Covenant has no way to delete an accepted file
+
+
+def evaluate(root: Path, receipts: Path, state: Path, receipt_id: str, route: str = "load") -> dict[str, Any]:
+    receipt = read_receipt(receipts, receipt_id)
+    return handshake.evaluate(Covenant(root, receipts, receipt["source"], route), receipts, state, receipt)
 
 
 def drain(root: Path, receipts: Path, state: Path, route: str = "load") -> list[dict[str, Any]]:
-    """Every committed receipt in the folder, evaluated if it has not been."""
-    names = sorted(path.stem for path in receipts.glob("*.json"))
-    return [evaluate(root, receipts, state, name, route) for name in names]
+    """Every committed receipt in the folder, evaluated if it has not been. One that can't be read stops no other."""
+    said = []
+    for name in sorted(path.stem for path in receipts.glob("*.json")):
+        try:
+            said.append(evaluate(root, receipts, state, name, route))
+        except (Unresolved, KeyError) as exc:
+            code = exc.code if isinstance(exc, Unresolved) else "no_such_source"
+            at = datetime.now(UTC).isoformat()
+            failed = {"receipt_id": name, "outcome": "unavailable", "reason_code": code, "evaluated_at": at}
+            said.append(handshake.write(state / "unavailable" / f"receipt-{name}.json", failed))
+    return said

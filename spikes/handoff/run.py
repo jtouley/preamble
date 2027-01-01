@@ -47,9 +47,10 @@ from covenant.lake import ingest, store  # noqa: E402
 from covenant.lake.landing import Landing, landings  # noqa: E402
 from covenant.lake.sources import Asked  # noqa: E402
 
-from spikes.handoff import bridge  # noqa: E402
+from spikes.handoff import bridge, handshake  # noqa: E402
+from spikes.handoff.device import Device  # noqa: E402
 
-ROUTES = ("load", "land")
+ROUTES = ("load", "land", "proposed")
 AT = datetime(2026, 2, 1, 6, 0, tzinfo=UTC)
 SOURCE = "shop-orders"
 GOOD = b"order_id,order_date,amount\nA1,2026-01-02,1.10\nA2,2026-01-03,2.20\n"
@@ -394,6 +395,83 @@ def second_source(world: World, route: str) -> list[Row]:
     return [("11_second_source", "A second source needs files only", ok, why)]
 
 
+def prototype(world: World, route: str) -> list[Row]:
+    """The two halves joined: what the prototype fetched, with the receipt that it wrote."""
+    uv = [
+        "uv",
+        "run",
+        "--quiet",
+        "--locked",
+        "--script",
+        str(HERE / "from_prototype.py"),
+        str(world.receipts),
+    ]
+    env = {**os.environ, "PYTHONPATH": str(HERE.parents[1])}
+    name = subprocess.run(uv, check=True, capture_output=True, text=True, env=env).stdout.strip()  # noqa: S603
+    receipt = handshake.read_receipt(world.receipts, name)
+    said = world.evaluate(name, route)
+    (m,) = world.manifests() or [{}]
+    part = receipt["parts"][0]
+    ok = said["outcome"] == "accepted" and m["raw_sha256"] == part["sha256"] == sha(GOOD)
+    ok = ok and m["source_url"] == part["url"]
+    ok = ok and datetime.fromisoformat(m["retrieved_at"]) == datetime.fromisoformat(part["retrieved_at"])
+    why = f"{said['outcome']}; the manifest has the receipt's hash, address and time: {ok}"
+    return [("12_prototype", "A file that the prototype fetched is accepted, by its own receipt", ok, why)]
+
+
+def passing_fault(world: World, route: str) -> list[Row]:
+    """The disk is full when the manifest is written, and then it isn't."""
+    world.receipt("r1", GOOD)
+    real = store.save_manifest
+
+    def full(*_: Any, **__: Any) -> Any:
+        raise OSError(28, "No space left on device")
+
+    store.save_manifest = full
+    try:
+        told = attempt(lambda: world.evaluate("r1", route))
+    finally:
+        store.save_manifest = real
+    said = world.evaluate("r1", route)
+    ok = told != "ok" and said["outcome"] == "accepted" and len(world.manifests()) == 1
+    return [
+        ("13_passing_fault", "A full disk is not taken for a bad file", ok, f"{told}; then {said['outcome']}")
+    ]
+
+
+def unreadable(world: World, route: str) -> list[Row]:
+    (world.receipts / "a.json").write_text('{"schema_version": 1, "rec')
+    world.receipt("b", GOOD)
+    told = [s["outcome"] for s in bridge.drain(world.root, world.receipts, world.state, route)]
+    ok = told == ["unavailable", "accepted"]
+    return [("14_unreadable", "A receipt cut short stops no other", ok, ", then ".join(told))]
+
+
+def other_device(world: World, route: str) -> list[Row]:
+    """A second consumer with a copy of the folder, and no Covenant."""
+    soon = datetime.now(UTC) + timedelta(seconds=1)
+    pages = [GOOD, GOOD.replace(b"A", b"B")]
+    world.receipt("r1", *pages, expires=soon)
+    world.receipt("r2", b" ")
+    copied = world.root.parent / "elsewhere"
+    shutil.copytree(world.receipts, copied)
+    device, state = Device(copied.parent / "device", ["text/csv"]), copied.parent / "device-state"
+    receipts = [handshake.read_receipt(copied, name) for name in ("r1", "r2")]
+    said = [handshake.evaluate(device, copied, state, receipt) for receipt in receipts]
+    held = sorted(p.read_bytes() for p in device.folder.glob("shop-orders-*"))
+    ok = [s["outcome"] for s in said] == ["accepted", "rejected"] and held == pages
+    why = f"{said[0]['outcome']} 2 parts, {said[1]['outcome']} an empty one ({said[1]['reason_code']})"
+    rows = [("15a_device", "A second consumer, on a copy of the folder, uses the same handshake", ok, why)]
+    time.sleep(1.1)
+    consumer = bridge.Covenant(world.root, world.receipts, SOURCE, "load")
+    answers = [handshake.expire(c, state, receipts[0]) for c in (device, consumer)]
+    told = [a["outcome"] for a in answers if a]
+    ok = told == ["forgotten", "kept"] and not list(device.folder.glob("shop-orders-r1*"))
+    why = f"the device: {told[0]}; Covenant: {told[1]}"
+    rows.append(("15b_expiry", "At expiry, does each consumer say what became of its copy?", ok, why))
+    return rows
+
+
 def start(world: World, route: str, point: str) -> subprocess.Popen[bytes]:
     args = [sys.executable, __file__, "--child", str(world.root.parent), route, point]
     return subprocess.Popen(args)  # noqa: S603 - this script, again
@@ -423,8 +501,8 @@ def run_child(folder: str, route: str, point: str) -> None:
 
 
 BOTH = (accept, duplicate, concurrent, crash, reject, bad_value, again, fresh, parts, expired,
-        barred, second_source)  # fmt: skip
-ONCE = (file_route, plan_digest)
+        barred, second_source, prototype, passing_fault, unreadable)  # fmt: skip
+ONCE = (file_route, plan_digest, other_device)
 
 
 def main() -> None:

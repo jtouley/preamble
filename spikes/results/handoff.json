@@ -146,10 +146,28 @@
       "why": "1 manifest, 2 records; added catalog, contract, binding; no Python"
     },
     {
+      "name": "12_prototype[load]",
+      "question": "A file that the prototype fetched is accepted, by its own receipt",
+      "verdict": "pass",
+      "why": "accepted; the manifest has the receipt's hash, address and time: True"
+    },
+    {
+      "name": "13_passing_fault[load]",
+      "question": "A full disk is not taken for a bad file",
+      "verdict": "pass",
+      "why": "OSError: [Errno 28] No space left on device; then accepted"
+    },
+    {
+      "name": "14_unreadable[load]",
+      "question": "A receipt cut short stops no other",
+      "verdict": "pass",
+      "why": "unavailable, then accepted"
+    },
+    {
       "name": "1_accept[land]",
       "question": "Manifest carries the receipt's hash and time",
       "verdict": "pass",
-      "why": "manifest raw_sha256 cffe5fd2, retrieved_at 2026-02-01T06:00:00Z, source_url https://shop.example/exports/r1?page=1, accepted_at 2027-01-01T22:08:13.527437Z; crawl_state files: 0"
+      "why": "manifest raw_sha256 cffe5fd2, retrieved_at 2026-02-01T06:00:00Z, source_url https://shop.example/exports/r1?page=1, accepted_at 2027-01-01T22:30:53.700024Z; crawl_state files: 0"
     },
     {
       "name": "3_duplicate[land]",
@@ -215,7 +233,7 @@
       "name": "6b_evaluate_again[land]",
       "question": "Evaluating the receipt again accepts the same bytes",
       "verdict": "pass",
-      "why": "rejected then accepted; new evaluation key: True; bytes re-read from the receipt store; manifest accepted_at 2027-01-01T22:08:18.732383Z"
+      "why": "rejected then accepted; new evaluation key: True; bytes re-read from the receipt store; manifest accepted_at 2027-01-01T22:30:58.506947Z"
     },
     {
       "name": "6c_history_honest[land]",
@@ -284,6 +302,180 @@
       "why": "1 manifest, 2 records; added catalog, contract, binding; no Python"
     },
     {
+      "name": "12_prototype[land]",
+      "question": "A file that the prototype fetched is accepted, by its own receipt",
+      "verdict": "pass",
+      "why": "accepted; the manifest has the receipt's hash, address and time: True"
+    },
+    {
+      "name": "13_passing_fault[land]",
+      "question": "A full disk is not taken for a bad file",
+      "verdict": "pass",
+      "why": "OSError: [Errno 28] No space left on device; then accepted"
+    },
+    {
+      "name": "14_unreadable[land]",
+      "question": "A receipt cut short stops no other",
+      "verdict": "pass",
+      "why": "unavailable, then accepted"
+    },
+    {
+      "name": "1_accept[proposed]",
+      "question": "Manifest carries the receipt's hash and time",
+      "verdict": "pass",
+      "why": "manifest raw_sha256 cffe5fd2, retrieved_at 2026-02-01T06:00:00Z, source_url https://shop.example/exports/r1?page=1, accepted_at 2027-01-01T22:31:00.661110Z; crawl_state files: 0"
+    },
+    {
+      "name": "3_duplicate[proposed]",
+      "question": "Same notification twice gives one load",
+      "verdict": "pass",
+      "why": "1 manifest after two notifications (bridge's evaluation key)"
+    },
+    {
+      "name": "3b_concurrent[proposed]",
+      "question": "Two deliveries at once give one load",
+      "verdict": "pass",
+      "why": "exit codes [0, 0], 1 manifest (bridge's file lock)"
+    },
+    {
+      "name": "4a_after_intent[proposed]",
+      "question": "Killed after the pending intent, before ingest: reconciles to one load",
+      "verdict": "pass",
+      "why": "child exit 9; manifests before recovery 0, after 1"
+    },
+    {
+      "name": "4b_after_ingest[proposed]",
+      "question": "Killed after ingest, before the evaluation record: reconciles to one load",
+      "verdict": "pass",
+      "why": "child exit 9; manifests before recovery 1, after 1"
+    },
+    {
+      "name": "4c_mid_publish[proposed]",
+      "question": "Killed after the manifest is published, before the landing file names it: reconciles to one load",
+      "verdict": "pass",
+      "why": "child exit 9; manifests before recovery 1, after 1"
+    },
+    {
+      "name": "5a_missing_field[proposed]",
+      "question": "A revision lacking a field is rejected",
+      "verdict": "pass",
+      "why": "served stays r1; outcome rejected, reason missing_field"
+    },
+    {
+      "name": "5d_rejected_kept[proposed]",
+      "question": "Covenant keeps a rejected load's bytes",
+      "verdict": "pass",
+      "why": "rejected bytes in raw/: True; parts in its landing file: [1]"
+    },
+    {
+      "name": "5b_bad_value_default[proposed]",
+      "question": "A bad value is rejected (default source)",
+      "verdict": "fail",
+      "why": "outcome accepted None; served is the bad r2; bad value in evaluation: False, in landing problem: False"
+    },
+    {
+      "name": "5b_bad_value_judged[proposed]",
+      "question": "A bad value is rejected (judged source)",
+      "verdict": "pass",
+      "why": "outcome rejected rule_failed; served is r1; bad value in evaluation: False, in landing problem: False"
+    },
+    {
+      "name": "6a_reparse[proposed]",
+      "question": "reparse takes the same bytes after the correction",
+      "verdict": "pass",
+      "why": "rejected load has 1 listed parts, raw/ holds 1 objects before correction; reparse -> ok"
+    },
+    {
+      "name": "6b_evaluate_again[proposed]",
+      "question": "Evaluating the receipt again accepts the same bytes",
+      "verdict": "pass",
+      "why": "rejected then accepted; new evaluation key: True; bytes re-read from the receipt store; manifest accepted_at 2027-01-01T22:31:05.455073Z"
+    },
+    {
+      "name": "6c_history_honest[proposed]",
+      "question": "History does not show it accepted earlier",
+      "verdict": "pass",
+      "why": "held_at(moment when it was still rejected) returns None"
+    },
+    {
+      "name": "8a_three_parts[proposed]",
+      "question": "Three parts become one load, in order",
+      "verdict": "pass",
+      "why": "1 manifest with 3 payloads, in order: True"
+    },
+    {
+      "name": "8b_missing[proposed]",
+      "question": "A part missing: refused before Covenant",
+      "verdict": "pass",
+      "why": "unavailable part_missing; lake untouched: True"
+    },
+    {
+      "name": "8b_altered[proposed]",
+      "question": "A part altered: refused before Covenant",
+      "verdict": "pass",
+      "why": "unavailable part_hash_mismatch; lake untouched: True"
+    },
+    {
+      "name": "9a_expired[proposed]",
+      "question": "An expired receipt cannot be evaluated",
+      "verdict": "pass",
+      "why": "unavailable receipt_expired; 0 manifests; the bridge enforces this, Covenant has no expiry"
+    },
+    {
+      "name": "9b_expired_replay[proposed]",
+      "question": "Covenant itself will not replay it",
+      "verdict": "fail",
+      "why": "`ingest --reparse` of the landed load of the expired receipt -> ok"
+    },
+    {
+      "name": "9c_expired_copy[proposed]",
+      "question": "Covenant's accepted copy goes at expiry",
+      "verdict": "fail",
+      "why": "after expiry raw/ holds the bytes: True; a build still reads them: True; Covenant has no delete or expiry"
+    },
+    {
+      "name": "10a_barred_bridge[proposed]",
+      "question": "may_store false: the bridge stores nothing",
+      "verdict": "pass",
+      "why": "bridge calls refuse_barred: ok, reason ['storage_barred']; lake holds no copy: True"
+    },
+    {
+      "name": "10b_barred_ingest_load[proposed]",
+      "question": "Covenant's ingest.load itself refuses",
+      "verdict": "fail",
+      "why": "ingest.load -> ok; raw/ objects 1, manifests 1"
+    },
+    {
+      "name": "10c_barred_ingest_run[proposed]",
+      "question": "Covenant's ingest.run refuses",
+      "verdict": "pass",
+      "why": "run -> ValueError: shop-orders: its publisher's terms, read 2026-01-01, do not allow a stored copy; see terms in its catalog entry"
+    },
+    {
+      "name": "11_second_source[proposed]",
+      "question": "A second source needs files only",
+      "verdict": "pass",
+      "why": "1 manifest, 2 records; added catalog, contract, binding; no Python"
+    },
+    {
+      "name": "12_prototype[proposed]",
+      "question": "A file that the prototype fetched is accepted, by its own receipt",
+      "verdict": "pass",
+      "why": "accepted; the manifest has the receipt's hash, address and time: True"
+    },
+    {
+      "name": "13_passing_fault[proposed]",
+      "question": "A full disk is not taken for a bad file",
+      "verdict": "pass",
+      "why": "OSError: [Errno 28] No space left on device; then accepted"
+    },
+    {
+      "name": "14_unreadable[proposed]",
+      "question": "A receipt cut short stops no other",
+      "verdict": "pass",
+      "why": "unavailable, then accepted"
+    },
+    {
       "name": "2a_file_route_refused",
       "question": "load_file takes it under by_hand: refuse",
       "verdict": "fail",
@@ -293,7 +485,7 @@
       "name": "2b_file_route_provenance",
       "question": "load_file keeps the receipt's time and url",
       "verdict": "fail",
-      "why": "retrieved_at 2027-01-01T22:08:20.310131Z (receipt: 2026-02-01T06:00:00+00:00), source_url https://shop.example/exports/orders-2026-01.csv, by_hand download.csv"
+      "why": "retrieved_at 2027-01-01T22:31:07.505631Z (receipt: 2026-02-01T06:00:00+00:00), source_url https://shop.example/exports/orders-2026-01.csv, by_hand download.csv"
     },
     {
       "name": "2c_file_route_parts",
@@ -306,6 +498,18 @@
       "question": "A contract change leaves the plan digest alone",
       "verdict": "pass",
       "why": "plan digest same: True; contract revision and evaluation id changed: True. True by construction: the bridge computes both, Covenant has no acquisition plan"
+    },
+    {
+      "name": "15a_device",
+      "question": "A second consumer, on a copy of the folder, uses the same handshake",
+      "verdict": "pass",
+      "why": "accepted 2 parts, rejected an empty one (empty_file)"
+    },
+    {
+      "name": "15b_expiry",
+      "question": "At expiry, does each consumer say what became of its copy?",
+      "verdict": "pass",
+      "why": "the device: forgotten; Covenant: kept"
     },
     {
       "name": "0_offline",
