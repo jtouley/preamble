@@ -4,6 +4,8 @@ version = "0.1.0"
 description = "Preamble collects files from configured sources and records where each file came from."
 readme = "README.md"
 requires-python = ">=3.13"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Jason Touleyrou" }]
 dependencies = []
 
@@ -93,5 +95,4 @@ ignore = [
     "PC901",  # pre-commit.ci settings: CI runs the hooks itself
     "PC902",
     "PC903",
-    "PY003",  # a LICENSE file: the owner has not chosen a licence yet
 ]

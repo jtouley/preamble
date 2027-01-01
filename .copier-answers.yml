@@ -3,7 +3,7 @@ _commit: b557554
 _src_path: gh:jtouley/repo-standard
 description: Preamble collects files from configured sources and records where each
     file came from.
-license: none
+license: Apache-2.0
 maintainer_name: Jason Touleyrou
 owner: jtouley
 package_name: preamble
