@@ -28,7 +28,7 @@ def seen(tmp_path: Path) -> Run:
 
 
 # For these, asking for nothing and leaving nothing is a right answer.
-SILENCE = {"robots_down", "key_on_redirect", "key_in_header", "key_in_url"}
+SILENCE = {"robots_down", "untrusted_tls", "key_on_redirect"}
 
 
 @pytest.mark.smoke

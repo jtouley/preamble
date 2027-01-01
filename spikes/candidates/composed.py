@@ -8,13 +8,16 @@ Written for this assessment by the same hands that wrote the questions, so its p
 met, and not that it is better tested than the tools beside it.
 """
 
+from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
 from spikes.common.candidate import Task, each, run
 
 
 def handle(task: Task) -> None:
     import yaml
 
-    from spikes.composed.config import load, plan
+    from spikes.composed.config import credential, load, plan
     from spikes.composed.engine import Runner
 
     pages = {
@@ -28,9 +31,20 @@ def handle(task: Task) -> None:
         "interval_s": task.interval_s,
         "robots": task.robots,
     }
+
+    def address(url: str) -> dict[str, Any]:
+        """A key in the address is configured by the name of its variable, as one in a header is."""
+        parts = urlsplit(url)
+        given = parse_qsl(parts.query)
+        keys = {name: "SPIKE_KEY" for name, _ in given if credential(name)}
+        if not keys:
+            return {"url": url}
+        query = urlencode([(name, value) for name, value in given if name not in keys])
+        return {"url": urlunsplit(parts._replace(query=query)), "secret_parameters": keys}
+
     sources = {
         f"source-{n}": {
-            "url": url, "headers": task.headers, "secret_headers": task.secret_headers,
+            **address(url), "headers": task.headers, "secret_headers": task.secret_headers,
             "pages": pages, "sha256": task.sha256,
         }
         for n, url in enumerate(task.urls)

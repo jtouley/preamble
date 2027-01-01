@@ -9,13 +9,25 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
 from spikes.common import fixtures, offline
-from spikes.common.publisher import HEALTH, Publishers, State, expected_pages, make_certificates
+from spikes.common.publisher import (
+    BUSY,
+    HEALTH,
+    KEY,
+    PAID,
+    SHOP,
+    Publishers,
+    State,
+    expected_pages,
+    make_certificates,
+)
 
 HERE = Path(__file__).parent
 RESULTS = HERE.parent / "results" / "factory.json"
@@ -38,6 +50,25 @@ def refused(call: Callable[[], Any]) -> tuple[bool, str]:
     except Exception as exc:  # noqa: BLE001 - any refusal will do, and its words are kept
         return True, " ".join(str(exc).split())[:160]
     return False, "accepted"
+
+
+def rows_of(folder: Path, parts: list[dict[str, Any]]) -> list[Any]:
+    """Every row in the saved pages: a page is a list of them, or holds one as Crossref's do."""
+    pages = [json.loads((folder / "objects" / p["sha256"]).read_bytes()) for p in parts]
+    return [row for page in pages for row in (page if isinstance(page, list) else page["message"]["items"])]
+
+
+def waited(folder: Path, busy: Any, state: State) -> list[float]:
+    """When two workers that share a folder asked a host that says "wait two seconds" to the first."""
+    from spikes.composed.engine import Runner
+
+    def worker(number: int) -> None:
+        time.sleep(0.3 * number)
+        Runner(folder, folder / "objects").run(busy, f"worker-{number}")
+
+    with ThreadPoolExecutor(2) as pool:
+        list(pool.map(worker, range(2)))
+    return [s.at for s in state.log if s.host == BUSY]
 
 
 def main(folder: Path) -> list[dict[str, str]]:
@@ -74,8 +105,7 @@ def main(folder: Path) -> list[dict[str, str]]:
     shaped = load(merged("preamble.yaml", "more-sources.yaml", "more-shapes.yaml"))
     for name, wanted_rows in (("rows", list(range(25))), ("works", [1, 2, 3])):
         parts = runner.run(plan(shaped, name), "daily-1")["parts"]
-        pages = [json.loads((folder / "objects" / p["sha256"]).read_bytes()) for p in parts]
-        got = [row for page in pages for row in (page if name == "rows" else page["message"]["items"])]
+        got = rows_of(folder, parts)
         shape = shaped.sources[name].pages.type
         check(f"shape_{shape}", f"Are pages of the shape `{shape}` read to the end, once each?",
               got == wanted_rows, f"{len(parts)} pages, {len(got)} rows")  # fmt: skip
@@ -106,8 +136,59 @@ def main(folder: Path) -> list[dict[str, str]]:
         )
     )
     policy = plan(loose, "health-feed").policy
-    check("policy_tightens", "Can a source lift the project's limits?",
+    check("policy_tightens", "Are the project's limits kept when a source tries to lift them?",
           (policy.max_bytes, policy.interval_s) == (104857600, 0.1), f"still {policy.max_bytes} bytes and {policy.interval_s} s")  # fmt: skip
+
+    os.environ["SPIKE_KEY"] = KEY
+    secrets, before = load(merged("secrets.yaml")), len(state.log)
+    fresh = Runner(folder, folder / "objects")  # with no robots.txt remembered
+    moved_part = fresh.run(plan(secrets, "moved"), "daily-1")["parts"][0]
+    sent = {(s.host, s.path.split("?")[0]): "x-api-key" in s.headers for s in state.log[before:]}
+    right = {
+        (HEALTH, "/files/moved.json"): True,
+        (SHOP, "/robots.txt"): False,
+        (SHOP, "/products.json"): False,
+    }
+    check("moved_to_approved", "Is a redirect to an approved host followed, after its robots.txt, without the key?",
+          (folder / "objects" / moved_part["sha256"]).read_bytes() == fixtures.products_page(1)
+          and right.items() <= sent.items(), f"kept as sent, from {moved_part['served_from']}")  # fmt: skip
+
+    priced = runner.run(plan(secrets, "keyed"), "daily-1")
+    asked = state.log[-1].path
+    check("key_in_query", "Is a key that belongs in the address sent there, and kept out of the plan and receipt?",
+          KEY in asked and KEY not in json.dumps(priced) + plan(secrets, "keyed").model_dump_json(),
+          f"{len(priced['parts'])} part, and the variable's name alone")  # fmt: skip
+
+    state.rules_moved = True
+    answers = [
+        refused(lambda name=name: fresh.run(plan(secrets, name), "daily-1")) for name in ("ruled", "strayed")
+    ]
+    private = [s for s in state.log if s.host == PAID and s.path.startswith("/private")]
+    check("rules_moved", "Is a robots.txt that has moved read at an approved host, and its absence not taken for a yes?",
+          all(no for no, _ in answers) and not private, "; ".join(why for _, why in answers))  # fmt: skip
+
+    part = fresh.run(plan(secrets, "unruled"), "daily-1")["parts"][0]
+    strict = merged("secrets.yaml").replace(
+        "policy:\n  hosts:", "policy:\n  robots_unreadable: stop\n  hosts:", 1
+    )
+    again = Runner(folder, folder / "objects")
+    no, why = refused(lambda: again.run(plan(load(strict), "unruled"), "daily-2"))
+    check("robots_flag", "Can a source be set to fetch when robots.txt can't be read, unless its project says no?",
+          part["robots"] == "unreadable" and no and "robots.txt" in why,
+          f"fetched, and its receipt says the rules were {part['robots']}; with the project's no: {why}")  # fmt: skip
+
+    asked_at = waited(folder, plan(secrets, "busy"), state)
+    check("wait_is_shared", "When one worker is told to wait two seconds, do all of them?",
+          len(asked_at) == 3 and asked_at[1] - asked_at[0] >= 1.95,
+          f"{len(asked_at)} requests; the second came {asked_at[1] - asked_at[0]:.1f} s after the first")  # fmt: skip
+
+    gone = plan(load(text.replace("health.example", "gone.example")), "health-feed")
+    no, why = refused(lambda: runner.run(gone, "daily-1"))
+    check("name_not_found", "Is a name that can't be looked up an ordinary, retried failure?",
+          no and "could not be looked up" in why, why)  # fmt: skip
+
+    typed = text.replace("url: https://health", "headers: {X-Api-Key: abcdefgh}\n    url: https://health")
+    check("key_in_header", "Is a key typed into an ordinary header refused?", *refused(lambda: load(typed)))
 
     def told(name: str, question: str, old: str, new: str) -> None:
         check(name, question, *refused(lambda: plan(load(text.replace(old, new, 1)), "health-feed")))
@@ -126,6 +207,11 @@ def main(folder: Path) -> list[dict[str, str]]:
     check(
         "twice_in_yaml", "Is a YAML key given twice refused?", *refused(lambda: load(one + "\nname: other\n"))
     )
+
+    lost = receipts["shop-products"]["parts"][0]["sha256"]
+    (folder / "objects" / lost).unlink()
+    check("file_gone", "Is a finished run refused when one of its files has gone?",
+          *refused(lambda: runner.run(plan(project, "shop-products"), "daily-1")))  # fmt: skip
 
     before = len(state.log)
     child = subprocess.run([sys.executable, __file__, "crash", str(folder)], env=os.environ, check=False)  # noqa: S603

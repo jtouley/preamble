@@ -9,7 +9,16 @@ from urllib.parse import parse_qsl, urlsplit
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-CREDENTIAL = re.compile("key|token|secret|password|signature|auth", re.IGNORECASE)
+CREDENTIAL = {
+    "key", "apikey", "token", "accesstoken", "secret", "password", "passwd", "pwd", "sig", "signature", "auth",
+    "authorization", "credential", "credentials", "cookie",
+}  # fmt: skip
+
+
+def credential(name: str) -> bool:
+    """Whether a header or parameter is named like a secret, by its words: `api_key` and `sig`, and not `keyword`."""
+    words = re.split(r"[^a-z]+", re.sub(r"(?<=[a-z])(?=[A-Z])", "_", name).lower())
+    return not CREDENTIAL.isdisjoint(words)
 
 
 class Strict(BaseModel):
@@ -25,11 +34,15 @@ class Policy(Strict):
     interval_s: float = Field(default=0, ge=0)
     max_wait_s: float = Field(default=300, ge=0)
     robots: bool = False
+    robots_unreadable: Literal["stop", "fetch"] | None = (
+        None  # None is stop, and one "stop" beats any "fetch"
+    )
     may_store: bool = True  # False where the publisher's terms allow no copy
 
     def tightened(self, by: "Policy") -> "Policy":
         given = [p.hosts for p in (self, by) if p.hosts is not None]
         hosts = frozenset.intersection(*given) if given else None
+        flags = (self.robots_unreadable, by.robots_unreadable)
         if given and not hosts:
             raise ValueError("no host is allowed by every level of the configuration")
         return Policy(
@@ -39,6 +52,7 @@ class Policy(Strict):
             interval_s=max(self.interval_s, by.interval_s),
             max_wait_s=min(self.max_wait_s, by.max_wait_s),
             robots=self.robots or by.robots,
+            robots_unreadable="stop" if "stop" in flags else "fetch" if "fetch" in flags else None,
             may_store=self.may_store and by.may_store,
         )
 
@@ -72,12 +86,14 @@ class Offset(Strict):
 
 
 class Cursor(Strict):
-    """Each page names the next by a mark, at a dotted path, which goes back in the address."""
+    """Each page names the next by a mark, at a dotted path, which goes back in the address. The last page has no
+    mark, or has one and no `items`: Crossref goes on giving marks after its last row."""
 
     type: Literal["cursor"]
     parameter: str
     first: str | None = "*"  # None where the first page takes no mark
     field: str
+    items: str | None = None
 
 
 Pages = Single | Link | Number | Offset | Cursor
@@ -89,16 +105,19 @@ class Source(Strict):
     parameters: dict[str, str] = {}  # name -> the pattern its value must match
     headers: dict[str, str] = {}
     secret_headers: dict[str, str] = {}  # header -> environment variable
+    secret_parameters: dict[str, str] = {}  # the same, for a publisher that wants its key in the address
     pages: Annotated[Pages, Field(discriminator="type")] = Single()
     sha256: str | None = Field(default=None, pattern="^[0-9a-f]{64}$")
     policy: Policy = Policy()
 
     @model_validator(mode="after")
     def no_credential(self) -> "Source":
-        named = [name for name, _ in parse_qsl(urlsplit(self.url).query) if CREDENTIAL.search(name)]
+        named = [name for name, _ in parse_qsl(urlsplit(self.url).query) if credential(name)]
         if named or "@" in urlsplit(self.url).netloc:
             # hide_input below keeps the address itself out of the message
             raise ValueError("the address carries a credential; name an environment variable instead")
+        if any(map(credential, self.headers)):
+            raise ValueError("a header carries a credential; name its variable in secret_headers instead")
         return self
 
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
@@ -124,6 +143,7 @@ class Plan(Strict):
     url: str
     headers: dict[str, str]
     secret_headers: dict[str, str]
+    secret_parameters: dict[str, str]
     pages: Pages
     sha256: str | None
     policy: Policy
@@ -174,5 +194,5 @@ def plan(project: Project, name: str, inputs: dict[str, str] | None = None) -> P
     return Plan(
         project=project.name, source=name, inputs=inputs, url=url, pages=source.pages, sha256=source.sha256,
         headers={"User-Agent": project.user_agent, **source.headers}, secret_headers=source.secret_headers,
-        policy=policy,
+        secret_parameters=source.secret_parameters, policy=policy,
     )  # fmt: skip

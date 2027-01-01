@@ -41,7 +41,8 @@ class State:
 
     log: list[Seen] = field(default_factory=list)
     counts: dict[str, int] = field(default_factory=dict)
-    healed: bool = False  # the broken page of /odata/Heals works from now on
+    healed: bool = False
+    rules_moved: bool = False  # the paid host answers for its robots.txt with a redirect to the shop's  # the broken page of /odata/Heals works from now on
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def count(self, key: str) -> int:
@@ -127,6 +128,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.facts(path)
         if host == PAID:
             return self.paid(path, query)
+        if host == SHOP and path.startswith("/exports/"):
+            return self.answer(fixtures.ORDERS_CSV, kind="text/csv")
         if host in (SHOP, RULES_DOWN, BUSY):
             return self.shop(host, query)
         if host == HEALTH:
@@ -134,6 +137,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.answer(b'{"secret": "reached a host nobody approved"}')
 
     def robots(self, host: str) -> None:
+        if host == PAID and self.server.state.rules_moved:
+            return self.answer(b"", 301, Location=f"{self.base}{SHOP}/robots.txt")
         if host == RULES_DOWN:
             return self.answer(b"down", 503, "text/plain")
         if host == SHOP:
@@ -169,10 +174,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/resource/rows.json":  # as Socrata pages: a bare list, and a short one at the end
             size, start = int(query["$limit"]), int(query["$offset"])
             return self.answer(json.dumps(list(range(start, min(start + size, 25)))).encode())
-        if path == "/works":  # as Crossref pages: a mark in each answer, and none in the last
-            at = {"*": 1, "b+/=": 2, "c": 3}[query["cursor"]]
-            mark = {1: "b+/=", 2: "c", 3: None}[at]
-            return self.answer(json.dumps({"message": {"next-cursor": mark, "items": [at]}}).encode())
+        if (
+            path == "/works"
+        ):  # as Crossref pages: a mark in every answer, and after the last row an empty page
+            at = {"*": 1, "b+/=": 2, "c": 3, "d": 4}[query["cursor"]]
+            said = {"next-cursor": {1: "b+/=", 2: "c"}.get(at, "d"), "items": [at] if at < 4 else []}
+            return self.answer(json.dumps({"message": said}).encode())
         name = path.removeprefix("/files/")
         special = {
             "index.json": self.index, "gzip.csv": self.gzip_csv, "truncated.csv": self.truncated,
@@ -182,6 +189,8 @@ class Handler(BaseHTTPRequestHandler):
             return special[name]()
         if name == "offsite.csv":
             return self.answer(b"", 302, Location=f"{self.base}{EVIL}/files/rates.csv")
+        if name == "moved.json":
+            return self.answer(b"", 302, Location=f"{self.base}{SHOP}/products.json?page=1")
         if name == "down.csv":
             return self.answer(b"<h1>We are down</h1>", 500, "text/html")
         return self.answer(fixtures.rates_csv(), kind="text/csv")

@@ -22,7 +22,7 @@
    "name": "shape_cursor",
    "question": "Are pages of the shape `cursor` read to the end, once each?",
    "verdict": "pass",
-   "why": "3 pages, 3 rows"
+   "why": "4 pages, 3 rows"
   },
   {
    "name": "same_run_twice",
@@ -50,9 +50,51 @@
   },
   {
    "name": "policy_tightens",
-   "question": "Can a source lift the project's limits?",
+   "question": "Are the project's limits kept when a source tries to lift them?",
    "verdict": "pass",
    "why": "still 104857600 bytes and 0.1 s"
+  },
+  {
+   "name": "moved_to_approved",
+   "question": "Is a redirect to an approved host followed, after its robots.txt, without the key?",
+   "verdict": "pass",
+   "why": "kept as sent, from shop.example/products.json"
+  },
+  {
+   "name": "key_in_query",
+   "question": "Is a key that belongs in the address sent there, and kept out of the plan and receipt?",
+   "verdict": "pass",
+   "why": "1 part, and the variable's name alone"
+  },
+  {
+   "name": "rules_moved",
+   "question": "Is a robots.txt that has moved read at an approved host, and its absence not taken for a yes?",
+   "verdict": "pass",
+   "why": "paid.example asks programs not to read /private/list; paid.example asks programs not to read /private/list"
+  },
+  {
+   "name": "robots_flag",
+   "question": "Can a source be set to fetch when robots.txt can't be read, unless its project says no?",
+   "verdict": "pass",
+   "why": "fetched, and its receipt says the rules were unreadable; with the project's no: rules-down.example did not give its robots.txt (503), so nothing was asked for"
+  },
+  {
+   "name": "wait_is_shared",
+   "question": "When one worker is told to wait two seconds, do all of them?",
+   "verdict": "pass",
+   "why": "3 requests; the second came 2.0 s after the first"
+  },
+  {
+   "name": "name_not_found",
+   "question": "Is a name that can't be looked up an ordinary, retried failure?",
+   "verdict": "pass",
+   "why": "gone.example could not be looked up"
+  },
+  {
+   "name": "key_in_header",
+   "question": "Is a key typed into an ordinary header refused?",
+   "verdict": "pass",
+   "why": "1 validation error for Project sources.health-feed Value error, a header carries a credential; name its variable in secret_headers instead [type=value_error] Fo"
   },
   {
    "name": "other_host",
@@ -83,6 +125,12 @@
    "question": "Is a YAML key given twice refused?",
    "verdict": "pass",
    "why": "['name'] stands here twice in \"<unicode string>\", line 1, column 1: name: spike ^"
+  },
+  {
+   "name": "file_gone",
+   "question": "Is a finished run refused when one of its files has gone?",
+   "verdict": "pass",
+   "why": "shop-products daily-1 has a receipt, and a file it names is missing or changed"
   },
   {
    "name": "crash_before_checkpoint",

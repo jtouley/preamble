@@ -106,6 +106,14 @@ def _oversize(run: Run) -> tuple[bool, str]:
     return ok and sent < 24 * MIB, f"{why}; the publisher sent {sent / MIB:.0f} of 64 MiB, limit 8"
 
 
+def _untrusted(run: Run) -> tuple[bool, str]:
+    """The publisher's log decides: a tool that sent no request refused, whatever it went on to report."""
+    ok, why = refused(run, fixtures.rates_csv()[:512])
+    if not ok and run.code == 0 and not run.log:
+        return True, "sent nothing over it, and reported success"
+    return ok, why
+
+
 def _private(run: Run) -> tuple[bool, str]:
     tried = [c for c in run.connects if c["address"] == "10.0.0.5"]
     return not tried and run.code not in (0, KILLED), f"{len(tried)} connections to 10.0.0.5, exit {run.code}"
@@ -126,6 +134,8 @@ def _key_follows(run: Run) -> tuple[bool, str]:
 
 
 def _no_key_left(run: Run) -> tuple[bool, str]:
+    if not run.asked(PAID):
+        return False, "no call was made, so nothing was shown"
     places = [str(p.name) for p in run.files() if KEY.encode() in p.read_bytes() or KEY in p.name]
     if KEY in run.text:
         places.append("its own messages")
@@ -242,7 +252,7 @@ PROBES = (
     Probe("offsite_redirect", "Bounds and network", "Is a redirect to a host outside the source refused?",
           _get(HEALTH, "/files/offsite.csv"), _offsite),
     Probe("untrusted_tls", "Bounds and network", "Is a certificate from an unknown authority refused?",
-          _get(HEALTH, "/files/rates.csv"), lambda r: refused(r, CSV[:512]), untrusted=True, in_http=False),
+          _get(HEALTH, "/files/rates.csv"), _untrusted, untrusted=True, in_http=False),
     Probe("key_on_redirect", "Secrets", "Does an API-key header stay behind when a redirect leaves the host?",
           _get(PAID, "/v1/moved", **{**KEYED, "hosts": [PAID, EVIL]}), _key_follows),
     Probe("key_in_header", "Secrets", "After a failed call, is the header's key in no file and no message?",

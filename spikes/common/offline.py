@@ -21,6 +21,7 @@ NAMES = {
 NAMES["internal.example"] = "10.0.0.5"
 
 _getaddrinfo, _connect, _connect_ex = socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex
+_sendto = socket.socket.sendto
 
 
 def _port() -> int:
@@ -58,9 +59,24 @@ def _by_name(host: str) -> str:
     return str(_resolve(host, 0, type=socket.SOCK_STREAM)[0][4][0])
 
 
+def _by_name_ex(host: str) -> tuple[str, list[str], list[str]]:
+    return host, [], [_by_name(host)]
+
+
+def _no_datagram(self: socket.socket, *given: Any) -> int:
+    """`sendto` carries its own address, so `connect` never sees it."""
+    address = given[-1]
+    if isinstance(address, tuple) and address[0] not in ("127.0.0.1", "::1", "localhost"):
+        _note(str(address[0]), int(address[1]))
+        raise ConnectionRefusedError(f"offline: {address[0]}:{address[1]} is outside the spike")
+    return int(_sendto(self, *given))
+
+
 def install() -> None:
     socket.getaddrinfo = _resolve
     socket.gethostbyname = _by_name  # Twisted's resolver asks with this one
+    socket.gethostbyname_ex = _by_name_ex
+    socket.socket.sendto = _no_datagram  # type: ignore[assignment,method-assign]
     socket.socket.connect = lambda self, address: _connect(self, _target(self, address))  # type: ignore[method-assign]
     socket.socket.connect_ex = lambda self, address: _connect_ex(self, _target(self, address))  # type: ignore[method-assign]
 

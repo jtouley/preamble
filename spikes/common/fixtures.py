@@ -32,6 +32,9 @@ def company_facts(cik: str) -> bytes:
     return text.encode()
 
 
+ORDERS_CSV = b"order_id,order_date,amount\nA1,2026-01-02,1.10\nA2,2026-01-03,2.20\n"
+
+
 def rates_csv(rows: int = 400) -> bytes:
     """Health: a CSV with a byte-order mark, CRLF, padded values and a suppression mark."""
     rng = random.Random(7)  # noqa: S311

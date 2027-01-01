@@ -34,7 +34,10 @@ def public(address: str) -> bool:
 
 def vetted(host: str, port: int) -> list[str]:
     """Every address of a name, where all of them are public."""
-    found = [str(info[4][0]) for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)]
+    try:
+        found = [str(info[4][0]) for info in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)]
+    except OSError:
+        raise Refused(f"{host} could not be looked up", again=True) from None
     if not found or not all(map(public, found)):
         raise Refused(f"{host} leads to an address that is not public")
     return found

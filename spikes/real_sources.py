@@ -74,7 +74,12 @@ def health(entry: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
         return "link", source(url, {"type": "link", "field": "@odata.nextLink"})
     if kind == "doi":
         window = "?filter=from-pub-date:{start},until-pub-date:{end}&rows=1000"
-        mark = {"type": "cursor", "parameter": "cursor", "field": "message.next-cursor"}
+        mark = {
+            "type": "cursor",
+            "parameter": "cursor",
+            "field": "message.next-cursor",
+            "items": "message.items",
+        }
         return "cursor", source(url + window, mark)
     if "query_years" in own:
         return "each", source(f"{url}?{own['query_years']['param']}={{year}}")

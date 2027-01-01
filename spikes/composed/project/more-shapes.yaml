@@ -7,4 +7,4 @@ sources:
   works:
     profile: open-data
     url: https://health.example/works?rows=1
-    pages: {type: cursor, parameter: cursor, field: message.next-cursor}
+    pages: {type: cursor, parameter: cursor, field: message.next-cursor, items: message.items}
