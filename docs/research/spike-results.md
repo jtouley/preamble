@@ -560,7 +560,7 @@ The questions and answers for the three stores side by side are in [the spec](..
 
 <!-- /spikes:hub -->
 
-**Two of these fail on purpose.** They show what the Hub doesn't do by itself, and the line below each shows what Preamble does about it.
+**Three of these fail on purpose:** `blind_commits`, `deleted_by_commit` and `deleted_by_squash`. They show what the Hub doesn't do by itself, and the lines after them show what Preamble does about it.
 
 **It took several live runs,** and each fault was invisible offline:
 
