@@ -1,0 +1,24 @@
+{
+ "choice": {
+  "type": "object"
+ },
+ "project": "rivers",
+ "sources": {
+  "gauges": {
+   "limits": {
+    "hosts": [
+     "levels.example"
+    ],
+    "max_bytes": 50000000,
+    "robots": "obey"
+   },
+   "paid": false,
+   "parameters": {
+    "as_of": {
+     "type": "date"
+    }
+   }
+  }
+ },
+ "version": "1"
+}

@@ -1,0 +1,3 @@
+# Every path is owned by the single maintainer, so GitHub asks them to review every pull request. The ruleset
+# doesn't require that review (a sole maintainer can't approve their own PR): "CI result" is the required check.
+* @jtouley

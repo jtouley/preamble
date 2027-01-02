@@ -1,0 +1,235 @@
+{
+ "packages": {
+  "huggingface_hub": "2.9.0"
+ },
+ "groups": {
+  "jobs": {
+   "group": "jobs",
+   "measured_on": "2027-01-02",
+   "numbers": {},
+   "checks": [
+    {
+     "name": "started_twice",
+     "on": "hub",
+     "question": "Two machines start the same run at once. Is it read once?",
+     "verdict": "pass",
+     "why": "5 requests for 5 pages; the other was told ['already_running']"
+    },
+    {
+     "name": "started_later",
+     "on": "hub",
+     "question": "Started once more when it's done, is it the same receipt, with no request?",
+     "verdict": "pass",
+     "why": "0 requests"
+    },
+    {
+     "name": "killed",
+     "on": "hub",
+     "question": "Killed after two pages of five. Does another machine go on from there?",
+     "verdict": "pass",
+     "why": "at once: already_running; when the lease was over: 5 requests for the rest"
+    },
+    {
+     "name": "killed_each_page",
+     "on": "hub",
+     "question": "The same, when each page is its own checkpoint?",
+     "verdict": "pass",
+     "why": "3 requests for the rest"
+    },
+    {
+     "name": "hung",
+     "on": "hub",
+     "question": "A machine hangs, and another takes over. Can the first still write when it wakes?",
+     "verdict": "pass",
+     "why": "it was told lease_lost, and the receipt is the second one's; 7 requests"
+    }
+   ],
+   "deleted": true
+  },
+  "shares": {
+   "group": "shares",
+   "measured_on": "2027-01-02",
+   "numbers": {},
+   "checks": [
+    {
+     "name": "cancelled",
+     "on": "hub",
+     "question": "Cancelled from another machine, does it stop asking and leave no receipt?",
+     "verdict": "pass",
+     "why": "2 of 5 requests; afterwards the run is cancelled"
+    },
+    {
+     "name": "shared_pace",
+     "on": "hub",
+     "question": "Two machines read one publisher, each its own source. Do they keep its pace together?",
+     "verdict": "pass",
+     "why": "10 requests, never closer than 0.20 s; the rule is 0.2 s; they ended with a receipt and a receipt"
+    },
+    {
+     "name": "upgraded",
+     "on": "hub",
+     "question": "Is a run that another main version began left alone, and one of a near version finished?",
+     "verdict": "pass",
+     "why": "old was begun by version 0.9, and this is 1.0. Start another run"
+    },
+    {
+     "name": "anywhere",
+     "on": "hub",
+     "question": "Is it the same plan and result by hand, and from a scheduler with a control plane's choices?",
+     "verdict": "pass",
+     "why": "same plan, job and files; the choice slowed it to one in 0.5 s, and the receipt names it"
+    },
+    {
+     "name": "no_state",
+     "on": "hub",
+     "question": "When the state can't be reached, is nobody asked anything?",
+     "verdict": "pass",
+     "why": "Hub: RepositoryNotFoundError 404"
+    }
+   ],
+   "deleted": true
+  },
+  "money": {
+   "group": "money",
+   "measured_on": "2027-01-02",
+   "numbers": {},
+   "checks": [
+    {
+     "name": "bought_once",
+     "on": "hub",
+     "question": "Two machines want the same paid answer at once. Is it bought once?",
+     "verdict": "pass",
+     "why": "1 request"
+    },
+    {
+     "name": "charge_unclear",
+     "on": "hub",
+     "question": "Killed after sending and before noting the answer. Is it bought again?",
+     "verdict": "pass",
+     "why": "no: charge_unclear; 1 charge waits for a person"
+    },
+    {
+     "name": "budget_shared",
+     "on": "hub",
+     "question": "Does the unclear charge count against the month's budget until then?",
+     "verdict": "pass",
+     "why": "5 charged and 5 unclear of 10: budget_spent"
+    },
+    {
+     "name": "charge_settled",
+     "on": "hub",
+     "question": "Once a person has said that it wasn't charged, does the same run finish?",
+     "verdict": "pass",
+     "why": "1 part"
+    }
+   ],
+   "deleted": true
+  },
+  "numbers": {
+   "group": "numbers",
+   "measured_on": "2027-01-02",
+   "numbers": {
+    "commit_one_note_s": {
+     "n": 10,
+     "min": 8.1,
+     "median": 9.43,
+     "max": 13.91
+    },
+    "commit_50_notes_s": 9.67,
+    "commit_5_MB_file_s": 10.02,
+    "commit_50_MB_file_s": 15.57,
+    "look_at_head_s": {
+     "n": 5,
+     "min": 0.05,
+     "median": 0.05,
+     "max": 0.06
+    },
+    "read_one_note_s": {
+     "n": 5,
+     "min": 0.11,
+     "median": 0.11,
+     "max": 0.12
+    },
+    "four_writers": {
+     "changes": 16,
+     "total_s": 57.1,
+     "each_s": {
+      "n": 16,
+      "min": 8.39,
+      "median": 15.08,
+      "max": 18.74
+     },
+     "refused_412": 6
+    },
+    "squash_s": 0.28,
+    "purge_s": 0.54
+   },
+   "checks": [
+    {
+     "name": "seen_at_once",
+     "on": "hub",
+     "question": "Does a reader see a commit as soon as it's done?",
+     "verdict": "pass",
+     "why": "5 of 5 at the first look"
+    },
+    {
+     "name": "blind_commits",
+     "on": "hub",
+     "question": "Two write the same note at once, and name no parent. Is one of them told?",
+     "verdict": "fail",
+     "why": "answers ['ok', 'ok']: both are accepted and one note is lost, so Preamble always names a parent"
+    },
+    {
+     "name": "stale_parent",
+     "on": "hub",
+     "question": "Is a commit on top of an old revision refused?",
+     "verdict": "pass",
+     "why": "412"
+    },
+    {
+     "name": "four_writers",
+     "on": "hub",
+     "question": "Four machines add 1 to one number, four times each. Is it 16?",
+     "verdict": "pass",
+     "why": "16, in 57 s, after 6 refusals"
+    },
+    {
+     "name": "files_ruled",
+     "on": "hub",
+     "question": "Is even a small file kept in the store for large ones, where it can be deleted for good?",
+     "verdict": "pass",
+     "why": "yes, by one line in .gitattributes"
+    },
+    {
+     "name": "deleted_by_commit",
+     "on": "hub",
+     "question": "Is a file that a commit deletes gone from the dataset?",
+     "verdict": "fail",
+     "why": "no: whoever knows the older revision can still download it, so Preamble doesn't stop there"
+    },
+    {
+     "name": "deleted_by_squash",
+     "on": "hub",
+     "question": "And after the history is squashed?",
+     "verdict": "fail",
+     "why": "no: the older revision still answers, and the stored copy is still listed"
+    },
+    {
+     "name": "deleted_by_expiry",
+     "on": "hub",
+     "question": "And after Preamble's own deletion, which also deletes the stored copy?",
+     "verdict": "pass",
+     "why": "the older revision answers 403, and 0 stored copies are listed"
+    },
+    {
+     "name": "state_after_expiry",
+     "on": "hub",
+     "question": "Is the state whole after that?",
+     "verdict": "pass",
+     "why": "{'n': 17}"
+    }
+   ],
+   "deleted": true
+  }
+ }
+}

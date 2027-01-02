@@ -1,0 +1,154 @@
+{
+ "topic": "spend",
+ "packages": {
+  "wine-registry": "0.1.0",
+  "httpx": "0.29.0",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "1 intent on disk before send",
+   "verdict": "pass",
+   "why": "vivino.asked is readable during the request; no fsync on it (stored answers are fsynced)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "2 killed after send: next run",
+   "verdict": "pass",
+   "why": "exit 9, 1 sent; a new client shows 0 credits until it tries a paid call, then 5; AskedBefore; 0 requests"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "2 killed after send: run 2 days later",
+   "verdict": "fail",
+   "why": "1 request, no warning: ask_again_after_days.lost=1 buys it again"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "2 killed after send: credit in the month sent",
+   "verdict": "fail",
+   "why": "settled with the settling run's time: sent 2027-01, booked 2027-02"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "3 spent budget",
+   "verdict": "pass",
+   "why": "BudgetSpent, 0 requests"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "4 two processes, same item, one lake",
+   "verdict": "pass",
+   "why": "1 paid request(s); the guard is an flock in the lake folder, on one machine"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "4 two processes, same item, two lakes",
+   "verdict": "fail",
+   "why": "2 paid request(s); the guard is an flock in the lake folder, on one machine"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "5 stored answer reused",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "6 429 Retry-After 2",
+   "verdict": "pass",
+   "why": "2 request(s), waits [2, 6]s, RateLimited, 0 credits counted, 0 stored line(s)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "6 429 Retry-After None",
+   "verdict": "pass",
+   "why": "2 request(s), waits [60, 6]s, RateLimited, 0 credits counted, 0 stored line(s)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "6 429 Retry-After 3600",
+   "verdict": "pass",
+   "why": "1 request(s), waits []s, RateLimited, 0 credits counted, 0 stored line(s)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "6 500 Retry-After None",
+   "verdict": "pass",
+   "why": "1 request(s), waits []s, AnswerLost, 5 credits counted, 1 stored line(s)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "6 503 Retry-After 2",
+   "verdict": "pass",
+   "why": "1 request(s), waits []s, AnswerLost, 5 credits counted, 1 stored line(s)"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "7 key after 500 quoting it",
+   "verdict": "pass",
+   "why": "in message: False; files holding it: 0"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "7 key after 401 quoting it",
+   "verdict": "pass",
+   "why": "in message: False; files holding it: 0"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "7 key after transport error quoting it",
+   "verdict": "pass",
+   "why": "in message: False; files holding it: 0"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "7 key after 200 quoting it",
+   "verdict": "pass",
+   "why": "in message: False; files holding it: 0"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "7 key after 200 quoting it JSON-escaped (\\/)",
+   "verdict": "fail",
+   "why": "in message: False; files holding it: 1"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: endpoint, body, auth",
+   "verdict": "n/a",
+   "why": "POSTs {alexandria:{provider,capability,options}} to one URL, Bearer only"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: price",
+   "verdict": "n/a",
+   "why": "one flat credits_per_call from vivino.yaml; actual cost read from creditsCost"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: answers",
+   "verdict": "n/a",
+   "why": "success/error envelope, wine_id/results shapes, Firecrawl terms and status meanings"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: storage",
+   "verdict": "n/a",
+   "why": "table raw_vivino_lookups and its contract, wine_id column, vivino.asked file name"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: settings",
+   "verdict": "n/a",
+   "why": "Client() loads config 'vivino' itself, adds ship_to, takes no clock or sleep"
+  },
+  {
+   "library": "wine-registry vivino.Client",
+   "check": "8 not reusable: rate limit",
+   "verdict": "n/a",
+   "why": "pacing is per Client object, not shared between processes (read, not measured)"
+  }
+ ]
+}

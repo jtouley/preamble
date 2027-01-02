@@ -1,0 +1,9 @@
+{
+ "sources": {
+  "gauges": {
+   "id": "42",
+   "paused": true
+  }
+ },
+ "version": 1
+}

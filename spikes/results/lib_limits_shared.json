@@ -1,0 +1,86 @@
+{
+ "topic": "limits_shared",
+ "packages": {
+  "limits": "5.8.0",
+  "pyrate-limiter": "4.6.0",
+  "filelock": "4.7.0",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "limits",
+   "check": "cross_process_storage_without_server",
+   "verdict": "fail",
+   "why": "only memory:// needs no server; the others are ['async+memcached', 'async+memory', 'async+mongodb', 'async+mongodb+srv', 'async+redis', 'async+redis+cluster', 'async+redis+sentinel', 'async+redis+unix', 'async+rediss', 'async+valkey', 'async+valkey+cluster', 'async+valkey+sentinel', 'async+valkey+unix', 'async+valkeys', 'memcached', 'mongodb', 'mongodb+srv', 'redis', 'redis+cluster', 'redis+sentinel', 'redis+unix', 'rediss', 'valkey', 'valkey+cluster', 'valkey+sentinel', 'valkey+unix', 'valkeys']"
+  },
+  {
+   "library": "limits memory://",
+   "check": "two_process_gap",
+   "verdict": "fail",
+   "why": "shortest gap over 3 trials, asked 0.2 s; ten turns took up to 0.00 s (ideal 1.8)",
+   "value": 0.0
+  },
+  {
+   "library": "limits memory://",
+   "check": "killed_holder_does_not_block",
+   "verdict": "n/a",
+   "why": "nothing is shared to hold"
+  },
+  {
+   "library": "pyrate-limiter SQLiteBucket, use_file_lock=True",
+   "check": "two_process_gap",
+   "verdict": "pass",
+   "why": "shortest gap over 3 trials, asked 0.2 s; ten turns took up to 2.27 s (ideal 1.8)",
+   "value": 0.2507
+  },
+  {
+   "library": "pyrate-limiter SQLiteBucket, use_file_lock=True",
+   "check": "killed_holder_does_not_block",
+   "verdict": "pass",
+   "why": "seconds to a turn",
+   "value": 0.008
+  },
+  {
+   "library": "pyrate-limiter SQLiteBucket, use_file_lock=False",
+   "check": "two_process_gap",
+   "verdict": "fail",
+   "why": "shortest gap over 3 trials, asked 0.2 s; ten turns took up to 2.26 s (ideal 1.8)",
+   "value": 0.002
+  },
+  {
+   "library": "pyrate-limiter SQLiteBucket, use_file_lock=False",
+   "check": "killed_holder_does_not_block",
+   "verdict": "pass",
+   "why": "seconds to a turn",
+   "value": 0.008
+  },
+  {
+   "library": "filelock + timestamp file",
+   "check": "two_process_gap",
+   "verdict": "pass",
+   "why": "shortest gap over 3 trials, asked 0.2 s; ten turns took up to 1.80 s (ideal 1.8)",
+   "value": 0.1964
+  },
+  {
+   "library": "filelock + timestamp file",
+   "check": "killed_holder_does_not_block",
+   "verdict": "pass",
+   "why": "seconds to a turn",
+   "value": 0.005
+  },
+  {
+   "library": "sqlite3 BEGIN IMMEDIATE",
+   "check": "two_process_gap",
+   "verdict": "pass",
+   "why": "shortest gap over 3 trials, asked 0.2 s; ten turns took up to 1.80 s (ideal 1.8)",
+   "value": 0.1995
+  },
+  {
+   "library": "sqlite3 BEGIN IMMEDIATE",
+   "check": "killed_holder_does_not_block",
+   "verdict": "pass",
+   "why": "seconds to a turn",
+   "value": 0.005
+  }
+ ]
+}

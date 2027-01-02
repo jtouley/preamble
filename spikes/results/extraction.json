@@ -1,0 +1,476 @@
+{
+ "projects": {
+  "health": {
+   "commit": "b62702a",
+   "lines": 15714
+  },
+  "coffee": {
+   "commit": "4b806b1",
+   "lines": 6935
+  },
+  "covenant": {
+   "commit": "424cf77",
+   "lines": 1185
+  },
+  "wine": {
+   "commit": "ede1edf",
+   "lines": 1241
+  },
+  "quantflux": {
+   "commit": "c485b3a",
+   "lines": 149
+  }
+ },
+ "modules": [
+  {
+   "part": "Transport and address guard",
+   "project": "health",
+   "module": "fetch",
+   "whole": true,
+   "lines": 809,
+   "brings_files": 1,
+   "brings_lines": 18
+  },
+  {
+   "part": "Transport and address guard",
+   "project": "coffee",
+   "module": "netguard",
+   "whole": true,
+   "lines": 309,
+   "brings_files": 1,
+   "brings_lines": 0
+  },
+  {
+   "part": "Transport and address guard",
+   "project": "coffee",
+   "module": "http",
+   "whole": false,
+   "lines": 1425,
+   "brings_files": 3,
+   "brings_lines": 351
+  },
+  {
+   "part": "Transport and address guard",
+   "project": "covenant",
+   "module": "lake.fetch",
+   "whole": true,
+   "lines": 303,
+   "brings_files": 15,
+   "brings_lines": 5405
+  },
+  {
+   "part": "Publisher's rules, pace, retry",
+   "project": "health",
+   "module": "access",
+   "whole": true,
+   "lines": 571,
+   "brings_files": 3,
+   "brings_lines": 2782
+  },
+  {
+   "part": "Publisher's rules, pace, retry",
+   "project": "health",
+   "module": "crawl",
+   "whole": false,
+   "lines": 1615,
+   "brings_files": 15,
+   "brings_lines": 17547
+  },
+  {
+   "part": "Publisher's rules, pace, retry",
+   "project": "health",
+   "module": "retries",
+   "whole": true,
+   "lines": 103,
+   "brings_files": 2,
+   "brings_lines": 827
+  },
+  {
+   "part": "Publisher's rules, pace, retry",
+   "project": "coffee",
+   "module": "ratelimit",
+   "whole": true,
+   "lines": 378,
+   "brings_files": 4,
+   "brings_lines": 1776
+  },
+  {
+   "part": "Checkpoints and saved state",
+   "project": "health",
+   "module": "checkpoint",
+   "whole": true,
+   "lines": 230,
+   "brings_files": 14,
+   "brings_lines": 17317
+  },
+  {
+   "part": "Checkpoints and saved state",
+   "project": "health",
+   "module": "handoff",
+   "whole": false,
+   "lines": 302,
+   "brings_files": 17,
+   "brings_lines": 17845
+  },
+  {
+   "part": "Checkpoints and saved state",
+   "project": "health",
+   "module": "landing",
+   "whole": false,
+   "lines": 185,
+   "brings_files": 14,
+   "brings_lines": 17317
+  },
+  {
+   "part": "Checkpoints and saved state",
+   "project": "covenant",
+   "module": "lake.checkpoint",
+   "whole": true,
+   "lines": 154,
+   "brings_files": 16,
+   "brings_lines": 5708
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "health",
+   "module": "ingest",
+   "whole": false,
+   "lines": 1280,
+   "brings_files": 24,
+   "brings_lines": 20969
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "coffee",
+   "module": "connectors",
+   "whole": false,
+   "lines": 620,
+   "brings_files": 24,
+   "brings_lines": 8881
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "coffee",
+   "module": "control",
+   "whole": false,
+   "lines": 219,
+   "brings_files": 3,
+   "brings_lines": 1696
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "coffee",
+   "module": "ingest",
+   "whole": false,
+   "lines": 1077,
+   "brings_files": 22,
+   "brings_lines": 7585
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "covenant",
+   "module": "lake.ingest",
+   "whole": false,
+   "lines": 266,
+   "brings_files": 18,
+   "brings_lines": 5938
+  },
+  {
+   "part": "Jobs: what to read, resume, keep",
+   "project": "quantflux",
+   "module": "ingest",
+   "whole": false,
+   "lines": 149,
+   "brings_files": 3,
+   "brings_lines": 98
+  },
+  {
+   "part": "Configuration factory",
+   "project": "health",
+   "module": "source_config",
+   "whole": false,
+   "lines": 1955,
+   "brings_files": 2,
+   "brings_lines": 827
+  },
+  {
+   "part": "Configuration factory",
+   "project": "health",
+   "module": "adapters",
+   "whole": false,
+   "lines": 538,
+   "brings_files": 14,
+   "brings_lines": 16801
+  },
+  {
+   "part": "Configuration factory",
+   "project": "health",
+   "module": "adapters._types",
+   "whole": true,
+   "lines": 125,
+   "brings_files": 15,
+   "brings_lines": 17339
+  },
+  {
+   "part": "Configuration factory",
+   "project": "health",
+   "module": "adapters.extensions",
+   "whole": false,
+   "lines": 204,
+   "brings_files": 15,
+   "brings_lines": 17339
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "adapters.https_file",
+   "whole": false,
+   "lines": 1054,
+   "brings_files": 21,
+   "brings_lines": 19228
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "adapters.https_csv",
+   "whole": false,
+   "lines": 135,
+   "brings_files": 15,
+   "brings_lines": 17339
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "adapters.odata",
+   "whole": false,
+   "lines": 66,
+   "brings_files": 17,
+   "brings_lines": 18113
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "adapters.socrata",
+   "whole": false,
+   "lines": 203,
+   "brings_files": 16,
+   "brings_lines": 17910
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "adapters.archive",
+   "whole": true,
+   "lines": 137,
+   "brings_files": 15,
+   "brings_lines": 17339
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "doi_harvest",
+   "whole": false,
+   "lines": 493,
+   "brings_files": 22,
+   "brings_lines": 21023
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "eutils_harvest",
+   "whole": false,
+   "lines": 368,
+   "brings_files": 22,
+   "brings_lines": 20709
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "health",
+   "module": "openalex_harvest",
+   "whole": false,
+   "lines": 751,
+   "brings_files": 23,
+   "brings_lines": 21273
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "covenant",
+   "module": "adapters.file",
+   "whole": false,
+   "lines": 98,
+   "brings_files": 21,
+   "brings_lines": 6458
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "covenant",
+   "module": "adapters.json_api",
+   "whole": false,
+   "lines": 173,
+   "brings_files": 21,
+   "brings_lines": 6458
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "covenant",
+   "module": "adapters.periods",
+   "whole": true,
+   "lines": 191,
+   "brings_files": 16,
+   "brings_lines": 5406
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "wine",
+   "module": "enrichment.outside",
+   "whole": false,
+   "lines": 367,
+   "brings_files": 5,
+   "brings_lines": 1723
+  },
+  {
+   "part": "Readers of files and APIs",
+   "project": "wine",
+   "module": "enrichment.openfoodfacts",
+   "whole": false,
+   "lines": 71,
+   "brings_files": 7,
+   "brings_lines": 3391
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "listing",
+   "whole": false,
+   "lines": 552,
+   "brings_files": 19,
+   "brings_lines": 18998
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "site_crawl",
+   "whole": false,
+   "lines": 719,
+   "brings_files": 30,
+   "brings_lines": 27705
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "sitemaps",
+   "whole": false,
+   "lines": 709,
+   "brings_files": 17,
+   "brings_lines": 19402
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "crawl_jobs",
+   "whole": false,
+   "lines": 320,
+   "brings_files": 31,
+   "brings_lines": 28424
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "editions",
+   "whole": false,
+   "lines": 346,
+   "brings_files": 17,
+   "brings_lines": 20450
+  },
+  {
+   "part": "Crawlers",
+   "project": "health",
+   "module": "document_watch",
+   "whole": false,
+   "lines": 656,
+   "brings_files": 27,
+   "brings_lines": 24560
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "sitemap",
+   "whole": true,
+   "lines": 168,
+   "brings_files": 4,
+   "brings_lines": 1776
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "adapters.shopify",
+   "whole": false,
+   "lines": 226,
+   "brings_files": 12,
+   "brings_lines": 3845
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "adapters.woocommerce",
+   "whole": false,
+   "lines": 690,
+   "brings_files": 12,
+   "brings_lines": 3381
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "adapters.squarespace",
+   "whole": false,
+   "lines": 167,
+   "brings_files": 12,
+   "brings_lines": 3904
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "adapters.square_online",
+   "whole": false,
+   "lines": 137,
+   "brings_files": 12,
+   "brings_lines": 3934
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "adapters.generic",
+   "whole": false,
+   "lines": 211,
+   "brings_files": 12,
+   "brings_lines": 3860
+  },
+  {
+   "part": "Crawlers",
+   "project": "coffee",
+   "module": "importers",
+   "whole": false,
+   "lines": 1308,
+   "brings_files": 5,
+   "brings_lines": 3393
+  },
+  {
+   "part": "Browser reader",
+   "project": "health",
+   "module": "browser_fetch",
+   "whole": true,
+   "lines": 1288,
+   "brings_files": 4,
+   "brings_lines": 3353
+  },
+  {
+   "part": "Paid calls",
+   "project": "wine",
+   "module": "enrichment.vivino",
+   "whole": false,
+   "lines": 803,
+   "brings_files": 5,
+   "brings_lines": 1723
+  }
+ ]
+}

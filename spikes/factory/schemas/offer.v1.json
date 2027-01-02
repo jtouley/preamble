@@ -1,0 +1,66 @@
+{
+ "$defs": {
+  "Offered": {
+   "additionalProperties": true,
+   "properties": {
+    "limits": {
+     "additionalProperties": true,
+     "description": "The limits in effect. A choice can tighten them",
+     "title": "Limits",
+     "type": "object"
+    },
+    "paid": {
+     "title": "Paid",
+     "type": "boolean"
+    },
+    "parameters": {
+     "additionalProperties": true,
+     "title": "Parameters",
+     "type": "object"
+    }
+   },
+   "required": [
+    "parameters",
+    "paid",
+    "limits"
+   ],
+   "title": "Offered",
+   "type": "object"
+  }
+ },
+ "$id": "preamble/offer/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": true,
+ "properties": {
+  "choice": {
+   "additionalProperties": true,
+   "description": "The JSON Schema of one choice, so that a page can draw its form",
+   "title": "Choice",
+   "type": "object"
+  },
+  "project": {
+   "title": "Project",
+   "type": "string"
+  },
+  "sources": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Offered"
+   },
+   "title": "Sources",
+   "type": "object"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "project",
+  "sources",
+  "choice"
+ ],
+ "title": "Offer",
+ "type": "object"
+}

@@ -1,0 +1,939 @@
+{
+ "$defs": {
+  "Choice": {
+   "properties": {
+    "type": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "Crawl": {
+   "additionalProperties": false,
+   "description": "As covenant.yaml spells it, in the same units.",
+   "properties": {
+    "resume_within_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Resume Within S"
+    },
+    "retry_waits_s": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Retry Waits S"
+    },
+    "time_limit_s": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Time Limit S"
+    }
+   },
+   "title": "Crawl",
+   "type": "object"
+  },
+  "Ingest": {
+   "additionalProperties": false,
+   "properties": {
+    "crawl": {
+     "$ref": "#/$defs/Crawl",
+     "default": {
+      "resume_within_s": null,
+      "retry_waits_s": null,
+      "time_limit_s": null
+     }
+    }
+   },
+   "title": "Ingest",
+   "type": "object"
+  },
+  "Paid": {
+   "additionalProperties": false,
+   "description": "Each request costs, so each is written down before it's sent.",
+   "properties": {
+    "per_month": {
+     "exclusiveMinimum": 0,
+     "title": "Per Month",
+     "type": "number"
+    },
+    "price": {
+     "exclusiveMinimum": 0,
+     "title": "Price",
+     "type": "number"
+    }
+   },
+   "required": [
+    "price",
+    "per_month"
+   ],
+   "title": "Paid",
+   "type": "object"
+  },
+  "Parameter": {
+   "additionalProperties": false,
+   "description": "A slot that a run fills in. Nothing else of a source can be given from outside.",
+   "properties": {
+    "pattern": {
+     "default": "[0-9A-Za-z._-]{1,64}",
+     "title": "Pattern",
+     "type": "string"
+    },
+    "type": {
+     "default": "text",
+     "enum": [
+      "text",
+      "digits",
+      "date"
+     ],
+     "title": "Type",
+     "type": "string"
+    },
+    "width": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Width"
+    }
+   },
+   "title": "Parameter",
+   "type": "object"
+  },
+  "Settings": {
+   "additionalProperties": false,
+   "description": "What can stand at any level. Everything is optional, and None says nothing.",
+   "properties": {
+    "deletion": {
+     "anyOf": [
+      {
+       "enum": [
+        "ours",
+        "every_copy"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Deletion"
+    },
+    "echoed_secret": {
+     "anyOf": [
+      {
+       "enum": [
+        "strip",
+        "refuse"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Echoed Secret"
+    },
+    "hosts": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array",
+       "uniqueItems": true
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hosts"
+    },
+    "keep": {
+     "anyOf": [
+      {
+       "enum": [
+        "bytes",
+        "fingerprint"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep"
+    },
+    "keep_days": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep Days"
+    },
+    "max_bytes": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Bytes"
+    },
+    "max_requests": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Requests"
+    },
+    "max_seconds": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Seconds"
+    },
+    "max_wait_s": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Wait S"
+    },
+    "may_store": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "May Store"
+    },
+    "quota_group": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quota Group"
+    },
+    "reacquire": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reacquire"
+    },
+    "requests_per_second": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Requests Per Second"
+    },
+    "resume_within_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "maximum": 86400,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Resume Within S"
+    },
+    "retry_waits_s": {
+     "anyOf": [
+      {
+       "items": {
+        "maximum": 3600,
+        "minimum": 0,
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Retry Waits S"
+    },
+    "robots": {
+     "anyOf": [
+      {
+       "enum": [
+        "obey",
+        "ignore"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots"
+    },
+    "robots_unreadable": {
+     "anyOf": [
+      {
+       "enum": [
+        "stop",
+        "fetch"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots Unreadable"
+    },
+    "stays": {
+     "anyOf": [
+      {
+       "enum": [
+        "anywhere",
+        "machine"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Stays"
+    },
+    "time_limit_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Time Limit S"
+    },
+    "user_agent_env": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "User Agent Env"
+    }
+   },
+   "title": "Settings",
+   "type": "object"
+  },
+  "Source": {
+   "additionalProperties": false,
+   "properties": {
+    "completion": {
+     "$ref": "#/$defs/Choice",
+     "default": {
+      "settings": {},
+      "type": "ended"
+     }
+    },
+    "deletion": {
+     "anyOf": [
+      {
+       "enum": [
+        "ours",
+        "every_copy"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Deletion"
+    },
+    "discovery": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Choice"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "echoed_secret": {
+     "anyOf": [
+      {
+       "enum": [
+        "strip",
+        "refuse"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Echoed Secret"
+    },
+    "format": {
+     "default": "bytes",
+     "enum": [
+      "json",
+      "bytes"
+     ],
+     "title": "Format",
+     "type": "string"
+    },
+    "headers": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "default": {},
+     "title": "Headers",
+     "type": "object"
+    },
+    "hosts": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array",
+       "uniqueItems": true
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hosts"
+    },
+    "incremental": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Choice"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "keep": {
+     "anyOf": [
+      {
+       "enum": [
+        "bytes",
+        "fingerprint"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep"
+    },
+    "keep_days": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep Days"
+    },
+    "max_bytes": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Bytes"
+    },
+    "max_requests": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Requests"
+    },
+    "max_seconds": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Seconds"
+    },
+    "max_wait_s": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Wait S"
+    },
+    "may_store": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "May Store"
+    },
+    "pages": {
+     "$ref": "#/$defs/Choice",
+     "default": {
+      "settings": {},
+      "type": "single"
+     }
+    },
+    "paid": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Paid"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "parameters": {
+     "additionalProperties": {
+      "$ref": "#/$defs/Parameter"
+     },
+     "default": {},
+     "title": "Parameters",
+     "type": "object"
+    },
+    "partition_by": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Partition By",
+     "type": "array"
+    },
+    "profile": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Profile"
+    },
+    "quota_group": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quota Group"
+    },
+    "reacquire": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reacquire"
+    },
+    "request": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Choice"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "requests_per_second": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Requests Per Second"
+    },
+    "resume_within_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "maximum": 86400,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Resume Within S"
+    },
+    "retry_waits_s": {
+     "anyOf": [
+      {
+       "items": {
+        "maximum": 3600,
+        "minimum": 0,
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Retry Waits S"
+    },
+    "robots": {
+     "anyOf": [
+      {
+       "enum": [
+        "obey",
+        "ignore"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots"
+    },
+    "robots_unreadable": {
+     "anyOf": [
+      {
+       "enum": [
+        "stop",
+        "fetch"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots Unreadable"
+    },
+    "secret_headers": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "default": {},
+     "title": "Secret Headers",
+     "type": "object"
+    },
+    "secret_parameters": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "default": {},
+     "title": "Secret Parameters",
+     "type": "object"
+    },
+    "stays": {
+     "anyOf": [
+      {
+       "enum": [
+        "anywhere",
+        "machine"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Stays"
+    },
+    "time_limit_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Time Limit S"
+    },
+    "user_agent_env": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "User Agent Env"
+    }
+   },
+   "title": "Source",
+   "type": "object"
+  }
+ },
+ "$id": "preamble/project/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "description": "preamble.yaml. `version`, `name`, `catalog`, `lake_env` and `ingest.crawl` are spelled as in covenant.yaml.",
+ "properties": {
+  "catalog": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Catalog"
+  },
+  "defaults": {
+   "$ref": "#/$defs/Settings",
+   "default": {
+    "deletion": null,
+    "echoed_secret": null,
+    "hosts": null,
+    "keep": null,
+    "keep_days": null,
+    "max_bytes": null,
+    "max_requests": null,
+    "max_seconds": null,
+    "max_wait_s": null,
+    "may_store": null,
+    "quota_group": null,
+    "reacquire": null,
+    "requests_per_second": null,
+    "resume_within_s": null,
+    "retry_waits_s": null,
+    "robots": null,
+    "robots_unreadable": null,
+    "stays": null,
+    "time_limit_s": null,
+    "user_agent_env": null
+   }
+  },
+  "extensions": {
+   "additionalProperties": {
+    "type": "integer"
+   },
+   "default": {},
+   "title": "Extensions",
+   "type": "object"
+  },
+  "ingest": {
+   "$ref": "#/$defs/Ingest",
+   "default": {
+    "crawl": {
+     "resume_within_s": null,
+     "retry_waits_s": null,
+     "time_limit_s": null
+    }
+   }
+  },
+  "lake_env": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "default": null,
+   "title": "Lake Env"
+  },
+  "name": {
+   "pattern": "^[a-z][a-z0-9_-]*$",
+   "title": "Name",
+   "type": "string"
+  },
+  "profiles": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Settings"
+   },
+   "default": {},
+   "title": "Profiles",
+   "type": "object"
+  },
+  "sources": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Source"
+   },
+   "title": "Sources",
+   "type": "object"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "name",
+  "sources"
+ ],
+ "title": "Project",
+ "type": "object"
+}

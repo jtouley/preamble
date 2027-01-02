@@ -1,0 +1,15 @@
+# Written by copier: scripts/audit.py reads tier, stack and visibility from here. Change answers with `copier update`.
+_commit: b557554
+_src_path: gh:jtouley/repo-standard
+description: Preamble collects files from configured sources and records where each
+    file came from.
+license: Apache-2.0
+maintainer_name: Jason Touleyrou
+owner: jtouley
+package_name: preamble
+project_name: preamble
+python_version: '3.13'
+scaffold: true
+stack: python
+tier: standard
+visibility: public

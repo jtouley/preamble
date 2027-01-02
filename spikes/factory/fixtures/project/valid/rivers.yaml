@@ -1,0 +1,23 @@
+# A project that Preamble has never heard of: river levels. It has this file, two catalog entries and fixtures, and no code.
+version: 1
+name: rivers
+catalog: catalog
+lake_env: RIVERS_LAKE
+ingest:
+  crawl: {time_limit_s: 1800, retry_waits_s: [60], resume_within_s: 3600}
+defaults: {user_agent_env: RIVERS_CONTACT, max_bytes: 50000000}
+profiles:
+  open-data: {hosts: [levels.example, files.levels.example], requests_per_second: 5, quota_group: levels}
+sources:
+  gauges:
+    profile: open-data
+    format: json
+    parameters: {as_of: {type: date}}
+    partition_by: [as_of]
+    pages: {type: offset, parameter: offset, size: 2, items: gauges}
+    completion: {type: counted, total: total, items: gauges}
+  readings:
+    profile: open-data
+    parameters: {month: {pattern: "[0-9]{4}-[0-9]{2}"}}
+    partition_by: [month]
+    completion: {type: sha256, is: 5a67d06cf23cdaeaf17bc28032ec1f09a18477a8da36f0c8a173f936e12cf19f}

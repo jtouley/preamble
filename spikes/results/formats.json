@@ -1,0 +1,420 @@
+{
+ "packages": {
+  "pydantic": "2.14.4",
+  "jsonschema": "4.26.0"
+ },
+ "checks": [
+  {
+   "name": "schemas_current",
+   "question": "Are the schema files the ones that the code makes?",
+   "verdict": "pass",
+   "why": "6 of 6"
+  },
+  {
+   "name": "fixtures_project",
+   "question": "Are the valid and invalid examples of `project` told apart?",
+   "verdict": "pass",
+   "why": "3 valid, 4 invalid, of which the schema file alone catches 4"
+  },
+  {
+   "name": "fixtures_receipt",
+   "question": "Are the valid and invalid examples of `receipt` told apart?",
+   "verdict": "pass",
+   "why": "6 valid, 7 invalid, of which the schema file alone catches 5"
+  },
+  {
+   "name": "fixtures_evaluation",
+   "question": "Are the valid and invalid examples of `evaluation` told apart?",
+   "verdict": "pass",
+   "why": "4 valid, 4 invalid, of which the schema file alone catches 4"
+  },
+  {
+   "name": "fixtures_offer",
+   "question": "Are the valid and invalid examples of `offer` told apart?",
+   "verdict": "pass",
+   "why": "2 valid, 2 invalid, of which the schema file alone catches 2"
+  },
+  {
+   "name": "fixtures_choices",
+   "question": "Are the valid and invalid examples of `choices` told apart?",
+   "verdict": "pass",
+   "why": "2 valid, 4 invalid, of which the schema file alone catches 4"
+  },
+  {
+   "name": "fixtures_run",
+   "question": "Are the valid and invalid examples of `run` told apart?",
+   "verdict": "pass",
+   "why": "3 valid, 2 invalid, of which the schema file alone catches 2"
+  },
+  {
+   "name": "read_by_another",
+   "question": "Does a second reader, with the schema files and the rule beside them, tell every example apart as Preamble does?",
+   "verdict": "pass",
+   "why": "wrong: none"
+  },
+  {
+   "name": "beyond_named",
+   "question": "Is every rule that the schema files can't hold written down?",
+   "verdict": "pass",
+   "why": "2 examples need one, all in ['receipt']"
+  },
+  {
+   "name": "made_by_it",
+   "question": "Do the receipt, the lines and the offer that the engine writes fit the schema files?",
+   "verdict": "pass",
+   "why": "1 receipt, 4 lines and 1 offer; wrong: []"
+  },
+  {
+   "name": "choices_unreadable",
+   "question": "Choices hold a word that the engine doesn't know. Is it passed over?",
+   "verdict": "pass",
+   "why": "no: without earlier ones nobody is asked, and with them the last good ones stand"
+  }
+ ],
+ "fixtures": [
+  {
+   "format": "project",
+   "fixture": "a-word-it-does-not-know",
+   "valid": false,
+   "right": true,
+   "schema": "Additional properties are not allowed ('robot' was unexpected)",
+   "model": "Extra inputs are not permitted"
+  },
+  {
+   "format": "project",
+   "fixture": "later-version",
+   "valid": false,
+   "right": true,
+   "schema": "1 was expected",
+   "model": "Input should be 1"
+  },
+  {
+   "format": "project",
+   "fixture": "limit-of-the-wrong-kind",
+   "valid": false,
+   "right": true,
+   "schema": "'lots' is not valid under any of the given schemas",
+   "model": "Input should be a valid integer, unable to parse string as an integer"
+  },
+  {
+   "format": "project",
+   "fixture": "no-sources",
+   "valid": false,
+   "right": true,
+   "schema": "'sources' is a required property",
+   "model": "Field required"
+  },
+  {
+   "format": "project",
+   "fixture": "rivers-history",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "project",
+   "fixture": "rivers",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "project",
+   "fixture": "smallest",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "file-where-none-may-be",
+   "valid": false,
+   "right": true,
+   "schema": "'objects/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is not of type 'null'",
+   "model": "Value error, a file where none may be kept, or none where there should be one"
+  },
+  {
+   "format": "receipt",
+   "fixture": "follow-up-of-a-rejection",
+   "valid": false,
+   "right": true,
+   "schema": "{'authorized_by': 'rule: one try for a lost part', 'evaluation': 'eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "model": "Input should be 'part_missing' or 'part_corrupt'"
+  },
+  {
+   "format": "receipt",
+   "fixture": "no-plan",
+   "valid": false,
+   "right": true,
+   "schema": "'plan_digest' is a required property",
+   "model": "Field required"
+  },
+  {
+   "format": "receipt",
+   "fixture": "part-missing-from-list",
+   "valid": false,
+   "right": true,
+   "schema": null,
+   "model": "Value error, the parts aren't the ones that were counted"
+  },
+  {
+   "format": "receipt",
+   "fixture": "parts-miscounted",
+   "valid": false,
+   "right": true,
+   "schema": null,
+   "model": "Value error, the parts aren't the ones that were counted"
+  },
+  {
+   "format": "receipt",
+   "fixture": "time-without-zone",
+   "valid": false,
+   "right": true,
+   "schema": "'2027-01-02T06:00:02' is not a 'date-time'",
+   "model": "Input should have timezone info"
+  },
+  {
+   "format": "receipt",
+   "fixture": "version-2",
+   "valid": false,
+   "right": true,
+   "schema": "1 was expected",
+   "model": "Input should be 1"
+  },
+  {
+   "format": "receipt",
+   "fixture": "a-later-minor-field",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "every-copy-goes",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "fingerprint-only",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "follow-up-of-a-lost-part",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "incremental",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "one-file",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "evaluation",
+   "fixture": "in-its-own-words",
+   "valid": false,
+   "right": true,
+   "schema": "\"the value 'Smith' of column name is wrong\" is not valid under any of the given schemas",
+   "model": "String should match pattern '^[a-z_]+$'"
+  },
+  {
+   "format": "evaluation",
+   "fixture": "kept-as-answer-to-load",
+   "valid": false,
+   "right": true,
+   "schema": "'kept' is not one of ['accepted', 'rejected', 'unavailable']",
+   "model": "Value error, that is no answer to what was asked"
+  },
+  {
+   "format": "evaluation",
+   "fixture": "no-reason",
+   "valid": false,
+   "right": true,
+   "schema": "None is not of type 'string'",
+   "model": "Value error, a no has a reason"
+  },
+  {
+   "format": "evaluation",
+   "fixture": "rejected-and-validated",
+   "valid": false,
+   "right": true,
+   "schema": "'validated' is not one of ['received', None]",
+   "model": "Value error, what wasn't taken wasn't loaded"
+  },
+  {
+   "format": "evaluation",
+   "fixture": "accepted",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "evaluation",
+   "fixture": "asked-to-delete-and-kept",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "evaluation",
+   "fixture": "rejected",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "evaluation",
+   "fixture": "unavailable",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "offer",
+   "fixture": "no-limits",
+   "valid": false,
+   "right": true,
+   "schema": "'limits' is a required property",
+   "model": "Field required"
+  },
+  {
+   "format": "offer",
+   "fixture": "version-as-text",
+   "valid": false,
+   "right": true,
+   "schema": "1 was expected",
+   "model": "Input should be 1"
+  },
+  {
+   "format": "offer",
+   "fixture": "nothing-to-run",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "offer",
+   "fixture": "one-source",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "choices",
+   "fixture": "a-word-it-does-not-know",
+   "valid": false,
+   "right": true,
+   "schema": "Additional properties are not allowed ('stop_after' was unexpected)",
+   "model": "Extra inputs are not permitted"
+  },
+  {
+   "format": "choices",
+   "fixture": "later-version",
+   "valid": false,
+   "right": true,
+   "schema": "Additional properties are not allowed ('cancel' was unexpected)",
+   "model": "Input should be 1"
+  },
+  {
+   "format": "choices",
+   "fixture": "no-id",
+   "valid": false,
+   "right": true,
+   "schema": "'id' is a required property",
+   "model": "Field required"
+  },
+  {
+   "format": "choices",
+   "fixture": "option",
+   "valid": false,
+   "right": true,
+   "schema": "Additional properties are not allowed ('quota_group' was unexpected)",
+   "model": "Extra inputs are not permitted"
+  },
+  {
+   "format": "choices",
+   "fixture": "paused",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "choices",
+   "fixture": "slower",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "run",
+   "fixture": "an-outcome-of-its-own",
+   "valid": false,
+   "right": true,
+   "schema": "'mostly fine' is not one of ['running', 'waiting', 'succeeded', 'failed', 'denied', 'cancelled']",
+   "model": "Input should be 'running', 'waiting', 'succeeded', 'failed', 'denied' or 'cancelled'"
+  },
+  {
+   "format": "run",
+   "fixture": "attempt-zero",
+   "valid": false,
+   "right": true,
+   "schema": "0 is less than the minimum of 1",
+   "model": "Input should be greater than or equal to 1"
+  },
+  {
+   "format": "run",
+   "fixture": "running",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "run",
+   "fixture": "succeeded",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "run",
+   "fixture": "waiting",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  }
+ ]
+}

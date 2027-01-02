@@ -1,0 +1,21 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: facts
+name: Synthetic filings
+version: 1.0.0
+status: active
+description: {purpose: Synthetic filings., usage: Spike only., limitations: Synthetic.}
+customProperties:
+- {property: catalogSource, value: company-facts}
+- {property: member, value: rows}
+schema:
+- name: facts
+  physicalType: table
+  description: One row per tag.
+  properties:
+  - {name: ending, physicalType: DATE, logicalType: date, required: true,
+     primaryKey: true, primaryKeyPosition: 1, description: The quarter's last day.}
+  - {name: tag, physicalType: VARCHAR, logicalType: string, required: true,
+     primaryKey: true, primaryKeyPosition: 2, description: What the number is.}
+  - {name: amount, physicalType: 'DECIMAL(18, 2)', logicalType: number, required: true,
+     description: The number.}

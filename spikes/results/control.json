@@ -1,0 +1,147 @@
+{
+ "packages": {
+  "httpcore2": "2.18.4",
+  "pydantic": "2.14.4",
+  "pyyaml": "6.0.5"
+ },
+ "checks": [
+  {
+   "name": "jobs",
+   "question": "Do Coffee's crawl jobs in Terraform follow from one file?",
+   "verdict": "pass",
+   "why": "6 of 6 the same"
+  },
+  {
+   "name": "schedule",
+   "question": "Does their schedule, also in Terraform?",
+   "verdict": "pass",
+   "why": "15 of 15 the same"
+  },
+  {
+   "name": "grants",
+   "question": "Does the list of crawl jobs that the admin may start?",
+   "verdict": "pass",
+   "why": "6 of 6 the same"
+  },
+  {
+   "name": "code",
+   "question": "Do the connectors' settings in Python?",
+   "verdict": "pass",
+   "why": "5 of 5 the same"
+  },
+  {
+   "name": "github",
+   "question": "Do the times, options, locks and limits of Health's GitHub workflows, in the same words?",
+   "verdict": "pass",
+   "why": "11 of 11 the same"
+  },
+  {
+   "name": "one_more",
+   "question": "Do two added lines give a sixth crawl its job, schedule, grant and settings?",
+   "verdict": "pass",
+   "why": "{'jobs': 1, 'schedule': 3, 'grants': 1, 'code': 1}"
+  },
+  {
+   "name": "alone",
+   "question": "Does Preamble run with no control plane at all?",
+   "verdict": "pass",
+   "why": "3 requests"
+  },
+  {
+   "name": "unreadable_first",
+   "question": "With choices that can't be read, and no earlier copy, is nothing asked for?",
+   "verdict": "pass",
+   "why": "the choices can't be read, and there is no earlier copy"
+  },
+  {
+   "name": "apart",
+   "question": "Is the control plane a program that imports nothing of Preamble's?",
+   "verdict": "pass",
+   "why": "contextlib, hashlib, json, pathlib, sqlite3, typing"
+  },
+  {
+   "name": "offer",
+   "question": "Does it know from Preamble's list alone what there is to choose?",
+   "verdict": "pass",
+   "why": "it was offered good, other, unruled"
+  },
+  {
+   "name": "paused",
+   "question": "Is a paused source refused before any request, while another still runs?",
+   "verdict": "pass",
+   "why": "0 requests for it, 3 for the other"
+  },
+  {
+   "name": "unreadable_later",
+   "question": "Does the pause hold when the choices can no longer be read?",
+   "verdict": "pass",
+   "why": "good is paused by choice 1"
+  },
+  {
+   "name": "later_version",
+   "question": "Does it hold when a newer control plane says it in words that Preamble doesn't know?",
+   "verdict": "pass",
+   "why": "good is paused by choice 1"
+  },
+  {
+   "name": "two_tabs",
+   "question": "Is a change refused when somebody changed the source first?",
+   "verdict": "pass",
+   "why": "good was changed by choice 1, and the page showed None"
+  },
+  {
+   "name": "sent_twice",
+   "question": "Does the same request sent twice count once?",
+   "verdict": "pass",
+   "why": "choice 2 both times"
+  },
+  {
+   "name": "resumed",
+   "question": "After it's resumed, is the plan the one from before, so that old receipts still stand?",
+   "verdict": "pass",
+   "why": "3 requests, same digest"
+  },
+  {
+   "name": "only_tighter",
+   "question": "Can a choice slow a source down, and not speed it up?",
+   "verdict": "pass",
+   "why": "asked for 0 s and got 0.2 s, asked for 5 s and got 5 s"
+  },
+  {
+   "name": "choice_robots",
+   "question": "Can a choice not turn off the stop when robots.txt can't be read?",
+   "verdict": "pass",
+   "why": "rules-down.example did not give its robots.txt (503), so nothing was asked for"
+  },
+  {
+   "name": "choice_no_copy",
+   "question": "Does a choice that forbids a copy stop the read?",
+   "verdict": "pass",
+   "why": "good may not be stored, by choice n"
+  },
+  {
+   "name": "swapped",
+   "question": "Can another control plane take its place, here a file written by hand, with no change to Preamble?",
+   "verdict": "pass",
+   "why": "other is paused by choice line 4"
+  },
+  {
+   "name": "outcomes",
+   "question": "Does the control plane learn how each run ended?",
+   "verdict": "pass",
+   "why": "11 runs"
+  },
+  {
+   "name": "one_at_a_time",
+   "question": "Of eight starts of one source at once, does one go ahead?",
+   "verdict": "pass",
+   "why": "1 started"
+  },
+  {
+   "name": "dead_run",
+   "question": "Can it start again when a run died without saying so?",
+   "verdict": "pass",
+   "why": "once its time was up"
+  }
+ ]
+}

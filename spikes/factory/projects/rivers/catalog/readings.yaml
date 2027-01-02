@@ -1,0 +1,5 @@
+id: readings
+title: Every reading of a month, in one file
+endpoint_template: https://files.levels.example/bulk/readings-{month}.csv
+max_bytes: 20000000
+terms: {read_on: 2027-01-02, may_store: true}

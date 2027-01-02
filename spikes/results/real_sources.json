@@ -1,0 +1,56 @@
+{
+ "Health": {
+  "sources": 190,
+  "fits": 129,
+  "planned": 129,
+  "lines_of_yaml": 1040,
+  "kinds": {
+   "pages by offset": 57,
+   "needs a browser": 47,
+   "pages by link": 33,
+   "one file": 26,
+   "pages by cursor": 9,
+   "address is found on a page": 7,
+   "sends a POST with a body": 4,
+   "one file, or one for each of a list": 4,
+   "asks with IDs from the project's other data": 3
+  }
+ },
+ "QuantFlux": {
+  "sources": 13,
+  "fits": 6,
+  "planned": 6,
+  "lines_of_yaml": 56,
+  "kinds": {
+   "its terms allow no stored copy": 4,
+   "one file, or one for each of a list": 3,
+   "address is found on a page": 3,
+   "pages by link": 2,
+   "one file": 1
+  }
+ },
+ "Wine Registry": {
+  "sources": 4,
+  "fits": 3,
+  "planned": 3,
+  "lines_of_yaml": 29,
+  "kinds": {
+   "one file, or one for each of a list": 3,
+   "address is found on a page": 1
+  }
+ },
+ "Coffee": {
+  "sources": 3203,
+  "fits": 1302,
+  "planned": 1302,
+  "lines_of_yaml": 13024,
+  "kinds": {
+   "platform not settled, or its pages have to be crawled": 1901,
+   "pages by number": 1302
+  }
+ },
+ "same_first_page": {
+  "asked": 57,
+  "same": 57
+ }
+}

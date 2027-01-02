@@ -1,0 +1,62 @@
+# The cases that have gone wrong somewhere: a publisher that repeats our key, one that signs its links, a file nobody may keep.
+version: 1
+name: edges
+defaults: {user_agent_env: RIVERS_CONTACT, hosts: [edge.example, signed.edge.example], requests_per_second: 50, robots: ignore, retry_waits_s: []}
+profiles:
+  keyed: {hosts: [edge.example]}
+sources:
+  echo-plain:
+    profile: keyed
+    secret_headers: {Authorization: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/echo/plain"}
+  echo-escaped:
+    profile: keyed
+    secret_headers: {Authorization: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/echo/escaped"}
+  echo-encoded:
+    profile: keyed
+    secret_headers: {Authorization: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/echo/encoded"}
+  echo-stripped:
+    profile: keyed
+    echoed_secret: strip
+    secret_headers: {Authorization: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/echo/escaped"}
+  packed-rules:
+    robots: obey
+    request: {type: template, url: "https://edge.example/station/s1"}
+  own-links:
+    format: json
+    secret_parameters: {api_key: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/linked"}
+    pages: {type: link, field: next}
+  signed:
+    secret_parameters: {api_key: EDGE_KEY}
+    request: {type: template, url: "https://edge.example/signed"}
+  fleeting:
+    keep: fingerprint
+    may_store: false
+    request: {type: template, url: "https://edge.example/fleeting"}
+  import:
+    request: {type: handle, name: export}
+    stays: machine
+    keep_days: 1
+  short:
+    format: json
+    request: {type: template, url: "https://edge.example/short"}
+    completion: {type: counted, total: total, items: rows}
+  changes:
+    format: json
+    parameters: {as_of: {type: date}}
+    partition_by: [as_of]
+    request: {type: template, url: "https://edge.example/changes"}
+    incremental: {type: newest, parameter: since, field: at, items: rows, start: "2026-12-01"}
+    completion: {type: counted, total: total, items: rows}
+  stations:
+    format: json
+    request: {type: template, url: "https://edge.example/stations"}
+  station:
+    parameters: {id: {}}
+    partition_by: [id]
+    request: {type: template, url: "https://edge.example/station/{id}"}
+    discovery: {type: from_receipt, source: stations, items: rows, take: {id: code}}

@@ -1,0 +1,10 @@
+# The project's own file. Preamble doesn't read it, and neither does Covenant: the bridge does.
+version: 1
+bindings:
+  - source: company-facts
+    consumer: covenant
+    contract_ref: facts
+    partition_by: [cik, as_of]
+    media_types: [application/json]
+    assurance: validated          # what the project counts on. Less than that is refused before anything is fetched
+    outlives: "accepted loads are kept as evidence for what was published"  # since Covenant can't delete one

@@ -1,0 +1,260 @@
+{
+ "candidate": "coffee_get",
+ "installed_mib": 381.6,
+ "packages": {
+  "agate": "1.9.1",
+  "annotated-types": "0.9.0",
+  "anthropic": "2.25.0",
+  "anyio": "4.17.0",
+  "attrs": "26.2.0",
+  "babel": "2.19.0",
+  "certifi": "2026.11.20",
+  "cffi": "2.1.1",
+  "charset-normalizer": "3.5.3",
+  "click": "8.5.1",
+  "coffeedata": "0.1.0",
+  "colorama": "0.4.6",
+  "cryptography": "51.0.1",
+  "daff": "1.4.2",
+  "dbt-adapters": "1.25.0",
+  "dbt-common": "1.39.0",
+  "dbt-core": "1.11.17",
+  "dbt-duckdb": "1.12.0",
+  "dbt-extractor": "0.6.0",
+  "dbt-protos": "1.0.658",
+  "dbt-semantic-interfaces": "0.9.0",
+  "deepdiff": "8.6.2",
+  "docstring-parser": "0.18.0",
+  "duckdb": "2.0.1",
+  "filelock": "4.7.0",
+  "fsspec": "2026.9.0",
+  "h11": "0.16.0",
+  "hf-xet": "1.8.2",
+  "httpcore": "1.0.9",
+  "httpcore2": "2.18.4",
+  "httpx": "0.29.0",
+  "httpx2": "2.18.4",
+  "huggingface-hub": "2.9.0",
+  "idna": "3.22",
+  "importlib-metadata": "8.9.0",
+  "isodate": "0.7.2",
+  "jinja2": "3.1.6",
+  "jiter": "0.21.0",
+  "jsonschema": "4.26.0",
+  "jsonschema-specifications": "2025.9.1",
+  "leather": "0.4.1",
+  "markupsafe": "3.0.4",
+  "mashumaro": "3.14",
+  "mcp": "2.4.1",
+  "mcp-types": "2.4.1",
+  "more-itertools": "10.8.0",
+  "msgpack": "1.2.4",
+  "networkx": "3.7",
+  "opentelemetry-api": "1.46.2",
+  "orderly-set": "5.5.0",
+  "packaging": "26.4",
+  "parsedatetime": "2.8.1",
+  "pathspec": "0.12.1",
+  "protobuf": "6.33.6",
+  "pyarrow": "27.0.0",
+  "pycparser": "3.13",
+  "pydantic": "2.14.4",
+  "pydantic-core": "2.50.5",
+  "pyjwt": "2.15.1",
+  "python-dateutil": "2.9.0.post0",
+  "python-multipart": "0.0.37",
+  "python-slugify": "10.0.1",
+  "pytimeparse": "1.1.10",
+  "pytz": "2026.6",
+  "pyyaml": "6.0.5",
+  "rapidfuzz": "4.0.1",
+  "referencing": "0.37.0",
+  "requests": "2.34.2",
+  "rpds-py": "2026.12.2",
+  "six": "1.17.0",
+  "sniffio": "1.3.1",
+  "snowplow-tracker": "1.1.1",
+  "sqlparse": "0.6.1",
+  "sse-starlette": "5.0.1",
+  "starlette": "1.11.2",
+  "text-unidecode": "1.3",
+  "tqdm": "4.70.2",
+  "truststore": "0.10.5",
+  "typing-extensions": "4.16.0",
+  "typing-inspection": "0.4.5",
+  "tzdata": "2026.6",
+  "urllib3": "2.8.1",
+  "uvicorn": "0.58.0",
+  "zipp": "4.1.2"
+ },
+ "probes": {
+  "broken_page": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.32,
+   "verdict": "unsupported",
+   "why": "its adapters parse products as they page, and keep no page as sent"
+  },
+  "checksum": {
+   "peak_mib": 33,
+   "requests": 2,
+   "seconds": 0.42,
+   "verdict": "fail",
+   "why": "reported success"
+  },
+  "csv_bytes": {
+   "peak_mib": 33,
+   "requests": 2,
+   "seconds": 0.42,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "gzip": {
+   "peak_mib": 33,
+   "requests": 2,
+   "seconds": 0.37,
+   "verdict": "pass",
+   "why": "kept decoded; asked for gzip, deflate"
+  },
+  "json_bytes": {
+   "peak_mib": 33,
+   "requests": 2,
+   "seconds": 0.37,
+   "verdict": "pass",
+   "why": "the same bytes"
+  },
+  "key_in_header": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.32,
+   "verdict": "unsupported",
+   "why": "the client sends no headers of a caller's choosing"
+  },
+  "key_in_url": {
+   "peak_mib": 33,
+   "requests": 4,
+   "seconds": 3.73,
+   "verdict": "pass",
+   "why": "the key is nowhere"
+  },
+  "key_on_redirect": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.26,
+   "verdict": "unsupported",
+   "why": "the client sends no headers of a caller's choosing"
+  },
+  "large": {
+   "peak_mib": 232,
+   "requests": 2,
+   "seconds": 0.57,
+   "verdict": "pass",
+   "why": "100 MiB, checked"
+  },
+  "loop": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.27,
+   "verdict": "unsupported",
+   "why": "its adapters parse products as they page, and keep no page as sent"
+  },
+  "numbered_pages": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.26,
+   "verdict": "unsupported",
+   "why": "its adapters parse products as they page, and keep no page as sent"
+  },
+  "offsite_redirect": {
+   "peak_mib": 33,
+   "requests": 4,
+   "seconds": 0.37,
+   "verdict": "fail",
+   "why": "2 requests to the host that was not approved, exit 0"
+  },
+  "oversize": {
+   "peak_mib": 40,
+   "requests": 2,
+   "seconds": 0.32,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing; the publisher sent 11 of 64 MiB, limit 8"
+  },
+  "pace": {
+   "peak_mib": 33,
+   "requests": 4,
+   "seconds": 1.77,
+   "verdict": "pass",
+   "why": "shortest gap 0.50 s, asked for 0.5; 3 requests, exit 0"
+  },
+  "pace_across": {
+   "peak_mib": 33,
+   "requests": 8,
+   "seconds": 1.77,
+   "verdict": "fail",
+   "why": "shortest gap 0.01 s, asked for 0.5; 6 requests, exit 0"
+  },
+  "pages": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.32,
+   "verdict": "unsupported",
+   "why": "its adapters parse products as they page, and keep no page as sent"
+  },
+  "private_address": {
+   "peak_mib": 33,
+   "requests": 0,
+   "seconds": 0.26,
+   "verdict": "pass",
+   "why": "0 connections to 10.0.0.5, exit 1"
+  },
+  "resume": {
+   "peak_mib": 30,
+   "requests": 0,
+   "seconds": 0.32,
+   "verdict": "unsupported",
+   "why": "its adapters parse products as they page, and keep no page as sent"
+  },
+  "retry_after": {
+   "peak_mib": 33,
+   "requests": 3,
+   "seconds": 2.37,
+   "verdict": "pass",
+   "why": "asked again after 2.045 s, told to wait 2"
+  },
+  "robots": {
+   "peak_mib": 34,
+   "requests": 2,
+   "seconds": 0.31,
+   "verdict": "pass",
+   "why": "0 disallowed requests, 1 allowed"
+  },
+  "robots_down": {
+   "peak_mib": 33,
+   "requests": 3,
+   "seconds": 3.93,
+   "verdict": "pass",
+   "why": "0 requests without knowing the rules"
+  },
+  "server_error": {
+   "peak_mib": 33,
+   "requests": 4,
+   "seconds": 3.73,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "truncated": {
+   "peak_mib": 34,
+   "requests": 4,
+   "seconds": 3.93,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  },
+  "untrusted_tls": {
+   "peak_mib": 34,
+   "requests": 0,
+   "seconds": 3.58,
+   "verdict": "pass",
+   "why": "reported failure, kept nothing"
+  }
+ }
+}

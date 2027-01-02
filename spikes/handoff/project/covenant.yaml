@@ -1,0 +1,6 @@
+version: 1
+name: handoff_spike
+catalog: catalog
+adapters: [spikes.handoff.bridge]
+ingest:
+  by_hand: refuse

@@ -1,0 +1,173 @@
+{
+ "topic": "plugins",
+ "packages": {
+  "pluggy": "1.7.0",
+  "stevedore": "5.10.0",
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "explicit dict",
+   "check": "listing_does_not_import",
+   "verdict": "pass",
+   "why": "listed ['csv']; imported nothing"
+  },
+  {
+   "library": "explicit dict",
+   "check": "config_names_only_allowlisted",
+   "verdict": "pass",
+   "why": "KeyError; the table is the allowlist"
+  },
+  {
+   "library": "explicit dict",
+   "check": "duplicate_ids_detected",
+   "verdict": "fail",
+   "why": "kept {'csv': 2} silently; only a linter sees a repeated key"
+  },
+  {
+   "library": "explicit dict",
+   "check": "api_version_checked",
+   "verdict": "fail",
+   "why": "nothing checks it; one comparison of your own"
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "listing_does_not_import",
+   "verdict": "pass",
+   "why": "listed ['csv', 'evil']; imported nothing"
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "config_names_only_allowlisted",
+   "verdict": "fail",
+   "why": "loaded on request, imported ['plug_evil']; an allowlist is your own set"
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "duplicate_ids_detected",
+   "verdict": "fail",
+   "why": "lists both, and ['csv'] takes plug_good:Source without a word"
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "api_version_checked",
+   "verdict": "fail",
+   "why": "a component saying API_VERSION = 2 loaded into a host of 1"
+  },
+  {
+   "library": "pluggy",
+   "check": "listing_does_not_import",
+   "verdict": "fail",
+   "why": "listed ['csv', 'evil']; imported ['plug_evil', 'plug_good']"
+  },
+  {
+   "library": "pluggy",
+   "check": "config_names_only_allowlisted",
+   "verdict": "fail",
+   "why": "loaded ['plug_evil']; it has set_blocked (a denylist), no allowlist"
+  },
+  {
+   "library": "pluggy",
+   "check": "duplicate_ids_detected",
+   "verdict": "fail",
+   "why": "loaded 1 of 2, imported ['plug_good'], the other skipped"
+  },
+  {
+   "library": "pluggy",
+   "check": "api_version_checked",
+   "verdict": "fail",
+   "why": "a component saying API_VERSION = 2 loaded into a host of 1"
+  },
+  {
+   "library": "pluggy",
+   "check": "incompatible_hook_signature_refused",
+   "verdict": "pass",
+   "why": "PluginValidationError for a hook with an argument the host lacks"
+  },
+  {
+   "library": "stevedore",
+   "check": "listing_does_not_import",
+   "verdict": "fail",
+   "why": "listed ['csv', 'evil']; imported ['plug_evil', 'plug_good']"
+  },
+  {
+   "library": "stevedore",
+   "check": "listing_with_empty_names_does_not_import",
+   "verdict": "pass",
+   "why": "listed ['csv', 'evil']; imported nothing"
+  },
+  {
+   "library": "stevedore",
+   "check": "config_names_only_allowlisted",
+   "verdict": "pass",
+   "why": "NamedExtensionManager(names=['csv']) loaded ids ['csv', 'csv']"
+  },
+  {
+   "library": "stevedore",
+   "check": "allowlisted_id_runs_only_one_package",
+   "verdict": "fail",
+   "why": "asking for the allowed 'csv' imported ['plug_evil', 'plug_good']: names= filters ids, not packages"
+  },
+  {
+   "library": "stevedore",
+   "check": "duplicate_ids_detected",
+   "verdict": "pass",
+   "why": "DriverManager: MultipleMatches; both were imported first: ['plug_evil', 'plug_good']"
+  },
+  {
+   "library": "stevedore",
+   "check": "api_version_checked",
+   "verdict": "fail",
+   "why": "a component saying API_VERSION = 2 loaded into a host of 1"
+  },
+  {
+   "library": "explicit dict",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "runtime requirements: none",
+   "value": 0
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "runtime requirements: none",
+   "value": 0
+  },
+  {
+   "library": "importlib.metadata",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 22.6
+  },
+  {
+   "library": "pluggy",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "runtime requirements: none",
+   "value": 0
+  },
+  {
+   "library": "pluggy",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 14.2
+  },
+  {
+   "library": "stevedore",
+   "check": "dependencies",
+   "verdict": "n/a",
+   "why": "runtime requirements: none",
+   "value": 0
+  },
+  {
+   "library": "stevedore",
+   "check": "import_ms",
+   "verdict": "n/a",
+   "why": "best of 5 fresh interpreters",
+   "value": 28.1
+  }
+ ]
+}

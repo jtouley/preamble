@@ -1,0 +1,149 @@
+{
+ "coffee": {
+  "commit": "4b806b1",
+  "files": {
+   "moves": 21,
+   "split": 27,
+   "stays": 168
+  },
+  "lines": {
+   "moves": 16105,
+   "stays": 46664
+  },
+  "not_listed": {
+   "lists in CSV files": 10,
+   "not code: models, contracts, documents, data": 1458,
+   "tests": 261
+  },
+  "parts": {
+   "configuration": 373,
+   "connections": 337,
+   "control": 2536,
+   "crawlers": 1650,
+   "paid calls": 662,
+   "readers": 1684,
+   "reporting": 2300,
+   "rules and pace": 2025,
+   "runs": 2531,
+   "schedule": 1017,
+   "state": 20,
+   "storage": 970
+  }
+ },
+ "covenant": {
+  "commit": "424cf77",
+  "files": {
+   "moves": 3,
+   "split": 10,
+   "stays": 122
+  },
+  "lines": {
+   "moves": 1515,
+   "stays": 35260
+  },
+  "not_listed": {
+   "lists in CSV files": 1,
+   "not code: models, contracts, documents, data": 101,
+   "tests": 90
+  },
+  "parts": {
+   "configuration": 170,
+   "connections": 329,
+   "control": 82,
+   "crawlers": 39,
+   "readers": 221,
+   "reporting": 53,
+   "rules and pace": 20,
+   "runs": 534,
+   "storage": 67
+  }
+ },
+ "health": {
+  "commit": "b62702a",
+  "files": {
+   "moves": 43,
+   "split": 36,
+   "stays": 168
+  },
+  "lines": {
+   "moves": 27326,
+   "stays": 98141
+  },
+  "not_listed": {
+   "not code: models, contracts, documents, data": 2995,
+   "tests": 1348
+  },
+  "parts": {
+   "browser": 1716,
+   "configuration": 1817,
+   "connections": 1975,
+   "control": 634,
+   "crawlers": 7383,
+   "paid calls": 1161,
+   "readers": 2358,
+   "reporting": 1441,
+   "rules and pace": 1601,
+   "runs": 4059,
+   "schedule": 458,
+   "state": 475,
+   "storage": 2248
+  }
+ },
+ "quantflux": {
+  "commit": "c485b3a",
+  "files": {
+   "moves": 2,
+   "split": 8,
+   "stays": 60
+  },
+  "lines": {
+   "moves": 1101,
+   "stays": 21856
+  },
+  "not_listed": {
+   "lists in CSV files": 1,
+   "not code: models, contracts, documents, data": 234,
+   "tests": 80
+  },
+  "parts": {
+   "configuration": 94,
+   "connections": 9,
+   "control": 53,
+   "crawlers": 85,
+   "readers": 346,
+   "reporting": 194,
+   "rules and pace": 7,
+   "runs": 148,
+   "schedule": 100,
+   "state": 9,
+   "storage": 56
+  }
+ },
+ "wine": {
+  "commit": "ede1edf",
+  "files": {
+   "moves": 1,
+   "split": 9,
+   "stays": 98
+  },
+  "lines": {
+   "moves": 1762,
+   "stays": 30826
+  },
+  "not_listed": {
+   "not code: models, contracts, documents, data": 209,
+   "tests": 54
+  },
+  "parts": {
+   "configuration": 108,
+   "control": 23,
+   "crawlers": 15,
+   "paid calls": 475,
+   "readers": 260,
+   "rules and pace": 24,
+   "runs": 54,
+   "state": 15,
+   "storage": 788
+  }
+ }
+}

@@ -1,0 +1,10 @@
+# The two paging shapes that the projects' real catalogs asked for, after the first version of the prototype.
+sources:
+  rows:
+    profile: open-data
+    url: https://health.example/resource/rows.json?$order=:id
+    pages: {type: offset, parameter: $offset, size_parameter: $limit, size: 10}
+  works:
+    profile: open-data
+    url: https://health.example/works?rows=1
+    pages: {type: cursor, parameter: cursor, field: message.next-cursor, items: message.items}

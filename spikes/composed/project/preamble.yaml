@@ -1,0 +1,13 @@
+version: 1
+name: spike
+user_agent: spike admin@example.com
+policy:
+  hosts: [facts.example, health.example, shop.example]
+  max_bytes: 104857600
+profiles:
+  filings: {hosts: [facts.example], interval_s: 0.1}
+sources:
+  company-facts:
+    profile: filings
+    url: https://facts.example/api/xbrl/companyfacts/CIK{cik}.json
+    parameters: {cik: "[0-9]{10}"}

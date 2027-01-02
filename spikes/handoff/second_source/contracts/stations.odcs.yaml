@@ -1,0 +1,19 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: stations
+name: Synthetic stations
+version: 1.0.0
+status: active
+description: {purpose: Synthetic stations., usage: Spike only., limitations: Synthetic.}
+customProperties:
+- {property: catalogSource, value: stations}
+- {property: member, value: file}
+schema:
+- name: stations
+  physicalType: table
+  description: One row per station.
+  properties:
+  - {name: station_id, physicalType: VARCHAR, logicalType: string, required: true,
+     primaryKey: true, primaryKeyPosition: 1, description: Station code.}
+  - {name: elevation_m, physicalType: INTEGER, logicalType: integer, required: true,
+     description: Height above the sea in metres.}

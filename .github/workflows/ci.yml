@@ -1,0 +1,106 @@
+# Every pull request and every push to main. "CI result" is the one required check: it passes only when every job
+# above it passed, so adding a job never means editing the ruleset.
+#
+# The checks, test and audit jobs are copies of the ones in jtouley/repo-standard (standard-ci.yml at b557554), which
+# other repos call as a reusable workflow. That repository is private and this one is public, and GitHub doesn't let a
+# public repository call a private one's workflow. If repo-standard becomes public, go back to one `uses:` line.
+# Add this repo's own jobs below them, and to the result job's `needs`.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Checks (every pre-commit hook)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the complexity hook compares with the merge base
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+      - name: Every hook, on every file (hook tools from uv.lock)
+        run: uv run --frozen pre-commit run --all-files --show-diff-on-failure
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+      - name: Tests, with the coverage floor in pyproject.toml
+        run: make test
+
+  # The experiments behind ADR 0001, on a machine that isn't the one their results came from. They need no network
+  # once their locked dependencies are here: the publishers are fixtures. The live ones need a token, and don't run.
+  experiments:
+    name: Experiments (${{ matrix.experiment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        experiment: [factory/run, factory/runners, factory/formats, boundary/run]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: The same verdicts as in spikes/results/
+        env:
+          EXPERIMENT: ${{ matrix.experiment }}
+          PYTHONPATH: .
+        run: uv run --locked --script "spikes/$EXPERIMENT.py" --check
+
+  audit:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Known vulnerabilities in the locked runtime dependencies
+        run: |
+          uv export --locked --no-dev --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --strict --progress-spinner off -r "$RUNNER_TEMP/requirements.txt"
+
+  result:
+    name: CI result
+    if: always()
+    needs: [checks, test, experiments, audit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then
+              echo "::error::A job ended '$r'."
+              exit 1
+            fi
+          done

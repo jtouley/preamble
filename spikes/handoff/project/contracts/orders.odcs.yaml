@@ -1,0 +1,22 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: orders
+name: Synthetic orders
+version: 1.0.0
+status: active
+description: {purpose: Synthetic orders., usage: Spike only., limitations: Synthetic.}
+customProperties:
+- {property: catalogSource, value: shop-orders}
+- {property: member, value: file}
+schema:
+- name: orders
+  physicalType: table
+  description: One row per order.
+  properties:
+  - {name: order_id, physicalType: VARCHAR, logicalType: string, required: true,
+     primaryKey: true, primaryKeyPosition: 1, description: Order number.}
+  - {name: ordered_on, physicalType: DATE, logicalType: date, required: true,
+     primaryKey: true, primaryKeyPosition: 2, description: Day of the order.,
+     customProperties: [{property: sourceField, value: order_date}]}
+  - {name: amount, physicalType: 'DECIMAL(18, 2)', logicalType: number, required: true,
+     description: Amount paid.}

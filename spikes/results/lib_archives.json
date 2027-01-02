@@ -1,0 +1,210 @@
+{
+ "topic": "archives",
+ "packages": {
+  "python": "3.13.18"
+ },
+ "checks": [
+  {
+   "library": "zipfile extractall",
+   "check": "good",
+   "verdict": "pass",
+   "why": "no error, 35 bytes out"
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "good_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.1
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "traversal",
+   "verdict": "fail",
+   "why": "no error, 37 bytes out; name rewritten, 0 files outside the folder"
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "traversal_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.1
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "bomb",
+   "verdict": "fail",
+   "why": "no error, 67,108,899 bytes out"
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "bomb_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.5
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "lying",
+   "verdict": "pass",
+   "why": "BadZipFile: Bad CRC-32 for file 'messages.json'"
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "lying_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.3
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "lying_crc_matches",
+   "verdict": "fail",
+   "why": "no error, 2 bytes out"
+  },
+  {
+   "library": "zipfile extractall",
+   "check": "lying_crc_matches_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.3
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "good",
+   "verdict": "pass",
+   "why": "no error, 35 bytes out"
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "good_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.0
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "traversal",
+   "verdict": "fail",
+   "why": "no error, 37 bytes out"
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "traversal_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.0
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "bomb",
+   "verdict": "fail",
+   "why": "no error, 67,108,899 bytes out"
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "bomb_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 128.1
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "lying",
+   "verdict": "pass",
+   "why": "BadZipFile: Bad CRC-32 for file 'messages.json'"
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "lying_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 15.8
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "lying_crc_matches",
+   "verdict": "fail",
+   "why": "no error, 2 bytes out"
+  },
+  {
+   "library": "zipfile read() each member",
+   "check": "lying_crc_matches_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 16.0
+  },
+  {
+   "library": "bounded reader",
+   "check": "good",
+   "verdict": "pass",
+   "why": "no error, 35 bytes out"
+  },
+  {
+   "library": "bounded reader",
+   "check": "good_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.1
+  },
+  {
+   "library": "bounded reader",
+   "check": "traversal",
+   "verdict": "pass",
+   "why": "Refused: unsafe name '../../outside.json'"
+  },
+  {
+   "library": "bounded reader",
+   "check": "traversal_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.1
+  },
+  {
+   "library": "bounded reader",
+   "check": "bomb",
+   "verdict": "pass",
+   "why": "Refused: more than 16777216 bytes once unpacked"
+  },
+  {
+   "library": "bounded reader",
+   "check": "bomb_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.5
+  },
+  {
+   "library": "bounded reader",
+   "check": "lying",
+   "verdict": "pass",
+   "why": "BadZipFile: Bad CRC-32 for file 'messages.json'"
+  },
+  {
+   "library": "bounded reader",
+   "check": "lying_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.3
+  },
+  {
+   "library": "bounded reader",
+   "check": "lying_crc_matches",
+   "verdict": "fail",
+   "why": "no error, 2 bytes out"
+  },
+  {
+   "library": "bounded reader",
+   "check": "lying_crc_matches_peak_MiB",
+   "verdict": "n/a",
+   "why": "peak RSS growth while reading",
+   "value": 0.3
+  },
+  {
+   "library": "bounded reader",
+   "check": "lines",
+   "verdict": "n/a",
+   "why": "non-blank lines of _bounded.py",
+   "value": 25
+  }
+ ]
+}

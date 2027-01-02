@@ -1,0 +1,5 @@
+id: gauges
+title: River gauges, one row each
+endpoint_template: https://levels.example/v2/gauges?limit=2
+requests_per_second: 10
+terms: {read_on: 2027-01-02, may_store: true}
