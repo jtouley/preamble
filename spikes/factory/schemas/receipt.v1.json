@@ -1,0 +1,394 @@
+{
+ "$defs": {
+  "Completion": {
+   "additionalProperties": true,
+   "properties": {
+    "by": {
+     "title": "By",
+     "type": "string"
+    },
+    "part_count": {
+     "minimum": 1,
+     "title": "Part Count",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "by",
+    "part_count"
+   ],
+   "title": "Completion",
+   "type": "object"
+  },
+  "Follows": {
+   "additionalProperties": true,
+   "description": "A request to fetch a lost part again. It isn't a document of its own: the project gives it to `run`, and it\nstands in the job, its lines and its receipt. A consumer's no is not among the reasons.",
+   "properties": {
+    "authorized_by": {
+     "description": "A rule of the project or the role of a person, and no name",
+     "minLength": 1,
+     "title": "Authorized By",
+     "type": "string"
+    },
+    "evaluation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The evaluation that found it, where one did",
+     "title": "Evaluation"
+    },
+    "reason": {
+     "enum": [
+      "part_missing",
+      "part_corrupt"
+     ],
+     "title": "Reason",
+     "type": "string"
+    },
+    "receipt": {
+     "description": "The receipt that names the lost part",
+     "title": "Receipt",
+     "type": "string"
+    },
+    "request": {
+     "description": "The project's own number for it. The same twice counts once",
+     "minLength": 1,
+     "title": "Request",
+     "type": "string"
+    }
+   },
+   "required": [
+    "request",
+    "receipt",
+    "reason",
+    "authorized_by"
+   ],
+   "title": "Follows",
+   "type": "object"
+  },
+  "Part": {
+   "additionalProperties": true,
+   "properties": {
+    "byte_length": {
+     "minimum": 0,
+     "title": "Byte Length",
+     "type": "integer"
+    },
+    "marks": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "The publisher's own: ETag, Last-Modified",
+     "title": "Marks",
+     "type": "object"
+    },
+    "media_type": {
+     "title": "Media Type",
+     "type": "string"
+    },
+    "object_ref": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Null where no copy may be kept",
+     "title": "Object Ref"
+    },
+    "ordinal": {
+     "minimum": 1,
+     "title": "Ordinal",
+     "type": "integer"
+    },
+    "retrieved_at": {
+     "format": "date-time",
+     "title": "Retrieved At",
+     "type": "string"
+    },
+    "robots": {
+     "enum": [
+      "obeyed",
+      "unreadable",
+      "not asked for"
+     ],
+     "title": "Robots",
+     "type": "string"
+    },
+    "sent_sha256": {
+     "anyOf": [
+      {
+       "pattern": "^[0-9a-f]{64}$",
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Set only where our key was taken out: the checksum of what was sent",
+     "title": "Sent Sha256"
+    },
+    "served_from": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Host and path of the last redirect, without its query",
+     "title": "Served From"
+    },
+    "sha256": {
+     "pattern": "^[0-9a-f]{64}$",
+     "title": "Sha256",
+     "type": "string"
+    },
+    "url": {
+     "description": "As asked, without our key",
+     "title": "Url",
+     "type": "string"
+    }
+   },
+   "required": [
+    "ordinal",
+    "url",
+    "served_from",
+    "sha256",
+    "sent_sha256",
+    "byte_length",
+    "media_type",
+    "retrieved_at",
+    "object_ref",
+    "robots",
+    "marks"
+   ],
+   "title": "Part",
+   "type": "object"
+  },
+  "Range": {
+   "additionalProperties": true,
+   "properties": {
+    "since": {
+     "title": "Since"
+    },
+    "until": {
+     "title": "Until"
+    }
+   },
+   "required": [
+    "since",
+    "until"
+   ],
+   "title": "Range",
+   "type": "object"
+  }
+ },
+ "$id": "preamble/receipt/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": true,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "keep": {
+      "const": "fingerprint"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "parts": {
+      "items": {
+       "properties": {
+        "object_ref": {
+         "type": "null"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "keep": {
+      "const": "bytes"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "parts": {
+      "items": {
+       "properties": {
+        "object_ref": {
+         "type": "string"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ],
+ "description": "Exists only for a read that is whole. It's never changed, and outlives its files.",
+ "properties": {
+  "acquired_at": {
+   "format": "date-time",
+   "title": "Acquired At",
+   "type": "string"
+  },
+  "choice": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "title": "Choice"
+  },
+  "completion": {
+   "$ref": "#/$defs/Completion"
+  },
+  "engine": {
+   "title": "Engine",
+   "type": "string"
+  },
+  "expires_at": {
+   "anyOf": [
+    {
+     "format": "date-time",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "title": "Expires At"
+  },
+  "follows": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Follows"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "job": {
+   "title": "Job",
+   "type": "string"
+  },
+  "keep": {
+   "enum": [
+    "bytes",
+    "fingerprint"
+   ],
+   "title": "Keep",
+   "type": "string"
+  },
+  "partition": {
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "What the files are about, such as a company and a day. Not when they were fetched",
+   "title": "Partition",
+   "type": "object"
+  },
+  "parts": {
+   "items": {
+    "$ref": "#/$defs/Part"
+   },
+   "minItems": 1,
+   "title": "Parts",
+   "type": "array"
+  },
+  "plan_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Plan Digest",
+   "type": "string"
+  },
+  "project": {
+   "title": "Project",
+   "type": "string"
+  },
+  "range": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Range"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "receipt_id": {
+   "title": "Receipt Id",
+   "type": "string"
+  },
+  "run": {
+   "title": "Run",
+   "type": "string"
+  },
+  "source": {
+   "title": "Source",
+   "type": "string"
+  },
+  "source_revision": {
+   "description": "Over the checksums of the parts in order: the same content has the same",
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Source Revision",
+   "type": "string"
+  },
+  "stays": {
+   "enum": [
+    "anywhere",
+    "machine"
+   ],
+   "title": "Stays",
+   "type": "string"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "receipt_id",
+  "project",
+  "source",
+  "partition",
+  "run",
+  "job",
+  "plan_digest",
+  "engine",
+  "source_revision",
+  "acquired_at",
+  "expires_at",
+  "keep",
+  "stays",
+  "range",
+  "completion",
+  "follows",
+  "choice",
+  "parts"
+ ],
+ "title": "Receipt",
+ "type": "object"
+}

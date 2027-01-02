@@ -66,7 +66,11 @@ def opened() -> Iterator[httpcore2.ConnectionPool]:
 
 @contextmanager
 def answer(
-    pool: httpcore2.ConnectionPool, url: str, headers: dict[str, str]
+    pool: httpcore2.ConnectionPool,
+    url: str,
+    headers: dict[str, str],
+    method: str = "GET",
+    body: bytes | None = None,
 ) -> Iterator[tuple[int, dict[str, str], Iterator[bytes]]]:
     """Status, headers and the body as it was sent. No redirect, cookie, proxy or decoding happens here."""
     parts = urlsplit(url)
@@ -76,7 +80,7 @@ def answer(
     limits = dict.fromkeys(("connect", "read", "write", "pool"), 30.0)
     sent = {**headers, "Accept-Encoding": "identity", "Host": str(parts.hostname)}
     try:
-        with pool.stream("GET", url, headers=sent, extensions={"timeout": limits}) as got:
+        with pool.stream(method, url, headers=sent, content=body, extensions={"timeout": limits}) as got:
             said = {name.decode().lower(): value.decode("latin-1") for name, value in got.headers}
             yield got.status, said, got.iter_stream()
     except (httpcore2.NetworkError, httpcore2.ProtocolError, httpcore2.TimeoutException) as exc:

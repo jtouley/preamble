@@ -19,6 +19,8 @@ NAMES = {
     )
 }  # fmt: skip
 NAMES["internal.example"] = "10.0.0.5"
+for _n, _name in enumerate(filter(None, os.environ.get("SPIKE_NAMES", "").split(",")), 40):
+    NAMES[_name] = f"{PUBLIC}{_n}"  # the hosts of a project with its own fixtures (replay.py)
 
 _getaddrinfo, _connect, _connect_ex = socket.getaddrinfo, socket.socket.connect, socket.socket.connect_ex
 _sendto = socket.socket.sendto

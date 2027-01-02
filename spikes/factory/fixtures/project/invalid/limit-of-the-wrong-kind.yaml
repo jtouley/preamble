@@ -1,0 +1,6 @@
+version: 1
+name: rivers
+sources:
+  gauges:
+    request: {type: template, url: "https://levels.example/v2/gauges"}
+    max_bytes: lots

@@ -1,0 +1,13 @@
+{
+ "choice": {
+  "type": "object"
+ },
+ "project": "rivers",
+ "sources": {
+  "gauges": {
+   "paid": false,
+   "parameters": {}
+  }
+ },
+ "version": 1
+}

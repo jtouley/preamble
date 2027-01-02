@@ -1,0 +1,346 @@
+{
+ "$defs": {
+  "Chosen": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "minLength": 1,
+     "title": "Id",
+     "type": "string"
+    },
+    "limits": {
+     "$ref": "#/$defs/Settings",
+     "default": {
+      "echoed_secret": null,
+      "hosts": null,
+      "keep": null,
+      "keep_days": null,
+      "max_bytes": null,
+      "max_requests": null,
+      "max_seconds": null,
+      "max_wait_s": null,
+      "may_store": null,
+      "quota_group": null,
+      "reacquire": null,
+      "requests_per_second": null,
+      "resume_within_s": null,
+      "retry_waits_s": null,
+      "robots": null,
+      "robots_unreadable": null,
+      "stays": null,
+      "time_limit_s": null,
+      "user_agent_env": null
+     }
+    },
+    "paused": {
+     "default": false,
+     "title": "Paused",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "title": "Chosen",
+   "type": "object"
+  },
+  "Settings": {
+   "additionalProperties": false,
+   "description": "What can stand at any level. Everything is optional, and None says nothing.",
+   "properties": {
+    "echoed_secret": {
+     "anyOf": [
+      {
+       "enum": [
+        "strip",
+        "refuse"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Echoed Secret"
+    },
+    "hosts": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array",
+       "uniqueItems": true
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Hosts"
+    },
+    "keep": {
+     "anyOf": [
+      {
+       "enum": [
+        "bytes",
+        "fingerprint"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep"
+    },
+    "keep_days": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Keep Days"
+    },
+    "max_bytes": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Bytes"
+    },
+    "max_requests": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Requests"
+    },
+    "max_seconds": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Seconds"
+    },
+    "max_wait_s": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Wait S"
+    },
+    "may_store": {
+     "anyOf": [
+      {
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "May Store"
+    },
+    "quota_group": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quota Group"
+    },
+    "reacquire": {
+     "anyOf": [
+      {
+       "minimum": 0,
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Reacquire"
+    },
+    "requests_per_second": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Requests Per Second"
+    },
+    "resume_within_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "maximum": 86400,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Resume Within S"
+    },
+    "retry_waits_s": {
+     "anyOf": [
+      {
+       "items": {
+        "maximum": 3600,
+        "minimum": 0,
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Retry Waits S"
+    },
+    "robots": {
+     "anyOf": [
+      {
+       "enum": [
+        "obey",
+        "ignore"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots"
+    },
+    "robots_unreadable": {
+     "anyOf": [
+      {
+       "enum": [
+        "stop",
+        "fetch"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Robots Unreadable"
+    },
+    "stays": {
+     "anyOf": [
+      {
+       "enum": [
+        "anywhere",
+        "machine"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Stays"
+    },
+    "time_limit_s": {
+     "anyOf": [
+      {
+       "exclusiveMinimum": 0,
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Time Limit S"
+    },
+    "user_agent_env": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "User Agent Env"
+    }
+   },
+   "title": "Settings",
+   "type": "object"
+  }
+ },
+ "$id": "preamble/choices/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "sources": {
+   "additionalProperties": {
+    "$ref": "#/$defs/Chosen"
+   },
+   "title": "Sources",
+   "type": "object"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "sources"
+ ],
+ "title": "Choices",
+ "type": "object"
+}

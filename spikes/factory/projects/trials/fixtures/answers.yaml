@@ -1,0 +1,28 @@
+- ask: GET https://levels.example/long?page=1
+  json: {"rows": [1], "next": "https://levels.example/long?page=2"}
+- ask: GET https://levels.example/long?page=2
+  json: {"rows": [2], "next": "https://levels.example/long?page=3"}
+- ask: GET https://levels.example/long?page=3
+  json: {"rows": [3], "next": "https://levels.example/long?page=4"}
+- ask: GET https://levels.example/long?page=4
+  json: {"rows": [4], "next": "https://levels.example/long?page=5"}
+- ask: GET https://levels.example/long?page=5
+  json: {"rows": [5], "next": null}
+- ask: GET https://levels.example/other?page=1
+  json: {"rows": [1], "next": "https://levels.example/other?page=2"}
+- ask: GET https://levels.example/other?page=2
+  json: {"rows": [2], "next": "https://levels.example/other?page=3"}
+- ask: GET https://levels.example/other?page=3
+  json: {"rows": [3], "next": "https://levels.example/other?page=4"}
+- ask: GET https://levels.example/other?page=4
+  json: {"rows": [4], "next": "https://levels.example/other?page=5"}
+- ask: GET https://levels.example/other?page=5
+  json: {"rows": [5], "next": null}
+- ask: GET https://paid.levels.example/item/a
+  json: {"item": "a"}
+- ask: GET https://paid.levels.example/item/b
+  json: {"item": "b"}
+- ask: GET https://paid.levels.example/item/c
+  json: {"item": "c"}
+- ask: GET https://paid.levels.example/item/d
+  json: {"item": "d"}

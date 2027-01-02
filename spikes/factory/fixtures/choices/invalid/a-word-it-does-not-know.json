@@ -1,0 +1,9 @@
+{
+ "sources": {
+  "gauges": {
+   "id": "42",
+   "stop_after": 5
+  }
+ },
+ "version": 1
+}

@@ -1,0 +1,33 @@
+- ask: GET https://edge.example/echo/plain
+  text: 'you sent made-up/key+00000000, and this is the end'
+- ask: GET https://edge.example/echo/escaped
+  text: '{"error": null, "you": "made-up\/key+00000000", "level": 151}'
+- ask: GET https://edge.example/echo/encoded
+  text: '<a href="/next?k=made-up%2Fkey%2B00000000">next</a>'
+- ask: GET https://edge.example/linked?api_key=Bearer+made-up%2Fkey%2B00000000
+  json: {rows: [1], next: "https://edge.example/linked?page=2&api_key=another-name-for-it"}
+- ask: GET https://edge.example/linked?page=2&api_key=Bearer+made-up%2Fkey%2B00000000
+  json: {rows: [2]}
+- ask: GET https://edge.example/signed?api_key=Bearer+made-up%2Fkey%2B00000000
+  status: 302
+  headers: {Location: "https://signed.edge.example/f?api_key=theirs-and-not-ours&sig=abc"}
+- ask: GET https://signed.edge.example/f?api_key=theirs-and-not-ours&sig=abc
+  text: signed file
+- ask: GET https://edge.example/fleeting
+  text: 'words that nobody may keep, 7f3a'
+- ask: GET https://edge.example/short
+  json: {total: 3, rows: [1, 2]}
+- ask: GET https://edge.example/changes?since=2026-12-01
+  json: {total: 2, rows: [{at: "2026-12-03"}, {at: "2026-12-09"}]}
+- ask: GET https://edge.example/changes?since=2026-12-09
+  answers:
+    - json: {total: 9, rows: [{at: "2026-12-09"}, {at: "2026-12-20"}]}
+    - json: {total: 2, rows: [{at: "2026-12-09"}, {at: "2026-12-11"}]}
+- ask: GET https://edge.example/changes?since=2026-12-11
+  json: {total: 0, rows: []}
+- ask: GET https://edge.example/stations
+  json: {rows: [{code: s1}, {code: s2}]}
+- ask: GET https://edge.example/station/s1
+  text: one
+- ask: GET https://edge.example/station/s2
+  text: two

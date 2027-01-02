@@ -1,0 +1,18 @@
+{
+ "at": "2027-01-02T06:00:02+00:00",
+ "attempt": 1,
+ "follows": null,
+ "job": "2b70cdec-78bb-5358-9932-74d011cb3b98",
+ "lease_until": null,
+ "partition": {
+  "as_of": "2026-12-31",
+  "cik": "0000320193"
+ },
+ "plan_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "reason": null,
+ "receipt": "4a5cb81f-300d-5fc1-a46b-eef55b3b0250",
+ "run": "daily-2027-01-02",
+ "source": "company-facts",
+ "state": "mostly fine",
+ "version": 1
+}

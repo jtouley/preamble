@@ -1,0 +1,21 @@
+# What two machines at once need to be tried on: a list in five pages, a second source of the same publisher, and a price.
+version: 1
+name: trials
+defaults: {user_agent_env: RIVERS_CONTACT, hosts: [levels.example, paid.levels.example], requests_per_second: 5, quota_group: levels, robots: ignore}
+sources:
+  long:
+    format: json
+    request: {type: template, url: "https://levels.example/long?page=1"}
+    pages: {type: link, field: next}
+  other:
+    format: json
+    request: {type: template, url: "https://levels.example/other?page=1"}
+    pages: {type: link, field: next}
+  priced:
+    retry_waits_s: []
+    parameters: {item: {}}
+    partition_by: [item]
+    request: {type: template, url: "https://paid.levels.example/item/{item}"}
+    hosts: [paid.levels.example]
+    secret_headers: {Authorization: RIVERS_KEY}
+    paid: {price: 5, per_month: 10}

@@ -1,0 +1,212 @@
+{
+ "$id": "preamble/evaluation/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": true,
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "asked": {
+      "const": "delete"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "deleted",
+       "kept"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "asked": {
+      "const": "load"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "accepted",
+       "rejected",
+       "unavailable"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "else": {
+    "properties": {
+     "accepted_version": {
+      "type": "null"
+     },
+     "assurance": {
+      "enum": [
+       "received",
+       null
+      ]
+     }
+    }
+   },
+   "if": {
+    "properties": {
+     "outcome": {
+      "const": "accepted"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "accepted_version": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "outcome": {
+      "enum": [
+       "rejected",
+       "unavailable"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "reason": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ ],
+ "description": "One consumer's answer about one receipt, under one binding and one contract. Written once for its key.",
+ "properties": {
+  "accepted_version": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "title": "Accepted Version"
+  },
+  "asked": {
+   "enum": [
+    "load",
+    "delete"
+   ],
+   "title": "Asked",
+   "type": "string"
+  },
+  "assurance": {
+   "anyOf": [
+    {
+     "enum": [
+      "received",
+      "loaded",
+      "validated"
+     ],
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "received: the bytes are the receipt's. loaded: the consumer took them. validated: it judged every value",
+   "title": "Assurance"
+  },
+  "binding_revision": {
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Binding Revision",
+   "type": "string"
+  },
+  "consumer": {
+   "title": "Consumer",
+   "type": "string"
+  },
+  "contract_revision": {
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Contract Revision",
+   "type": "string"
+  },
+  "evaluated_at": {
+   "format": "date-time",
+   "title": "Evaluated At",
+   "type": "string"
+  },
+  "evaluation_id": {
+   "description": "Over consumer, receipt, binding_revision, contract_revision and load_key",
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Evaluation Id",
+   "type": "string"
+  },
+  "load_key": {
+   "title": "Load Key",
+   "type": "string"
+  },
+  "outcome": {
+   "enum": [
+    "accepted",
+    "rejected",
+    "unavailable",
+    "deleted",
+    "kept"
+   ],
+   "title": "Outcome",
+   "type": "string"
+  },
+  "reason": {
+   "anyOf": [
+    {
+     "pattern": "^[a-z_]+$",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "From a list, and never the consumer's own words",
+   "title": "Reason"
+  },
+  "receipt": {
+   "title": "Receipt",
+   "type": "string"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "evaluation_id",
+  "consumer",
+  "receipt",
+  "binding_revision",
+  "contract_revision",
+  "load_key",
+  "asked",
+  "outcome",
+  "assurance",
+  "reason",
+  "accepted_version",
+  "evaluated_at"
+ ],
+ "title": "Evaluation",
+ "type": "object"
+}

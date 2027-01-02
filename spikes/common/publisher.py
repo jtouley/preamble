@@ -51,10 +51,10 @@ class State:
             return self.counts[key]
 
 
-def make_certificates(folder: Path) -> tuple[Path, Path]:
+def make_certificates(folder: Path, hosts: tuple[str, ...] = ()) -> tuple[Path, Path]:
     """A throwaway authority and one certificate for every host. Keys never leave the temporary folder."""
     config = folder / "openssl.cnf"
-    names = ",".join(f"DNS:{host}" for host in (*HOSTS, "localhost"))
+    names = ",".join(f"DNS:{host}" for host in (*HOSTS, *hosts, "localhost"))
     config.write_text(
         "[req]\ndistinguished_name=dn\n[dn]\n"
         "[ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\n"

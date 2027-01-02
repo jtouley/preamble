@@ -1,0 +1,175 @@
+{
+ "$defs": {
+  "Follows": {
+   "additionalProperties": true,
+   "description": "A request to fetch a lost part again. It isn't a document of its own: the project gives it to `run`, and it\nstands in the job, its lines and its receipt. A consumer's no is not among the reasons.",
+   "properties": {
+    "authorized_by": {
+     "description": "A rule of the project or the role of a person, and no name",
+     "minLength": 1,
+     "title": "Authorized By",
+     "type": "string"
+    },
+    "evaluation": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "description": "The evaluation that found it, where one did",
+     "title": "Evaluation"
+    },
+    "reason": {
+     "enum": [
+      "part_missing",
+      "part_corrupt"
+     ],
+     "title": "Reason",
+     "type": "string"
+    },
+    "receipt": {
+     "description": "The receipt that names the lost part",
+     "title": "Receipt",
+     "type": "string"
+    },
+    "request": {
+     "description": "The project's own number for it. The same twice counts once",
+     "minLength": 1,
+     "title": "Request",
+     "type": "string"
+    }
+   },
+   "required": [
+    "request",
+    "receipt",
+    "reason",
+    "authorized_by"
+   ],
+   "title": "Follows",
+   "type": "object"
+  }
+ },
+ "$id": "preamble/run/v1",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": true,
+ "properties": {
+  "at": {
+   "format": "date-time",
+   "title": "At",
+   "type": "string"
+  },
+  "attempt": {
+   "minimum": 1,
+   "title": "Attempt",
+   "type": "integer"
+  },
+  "follows": {
+   "anyOf": [
+    {
+     "$ref": "#/$defs/Follows"
+    },
+    {
+     "type": "null"
+    }
+   ]
+  },
+  "job": {
+   "title": "Job",
+   "type": "string"
+  },
+  "lease_until": {
+   "anyOf": [
+    {
+     "format": "date-time",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "description": "A `running` line past this moment is a run that died",
+   "title": "Lease Until"
+  },
+  "partition": {
+   "additionalProperties": {
+    "type": "string"
+   },
+   "title": "Partition",
+   "type": "object"
+  },
+  "plan_digest": {
+   "pattern": "^[0-9a-f]{64}$",
+   "title": "Plan Digest",
+   "type": "string"
+  },
+  "reason": {
+   "anyOf": [
+    {
+     "pattern": "^[a-z_]+$",
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "title": "Reason"
+  },
+  "receipt": {
+   "anyOf": [
+    {
+     "type": "string"
+    },
+    {
+     "type": "null"
+    }
+   ],
+   "title": "Receipt"
+  },
+  "run": {
+   "title": "Run",
+   "type": "string"
+  },
+  "source": {
+   "title": "Source",
+   "type": "string"
+  },
+  "state": {
+   "enum": [
+    "running",
+    "waiting",
+    "succeeded",
+    "failed",
+    "denied",
+    "cancelled"
+   ],
+   "title": "State",
+   "type": "string"
+  },
+  "version": {
+   "const": 1,
+   "title": "Version",
+   "type": "integer"
+  }
+ },
+ "required": [
+  "version",
+  "job",
+  "run",
+  "source",
+  "partition",
+  "plan_digest",
+  "state",
+  "reason",
+  "attempt",
+  "at",
+  "lease_until",
+  "follows",
+  "receipt"
+ ],
+ "title": "Run",
+ "type": "object"
+}

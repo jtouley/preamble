@@ -1,0 +1,15 @@
+{
+ "accepted_version": null,
+ "asked": "delete",
+ "assurance": null,
+ "binding_revision": "1111111111111111111111111111111111111111111111111111111111111111",
+ "consumer": "covenant",
+ "contract_revision": "2222222222222222222222222222222222222222222222222222222222222222",
+ "evaluated_at": "2027-01-02T06:05:00+00:00",
+ "evaluation_id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+ "load_key": "0000320193.2026-12-31",
+ "outcome": "kept",
+ "reason": "consumer_cannot_delete",
+ "receipt": "4a5cb81f-300d-5fc1-a46b-eef55b3b0250",
+ "version": 1
+}
