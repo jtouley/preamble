@@ -1,0 +1,9 @@
+- ask: GET https://levels.example/v2/gauges?limit=2
+  json: {total: 5, gauges: [{id: g1, river: Aare}, {id: g2, river: Rhine}]}
+- ask: GET https://levels.example/v2/gauges?limit=2&offset=2
+  json: {total: 5, gauges: [{id: g3, river: Reuss}, {id: g4, river: Inn}]}
+- ask: GET https://levels.example/v2/gauges?limit=2&offset=4
+  json: {total: 5, gauges: [{id: g5, river: Ticino}]}
+- ask: GET https://files.levels.example/bulk/readings-2026-12.csv
+  file: readings-2026-12.csv
+  headers: {Content-Type: text/csv, ETag: '"r-77"'}
