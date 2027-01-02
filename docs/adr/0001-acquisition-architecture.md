@@ -1,81 +1,204 @@
-# 0001. One codebase for ingestion
+# 0001. One ingestion library, configured by each project
 
-- **Status:** proposed. The maintainer has settled the purpose and nine questions, and hasn't yet accepted the whole. No
-  production code is written until then.
-- **Date:** 1 January 2027. Rewritten twice that day, each time after the maintainer corrected it
+- **Status:** proposed. The maintainer has settled the purpose, the order of moving and the points listed [below](#the-maintainers-answers), and
+  hasn't yet accepted this page. No production code is written until then.
+- **Date:** 2 January 2027. It replaces the version of the day before, after the
+  [review at 1ce7b5c](https://github.com/jtouley/preamble/pull/2#issuecomment-8297408474), which the maintainer made authoritative
 - **What exactly is built:** [the spec](0001-acquisition-architecture-spec.md)
-- **Evidence:** [what would move](../research/landscape.md#everything-that-would-move),
-  [measured results](../research/spike-results.md), [build or adopt](../research/build-vs-adopt.md),
-  [evaluation matrix](../research/evaluation-matrix.md)
 - **Related:** jtouley/covenant#44, which stays open
 
-## Context
+## The question
 
-**The maintainer keeps several codebases that do the same job.** Health, Coffee, Wine Registry and QuantFlux each fetch other
-people's files with code of their own, and so does a private project. Covenant had the same problem with transformation,
-and solved it: one library, and the projects' copies deleted. Preamble is to do that for ingestion, without losing anything
-the projects can do today (the maintainer, 1 January 2027).
+Can a project describe its ingestion once, run it safely on the infrastructure it already has, and give Covenant a result that can be
+checked?
 
-**How much it is.** All 776 code and settings files of the four public projects and Covenant were listed by a script, and each
-file, or each function in it, got one verdict (counted: `census`):
+**Yes, in a prototype.** It did so on SQLite, on Postgres and on Hugging Face itself. It was never pointed at a real publisher, a paid API or Google
+Cloud. What was seen, and what wasn't, is in [one table](#what-each-decision-rests-on).
 
-- **44,481 of 280,556 lines** fetch, crawl, schedule, store or report on fetching. They go to Preamble.
-- **3,328 more** start, pause and pick. They belong to a control plane.
+## Two examples to judge it by
 
-Earlier versions of this page said 6,800 and then 25,224, because the files were picked by hand. They missed Coffee's admin,
-the schedules and the workflows.
+### A project that Preamble has never heard of
 
-**How much of it is the same.** Agents listed 552 separate needs in that code. 535 fit into 55 words of configuration. The other 17 are
-mostly about reading rows, and stay. 45 of the words are needed by two projects or more.
+River levels: a paged JSON feed and a monthly bulk file. This is the larger half of what the project writes
+([all of it](../../spikes/factory/projects/rivers/), 33 lines of YAML and no Python):
+
+```yaml
+defaults: {user_agent_env: RIVERS_CONTACT, max_bytes: 50000000}
+profiles:
+  open-data: {hosts: [levels.example, files.levels.example], requests_per_second: 5, quota_group: levels}
+sources:
+  gauges:
+    profile: open-data
+    format: json
+    parameters: {as_of: {type: date}}
+    partition_by: [as_of]
+    pages: {type: offset, parameter: offset, size: 2, items: gauges}
+    completion: {type: counted, total: total, items: gauges}
+  readings:
+    profile: open-data
+    parameters: {month: {pattern: "[0-9]{4}-[0-9]{2}"}}
+    partition_by: [month]
+    completion: {type: sha256, is: 5a67d06c…}
+```
+
+Three pages and one file arrive as the publisher sent them. The engine doesn't know the project's name. A dry run shows the line behind
+each value, and no secret:
+
+```text
+requests_per_second  5          from profiles.open-data: 5   over built in: 1, catalog: 10
+max_bytes            50000000   from defaults: 50000000      over built in: 33554432
+hosts                levels.example   from catalog           over profiles.open-data: files.levels.example, levels.example
+```
+
+Ask for 50 a second in the source, and nothing is sent: `requests_per_second: sources.gauges: 50.0 is looser than profiles.open-data: 5.0`.
+
+**A kind of source that the words can't say** takes one registered part. The same publisher makes an export on request: ask, wait, fetch.
+That part is [17 lines](../../spikes/factory/projects/rivers-history/export_job.py). It proposes requests and never gets a connection.
+
+### Rejected, corrected, and replayed
+
+A company's quarterly files go through the real Covenant, unchanged:
+
+<!-- spikes:trace -->
+
+|  | What happens | Requests | Evaluation | Loads in Covenant | Gaps |
+| --- | --- | --- | --- | --- | --- |
+| 1 | September is fetched, and its receipt delivered twice | 1 | accepted (validated) | 1 | none |
+| 2 | September comes again with a field renamed | 1 | rejected (missing_field) | 1 | 2026-09-30 |
+| 3 | December comes with the new name | 1 | rejected (missing_field) | 1 | 2026-09-30, 2026-12-31 |
+| 4 | March comes with both names | 1 | accepted | 2 | 2026-09-30, 2026-12-31 |
+| 5 | The contract is corrected, and December's same bytes evaluated | 0 | accepted (validated) | 3 | 2026-09-30 |
+| 6 | September's second copy, under the corrected contract | 0 | accepted | 4 | none |
+| 7 | The quarter to September 2027: its file is lost before it was handed over | 0 | unavailable (part_missing) | 4 | 2027-09-30 |
+| 8 | The project asks once more for the lost part | 1 | accepted | 5 | none |
+| 9 | Ninety-one days later, with the contract corrected too late | 0 | unavailable (receipt_expired) | 5 | 2027-06-30 |
+
+<!-- /spikes:trace -->
+
+Step 5 is the point of it. The contract was wrong and the bytes were right, so correcting the contract asks the publisher for nothing. Until
+then the period is listed as a gap, and the later success in step 4 doesn't hide it.
 
 ## Decision
 
-**Build one package for ingestion out of the projects' own code. Everything around it plugs in through small documents. When a
-project has moved, its own copy is deleted.**
+**Build one Python library for ingestion. A project configures it, runs it where it already runs, and deletes its own copy.**
 
 ```text
-  a project's catalog ──►  PREAMBLE  ──► receipt + files ──► Covenant
-  (one fact, one place)    ingestion ◄──────── verdict ────── (or another consumer)
-                            ▲     │
-                    choices │     │ offer, runs
-                            │     ▼
-                         a control plane
-                  (Coffee's admin, a file, or none)
+  preamble.yaml ─┐                                  ┌─► the project's bridge ─► Covenant, or another consumer
+  catalog ───────┴─►  plan ─► PREAMBLE ─► receipt ──┘            │
+                               ▲    │      + files    evaluation, gaps ◄──┘
+                       choices │    │ offer, runs
+                               │    ▼
+                       a control plane (Coffee's admin, a file, or none)
 ```
 
-1. **Configuration says it once.** A source is one block in the project's catalog, and a job another. Schedules, workflow files,
-   Terraform's input and the list a page offers are made from them. Coffee's 6 jobs, 15 schedule lines, 6 permissions and 5 blocks of settings, and
-   the times, options, locks and limits of 11 of Health's workflows, follow from such files as they stand today (measured: `control`).
-2. **Three plugs, each a document with a version.** Covenant gets a receipt and gives a verdict. A control plane reads the offer and
-   the runs, and writes the choices. Each was swapped for another in a spike, with no change to Preamble (measured: `handoff`, `control`).
-3. **The control plane is a program of its own.** It may live in another repository. Coffee's admin is the first, and keeps its page, sign-in and
-   database. Preamble runs without one.
-4. **Open all the way through.** Readers, lists, guards, crawlers, launchers, stores and alerts are extensions, and the built-in ones
-   use the same interfaces. A project registers its own from its own package.
-5. **One guarded way out.** Every request, by any reader or extension, passes the same check of host, address, robots.txt, terms, opt-out, pace
-   and refusal. A layer, a choice or an extension can tighten a rule and never loosen it.
-6. **Bytes, then note, then receipt.** What arrived is saved before the next request. A receipt exists only for a whole read. Where a publisher's terms
-   forbid a copy, the receipt keeps the fingerprint.
-7. **It runs where the projects run.** GitHub Actions, Hugging Face Spaces and a laptop with SQLite and private Hugging Face
-   datasets. For Coffee also Google Cloud Run, through Terraform.
+1. **A source is configuration.** Six places can differ by code: request, pages, discovery, incremental, completion, storage. Each has a
+   small interface and built-in parts. A project registers its own from its own package.
+2. **A part proposes, and the engine asks.** Hosts, robots.txt, pace, size, secrets and payment are checked in one place, which no part,
+   project or choice can go round.
+3. **A limit can only be tightened.** Any level may ask for less. One that asks for more is refused before the first request, and the message
+   names both lines.
+4. **Ingestion is a service by contract, and not a server.** Whoever starts a run owns it for as long as it holds the lease. Its identity,
+   progress, quota and payments are in shared state, so they outlive the process. There is no HTTP API, and nothing here stands in the way of one.
+5. **Everything shared rests on one operation:** an atomic change of a few documents. A store that can do that can carry Preamble. A store
+   that can't be reached means that nobody is asked.
+6. **Three boundaries, six documents.** Each has a schema and a version. Preamble never reads a contract. The project's bridge checks the
+   binding before anything is fetched, and keeps the list of gaps.
+7. **A consumer's no is never a reason to ask the publisher again.** Only a lost or damaged file is, once, when the project says so.
+8. **The control plane stays separate and optional.** Coffee's admin is the first.
 
-### What comes from where
+### Component by component
+
+No framework is adopted whole, and several parts of others are. The reasons are in
+[build or adopt](../research/build-vs-adopt.md#component-by-component).
 
 | | Components |
 |---|---|
-| **From Health** | The factory, connections, scope rules, readers, crawls, browser reader, live reads, the shared record of refusals |
-| **From Coffee** | Address guard, shop crawls, parked and resumed jobs, run records, guards, health of a crawl, alerts |
-| **From Covenant** | Pace, checkpoints, periods, paging, the two readers, the store that it starts from |
-| **From Wine Registry and QuantFlux** | The paid-call client and pinned files. The contact check, calendars and lateness |
-| **Adopted** | Protego for robots.txt, pydantic, and PyYAML behind a loader that refuses a repeated key |
-| **Written new** | The plan and its digest, the receipt, the three plugs, the generator, and what joins the parts |
+| **Adopt** | Protego for robots.txt, pydantic for configuration and schemas, `huggingface_hub` |
+| **Wrap** | PyYAML, with a loader that refuses a repeated key. ZIP reading, so that no size in the archive is believed. `huggingface_hub`'s commits, since the client skips one that changes nothing and calls it a success |
+| **Extend** | Connections and address guard (Health, Coffee), pace and retry rules (Covenant), paging (Health, Covenant), the record of paid calls (Wine Registry), the contact check (QuantFlux) |
+| **Build** | The plan and its origins, the part interfaces, the lease and shared state, the receipt, the schemas, the bridge |
+| **Later, as extensions** | Browser pages, crawls of sites and shops, document harvests. Each is written before the project that needs it moves, and doesn't enter the core because a project has it |
+| **Defer** | A job server and its API, a shared control plane, OpenTelemetry and OpenLineage |
 
-No framework is adopted whole. None keeps every response as sent and enforces a publisher's limits
-([why, for each](../research/build-vs-adopt.md#why-no-framework-whole)).
+**What isn't decided by size.** The projects hold [44,481 lines](../research/landscape.md#everything-that-would-move) that have to be accounted
+for. That is a list for the migration. It's neither a target nor a reason to put something in the core.
+
+## What each decision rests on
+
+Every script is in `spikes/` and runs offline, except the one against Hugging Face. How to run them: [spikes/factory/README.md](../../spikes/factory/README.md).
+The third column counts the checks in the result files, and a test fails when this table and the files differ.
+
+<!-- spikes:evidence -->
+
+| Decision | Run | Fixture | What was seen |
+| --- | --- | --- | --- |
+| A new source is configuration | `factory/run.py` | `factory/projects/rivers/` | 2 of 2 passed |
+| A new kind of source is one registered part | `factory/run.py` | `factory/projects/rivers-history/` | 4 of 4 passed |
+| A limit is only ever tightened, and a conflict is refused before any request | `factory/run.py` | `factory/projects/rivers/` | 7 of 7 passed |
+| A dry run shows each value's line, and no secret | `factory/run.py` | `factory/projects/edges/` | 1 of 1 passed |
+| Pairs that can't work are refused before any request | `factory/run.py` | `factory/projects/rivers/` | 1 of 1 passed |
+| A part proposes, and only the engine asks | `factory/run.py` | `factory/projects/edges/rogue.py` | 4 of 4 passed |
+| Our key is sent to one host, and an answer that repeats it isn't stored | `factory/run.py` | `factory/projects/edges/` | 7 of 7 passed |
+| Where no copy is allowed, none is left | `factory/run.py` | `factory/projects/edges/` | 2 of 2 passed |
+| A private file stays on its machine, unpacks within bounds and expires | `factory/run.py` | made by the script | 8 of 8 passed |
+| What was read moves on only with a whole read | `factory/run.py` | `factory/projects/edges/` | 5 of 5 passed |
+| Jobs, quotas and payments rest on one atomic change: SQLite and Postgres | `factory/runners.py` | `factory/projects/trials/` | 27 of 27 passed |
+| The same on Hugging Face itself | `factory/live_hub.py` | a private dataset, deleted afterwards | 20 of 20 passed |
+| Six documents, each with a schema | `factory/formats.py` | `factory/fixtures/, factory/schemas/` | 9 of 9 passed |
+| A binding is checked before anything is fetched | `boundary/run.py` | `boundary/project/` | 2 of 2 passed |
+| Trace 1: delivered twice, one load | `boundary/run.py` | `boundary/project/` | 1 of 1 passed |
+| Trace 2: a rejected period stays a gap | `boundary/run.py` | `boundary/project/` | 2 of 2 passed |
+| Trace 3: corrected and replayed, with no request | `boundary/run.py` | `boundary/project/` | 3 of 3 passed |
+| Trace 4: a lost part is fetched again once | `boundary/run.py` | `boundary/project/` | 3 of 3 passed |
+| Trace 5: expired during an outage | `boundary/run.py` | `boundary/project/` | 3 of 3 passed |
+| An evaluation never claims more than the consumer checked | `boundary/run.py` | `boundary/project/` | 2 of 2 passed |
+| A set is handed over whole, as files on disk | `boundary/run.py` | made by the script | 3 of 3 passed |
+| Covenant takes it without holding it in memory | `boundary/run.py` | made by the script | **Failed:** 192 MiB: its RawFetch holds the bytes. Work for a pull request there |
+| QuantFlux's settings mean the same | `boundary/quantflux.py` | its own two files, read only | 15 of 15 passed |
+| A control plane plugs in, and can be left out | `control/run.py` | `control/` | 23 of 23 passed |
+| A real publisher |  |  | **Not run:** no request to one is allowed until the transport is built and tested. Before each cutover |
+| A real paid provider |  |  | **Not run:** needs a key and a budget. Before Wine Registry's cutover |
+| Cloud Run, Cloud SQL and a Google bucket |  |  | **Not run:** a local Postgres stood in. Before Coffee's cutover |
+| A Hugging Face Space and an Actions schedule against one live dataset at once |  |  | **Not run:** several processes on one machine stood in. Before Health's cutover |
+| Hours of running, and a dataset with thousands of notes |  |  | **Not run:** the longest run took minutes. Before Health's cutover |
+
+<!-- /spikes:evidence -->
+
+**The one failure is real and isn't ours to fix here.** Preamble hands over files on disk, in 2 MiB of memory. Covenant takes bytes, so all parts are
+in memory at once. That is work for a pull request in Covenant.
+
+**What only the live test could show.** Five faults of the prototype passed every offline test and failed on Hugging Face itself:
+
+- Four writers lost 4 of 16 changes, because the client never sends a commit that it thinks changes nothing.
+- A cancelled run went on to the end. Once that was fixed, it stopped and couldn't say so, because an old note that still waited was refused and took the
+  end of the run with it.
+- The client waits for the answer to a commit without a limit, and one worker waited for over two minutes.
+- A file deleted in a commit could still be downloaded from the older revision. It now leaves the large-file store too.
+
+Each is fixed. The first live run is kept in `results/live_hub_first.json`, and [what was seen on the way](../research/spike-results.md#hugging-face-itself) is listed.
+
+## What has to happen, and when
+
+**Before the formats are frozen:** this page is accepted. Nothing else is open in the design.
+
+**Before the first release:** the library is written to the spec, and the prototype's tests come along. The prototype isn't the product: it's
+there to be measured.
+
+**Before a project moves:**
+
+| Project | What is still to be shown, on its own platform |
+|---|---|
+| Health | A Space and a scheduled workflow on one live dataset at once. Hours of running, and thousands of notes in one dataset. Whether a live read can wait for a commit, which took from 0.4 to 30 seconds. The shared record of who refused. Browser pages and crawls as extensions |
+| Coffee | Cloud Run jobs that reach the shared Postgres, which today only the admin does. Files in the Google bucket. The list of stores that opted out, checked on every request, and redirects to any public host, which its shops need. Shop crawls as extensions |
+| Wine Registry | One real purchase, and one charge that is unclear and gets settled, with a small budget |
+| QuantFlux | Covenant takes files by path, and has the public function for handing over receipts. Nothing else is open: its settings already mean the same in both |
+
+**In Covenant, each as a pull request there:** a public function that takes receipts, files by path and not as bytes, reasons for a refusal as words from a
+list, and a way to delete an accepted load. The bridge works without them, and says `kept` where Covenant can't delete. jtouley/covenant#44 stays open.
 
 ## How it gets there
 
-The same way the projects moved to Covenant (the maintainer, 2 January 2027). The spec covers all five projects before any code is
+The same way the projects moved to Covenant (the maintainer, 2 January 2027). The design is complete before any code is
 written. Then the projects move one at a time: Health, Coffee, Wine Registry, QuantFlux. Before each move, a Preamble release holds
 everything that project needs, as Covenant's v0.5.0 did for Coffee.
 
@@ -105,68 +228,41 @@ exceptions can only get shorter. Covenant loses its fetcher last, when QuantFlux
 
 ## What follows from it
 
-**Better:** a rule is fixed once. A source, a schedule or a platform is added in one place. Each project gets what only one has
+**Better:** a rule is fixed once. A source is a few lines. A mistake in a contract costs no request. Each project gets what only one has
 now, such as Coffee's address guard or Health's memory of refusals.
 
-**Worse:** it's a large move. Much of that code is tied to the rest of its project: Health's checkpoint is 230 lines, and importing it loads
-17,317 more (counted: `extraction`). Until a project has moved there is one codebase more, not fewer. One maintainer owns code that security depends
-on, as today.
+**Worse:** it's a large move. Until a project has moved there is one codebase more, and not fewer. Much of the old code is tied to
+the rest of its project. One maintainer owns code that security depends on, as today.
 
-**Risks:**
+**Known gaps, accepted for now:**
 
-- The verdicts on the files come from reading, by agents, with spot checks. Some will turn out wrong when the code is cut. The
-  totals are right to the line, and what they sum is a judgement.
-- Two machines that read one publisher at the same moment break its pace (measured: `pace_machines`). Until they share a place for
-  turns, one job at a time may read a publisher, as Health does it with GitHub's groups.
-- Hugging Face and Postgres themselves weren't tried, only a folder behind Covenant's interface, and SQLite.
-- The bridge to Covenant uses names that Covenant doesn't document as an interface, until its one new function exists.
+- **A part is code that runs in our process.** It gets no connection and no key, and a mistake is caught. A malicious one could still read the
+  environment. So parts are reviewed like any dependency.
+- **Two sources with the very same file:** when one expires while the other is being read, the file can go. The reader then reports
+  `part_missing`, and it's fetched again once.
+- **QuantFlux's limits work against each other, before and after:** a run stopped by its limit of five hours is always older than the one hour in which it may
+  go on. So it starts again. That is kept as it is, since the rule is no regressions.
+- **The prototype and its tests were written by the same hands.**
 
 ## Departures from the original specification
 
-The first specification asked for a job API and a worker, a `covenant.yaml`-shaped file and receipt-level pipelines. These change,
-and each is listed so that none returns by accident:
+The first specification asked for a job API and a worker, a `covenant.yaml`-shaped file and receipt-level pipelines. Each change is listed, so
+that none returns by accident:
 
-| Original | Now | Open |
-|---|---|---|
-| `POST /v1/jobs` and a worker, then the API | A Python package that each platform runs. A separate control plane writes the choices | Deliberate, for one maintainer. The API can return when a second consumer needs it |
-| QuantFlux's `covenant.yaml` shape | The `preamble.yaml` shape in the spec | No importer or equality check yet. Decide between a converter and a one-time check |
-| Receipt-level `pipelines`, `needs` and `handoff.yaml` | `jobs: {reads: [...]}` and guards | Logical partition keys such as `as_of`, and how `contract_ref` resolves, are not yet specified |
-| Follow-up request v1, and holding incremental gaps before expiry | Not in the spec | Not spiked. Spike before building it |
-
-## Before building
-
-These block production code. Each is a measurement or a rule, not a design change. A comment on the pull request, from the
-maintainer on 1 January 2027, narrows the list to three groups, and keeps the full design. This list follows that comment.
-
-1. **Freeze the formats, and record departures.** Freeze the v1 formats: Receipt, Evaluation, Offer, Choices, Runs, and the core
-   `preamble.yaml`. Departures from the first specification are listed above, and the rest are decided before the freeze.
-2. **Prove the runtime seams early,** before the Health and Coffee cutover:
-   - **Hugging Face as the state store.** Nothing measured commit latency or concurrency for it. The spike used a local folder. Write a
-     small spike with realistic per-page checkpoints, and say what lives in Hugging Face, Google Cloud, SQLite and the cache.
-   - **Shared state across runners.** Two machines read at the same moment with a 0.00 s gap, and two data folders bought one paid item
-     twice (`spike-results.md`). GitHub concurrency groups don't cover a Space's live read, or a Cloud Run job with a GitHub Actions
-     fallback. Define the lock or limiter for each combination of hosts.
-   - **Streaming.** `Part` in `spikes/handoff/handshake.py` reads every part into memory. The spec promises that a 100 MiB file streams.
-     `Part` must give a verified path or a stream.
-3. **Track the security fixes the spikes found.** Each of these is a rule that the spec must carry:
-   - A ZIP member can state a false size with a matching checksum and be cut to that size with no error. Cap the bytes that are actually
-     decompressed, and never trust the header's size.
-   - A provider can echo a key in JSON-escaped form (`\/`), and it was saved to disk. Redact raw, URL-encoded and JSON-escaped forms of
-     each secret, and don't keep an echoed error body by default.
-   - A publisher's next link can name another approved host, or repeat the key. A secret goes only to the host that the configuration
-     names it for, and is taken out of every address a publisher gives before it's followed or noted (measured: `next_link_elsewhere`,
-     `key_in_next_link`). The page itself is still kept as sent, with the key in it. Before the formats are frozen, decide whether
-     such a page is refused or may never leave the private store.
-   - The private project's upload must bound its expansion, purge temporary files on import and expiry, and write no payload content to a
-     receipt or a log. These belong under `upload`, `keep` and `public_log`.
+| Original | Now |
+|---|---|
+| `POST /v1/jobs` and a worker | A library that each platform runs, with the same promises about a job. An API can be put in front of it |
+| QuantFlux's `covenant.yaml` shape | The shared words keep their names and units. [Each of its words has a place](0001-acquisition-architecture-spec.md#quantfluxs-words), and a check compares the two files |
+| `handoff.yaml` | Stays, as the project's own file. The bridge reads it, and Preamble doesn't |
+| Receipt-level `pipelines` and `needs` | `discovery`, where one source's receipt gives the next its parameters |
+| The follow-up request as a third record | A field of the run that it starts, and of its receipt |
 
 ## Refused
 
-- **A framework, or a small library written anew.** The first can't keep the rules. The second would leave the crawls, jobs and storage
-  in every project.
-- **Start with one Health CSV,** which this page proposed before. The maintainer told Covenant not to find gaps one project at a time, and
-  it holds here too.
-- **A control plane inside Preamble.** Only Coffee has one so far, and much of it is about coffee.
+- **A framework as the whole.** None keeps every response as sent and enforces a publisher's limits. Their parts are judged one by one.
+- **A small library that covers only files and pages,** with no way to add the rest. The crawls would then stay in every project.
+- **A control plane inside Preamble.** Only Coffee has one, and much of it is about coffee.
+- **Moving the projects' code as it stands.** Three ways to wait and four to store would become one codebase with seven.
 - **Hand files to Covenant through `load_file`.** A project that refuses files by hand refuses these too, and a receipt with three
   parts becomes three loads (measured: `handoff`).
 
@@ -185,19 +281,18 @@ Given on 1 January 2027, except where a later day is named.
 8. **The control plane** may be separate code, as long as it, Covenant and everything else stay plug and play and extensible.
 9. **Platforms:** Hugging Face Spaces and SQLite for Health and others, Google Cloud with Terraform for Coffee.
 10. **How each project moves:** as the projects moved to Covenant, by the six steps above (2 January 2027).
+11. **The review at 1ce7b5c is the direction,** and the architecture is rewritten to it. Live tests on Hugging Face are allowed in private datasets that
+    are made for them and deleted (2 January 2027).
 
 ## Still to answer
 
-1. **Is this accepted, with its spec?**
-2. **Two places where Coffee should get stricter.** The rule is no regressions, so these need a yes from the maintainer. A comment on
-   the pull request reads them as yes, but that hasn't been confirmed here:
-   - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
-   - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
-     there is none.
-
-   Coffee also follows a redirect to any public host, because shops move. That stays as it is: `hosts` has a setting for it in the spec.
+1. **Is this accepted, with its spec?** That also freezes the six formats as version 1.
+2. **May Preamble be stricter than Coffee in two places?** The rule is no regressions, so these need a yes. One is that a store which opted out is
+   refused however a crawl is started. The other is that when the list of paused stores can't be read, the last good one stands, and without one
+   nobody is asked.
 
 ## What would change this decision
 
 - The first two projects don't end up with less ingestion code of their own: stop, and keep them apart.
-- A whole workflow can't be reproduced from configuration and a few extensions: the words are wrong, and the spec goes back.
+- A source needs a change in the engine and not a part: the six places are wrong, and the spec goes back.
+- Commits to Hugging Face turn out too slow for hours of running: Health's state moves to another store behind the same operation.

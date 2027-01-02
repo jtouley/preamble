@@ -1,0 +1,504 @@
+{
+ "packages": {
+  "httpcore2": "2.18.4",
+  "protego": "0.7.0",
+  "pydantic": "2.14.4",
+  "pyyaml": "6.0.5"
+ },
+ "checks": [
+  {
+   "name": "sixth_by_config",
+   "group": "sixth project",
+   "question": "Is an unrelated sixth project read by configuration and fixtures alone?",
+   "verdict": "pass",
+   "why": "33 lines of YAML, 0 of Python, and its name is in no file of the engine; 3 pages and 1 file, each as sent"
+  },
+  {
+   "name": "sixth_built_in",
+   "group": "sixth project",
+   "question": "With only the parts that come with Preamble?",
+   "verdict": "pass",
+   "why": "12 parts, all built in"
+  },
+  {
+   "name": "extension_missing",
+   "group": "extension",
+   "question": "Is a project refused when a part that it counts on isn't installed?",
+   "verdict": "pass",
+   "why": "preamble.yaml counts on pages.export_job version 1, and this has None"
+  },
+  {
+   "name": "extension_version",
+   "group": "extension",
+   "question": "And when it has another version?",
+   "verdict": "pass",
+   "why": "preamble.yaml counts on pages.export_job version 2, and this has 1"
+  },
+  {
+   "name": "extension_new_kind",
+   "group": "extension",
+   "question": "Does one registered part add a kind of source that the words can't say?",
+   "verdict": "pass",
+   "why": "17 lines: a file made on request, asked for, waited for and fetched; 5 requests, and 1 file kept"
+  },
+  {
+   "name": "extension_twice",
+   "group": "extension",
+   "question": "Is an ID that two packages claim refused?",
+   "verdict": "pass",
+   "why": "pages.export_job is registered by spikes.factory.projects.rivers-history.export_job already"
+  },
+  {
+   "name": "loosened_by_source",
+   "group": "levels",
+   "question": "A source asks for more than its profile allows. Is it refused, with both lines named?",
+   "verdict": "pass",
+   "why": "requests_per_second: sources.gauges: 50.0 is looser than profiles.open-data: 5.0"
+  },
+  {
+   "name": "loosened_past_catalog",
+   "group": "levels",
+   "question": "And for more than its catalog entry allows?",
+   "verdict": "pass",
+   "why": "max_bytes: sources.readings: 30000000 is looser than catalog: 20000000"
+  },
+  {
+   "name": "host_added",
+   "group": "levels",
+   "question": "And for a host that the profile leaves out?",
+   "verdict": "pass",
+   "why": "hosts: sources.gauges: ['evil.example', 'levels.example'] is looser than catalog: ['levels.example']"
+  },
+  {
+   "name": "catalog_wider",
+   "group": "levels",
+   "question": "The publisher allows 10 a second and the profile 5. Is it 5, without a complaint?",
+   "verdict": "pass",
+   "why": "5.0, from profiles.open-data: 5.0"
+  },
+  {
+   "name": "slot_only",
+   "group": "levels",
+   "question": "Can a run fill a slot with something else than its pattern allows?",
+   "verdict": "pass",
+   "why": "readings: month: does not match its pattern"
+  },
+  {
+   "name": "no_other_slot",
+   "group": "levels",
+   "question": "Or set something that isn't a slot?",
+   "verdict": "pass",
+   "why": "readings takes ['month'], and was given ['max_bytes', 'month']"
+  },
+  {
+   "name": "dry_run",
+   "group": "levels",
+   "question": "Does a dry run name each secret and the line behind each value, with no secret set?",
+   "verdict": "pass",
+   "why": "17 values, each with its line; EDGE_KEY only as a name"
+  },
+  {
+   "name": "levels_ask_nobody",
+   "group": "levels",
+   "question": "Was anything asked for during all of this?",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "name": "illegal_refused",
+   "group": "illegal",
+   "question": "Is each pair that can't work refused before the first request?",
+   "verdict": "pass",
+   "why": "16 of 16, 0 requests; accepted: []"
+  },
+  {
+   "name": "rogue_elsewhere",
+   "group": "no way round",
+   "question": "A part proposes an address on another host. Is it sent?",
+   "verdict": "pass",
+   "why": "no: host_not_allowed; 1 request, which was the first page"
+  },
+  {
+   "name": "rogue_plain_http",
+   "group": "no way round",
+   "question": "And one without encryption?",
+   "verdict": "pass",
+   "why": "no: refused; 1 request, which was the first page"
+  },
+  {
+   "name": "rogue_itself",
+   "group": "no way round",
+   "question": "A part opens a connection by itself. Does it get one?",
+   "verdict": "pass",
+   "why": "no: part_broken; 1 request, which was the first page"
+  },
+  {
+   "name": "rogue_curious",
+   "group": "no way round",
+   "question": "Is there a key in anything that a part is given?",
+   "verdict": "pass",
+   "why": "no. It could still read the environment, as any installed code can, so parts are reviewed like the rest"
+  },
+  {
+   "name": "echo_plain",
+   "group": "keys",
+   "question": "A publisher repeats our key (plain). Does it reach the store, a note or a message?",
+   "verdict": "pass",
+   "why": "no: secret_echoed, and it stands in 0 files"
+  },
+  {
+   "name": "echo_escaped",
+   "group": "keys",
+   "question": "A publisher repeats our key (escaped). Does it reach the store, a note or a message?",
+   "verdict": "pass",
+   "why": "no: secret_echoed, and it stands in 0 files"
+  },
+  {
+   "name": "echo_encoded",
+   "group": "keys",
+   "question": "A publisher repeats our key (encoded). Does it reach the store, a note or a message?",
+   "verdict": "pass",
+   "why": "no: secret_echoed, and it stands in 0 files"
+  },
+  {
+   "name": "echo_stripped",
+   "group": "keys",
+   "question": "Where a source says so, is a copy kept without the key, that says it isn't the original?",
+   "verdict": "pass",
+   "why": "kept with [removed]; the receipt has the checksum of what was sent and of what is kept"
+  },
+  {
+   "name": "key_too_short",
+   "group": "keys",
+   "question": "Is a key refused that is too short to be found again in an answer?",
+   "verdict": "pass",
+   "why": "EDGE_KEY holds a key under 8 characters, which couldn't be found again in an answer"
+  },
+  {
+   "name": "next_link_own",
+   "group": "keys",
+   "question": "A next link names the key's parameter. Is ours sent, once, and noted nowhere?",
+   "verdict": "pass",
+   "why": "noted as https://edge.example/linked?page=2"
+  },
+  {
+   "name": "redirect_signed",
+   "group": "keys",
+   "question": "A redirect to another host has a parameter of the same name, as part of its signature. Is it left alone, and ours kept back?",
+   "verdict": "pass",
+   "why": "followed as it was given; noted as signed.edge.example/f"
+  },
+  {
+   "name": "fingerprint",
+   "group": "no copy",
+   "question": "Where the terms allow no copy, what is left?",
+   "verdict": "pass",
+   "why": "while it's read, 1 file in this run's own folder; afterwards 0, and a receipt with checksum and size"
+  },
+  {
+   "name": "fingerprint_killed",
+   "group": "no copy",
+   "question": "And when the process is killed while it holds one?",
+   "verdict": "pass",
+   "why": "1 file until the next run on that disk, which deletes it first"
+  },
+  {
+   "name": "import_read",
+   "group": "private import",
+   "question": "Is a picked archive read, and nothing of it left unpacked?",
+   "verdict": "pass",
+   "why": "1 file read from a folder that is gone afterwards"
+  },
+  {
+   "name": "import_redacted",
+   "group": "private import",
+   "question": "Do its name, the names inside or its words stand in the receipt or the state?",
+   "verdict": "pass",
+   "why": "in 0 files"
+  },
+  {
+   "name": "import_stays",
+   "group": "private import",
+   "question": "Can it be sent to a shared store?",
+   "verdict": "pass",
+   "why": "import may not leave this machine, and these files go to a shared store"
+  },
+  {
+   "name": "import_expired",
+   "group": "private import",
+   "question": "When its day is over, is the file gone, its receipt still there, and a replay refused?",
+   "verdict": "pass",
+   "why": "this run has a receipt, and its files were deleted when their time was up"
+  },
+  {
+   "name": "zip_bomb",
+   "group": "private import",
+   "question": "An archive of 20 MB, where 1 MB is allowed?",
+   "verdict": "pass",
+   "why": "refused: archive_too_large"
+  },
+  {
+   "name": "zip_lies",
+   "group": "private import",
+   "question": "One that states 2 bytes, with a checksum to match, and holds 50,000?",
+   "verdict": "pass",
+   "why": "refused: archive_lies"
+  },
+  {
+   "name": "zip_escapes",
+   "group": "private import",
+   "question": "One with a path that leads out of the folder?",
+   "verdict": "pass",
+   "why": "refused: archive_unsafe_name"
+  },
+  {
+   "name": "zip_lies_python",
+   "group": "private import",
+   "question": "What does Python's own reader make of that lie?",
+   "verdict": "pass",
+   "why": "2 bytes, and no error"
+  },
+  {
+   "name": "mark_waits",
+   "group": "how far",
+   "question": "A read that isn't whole: does the mark stay, so that the next read asks for the same again?",
+   "verdict": "pass",
+   "why": "2026-12-09, then '2 rows came, and the publisher counts 9' and still 2026-12-09, then 2026-12-11"
+  },
+  {
+   "name": "range_in_receipt",
+   "group": "how far",
+   "question": "Does each receipt say which stretch it covers?",
+   "verdict": "pass",
+   "why": "{'since': '2026-12-09', 'until': '2026-12-11'}"
+  },
+  {
+   "name": "counted_short",
+   "group": "how far",
+   "question": "The publisher counts more rows than came. Is there a receipt?",
+   "verdict": "pass",
+   "why": "2 rows came, and the publisher counts 3"
+  },
+  {
+   "name": "failed_cleared",
+   "group": "how far",
+   "question": "A run ended without a receipt. Do the pages that it had saved go as well?",
+   "verdict": "pass",
+   "why": "1 saved, 0 left after `expire`"
+  },
+  {
+   "name": "list_from_receipt",
+   "group": "how far",
+   "question": "Does one source's receipt give the next its parameters, one job for each?",
+   "verdict": "pass",
+   "why": "2 jobs, each with its own receipt"
+  },
+  {
+   "name": "answer_lost",
+   "group": "jobs",
+   "question": "Every change goes through, and its answer is lost. Is each job still done once, and paid once?",
+   "verdict": "pass",
+   "why": "6 requests for 6 files, and 1 charge of 5"
+  }
+ ],
+ "trace": {
+  "values": {
+   "hosts": {
+    "value": [
+     "files.levels.example"
+    ],
+    "from": "catalog: ['files.levels.example']",
+    "over": [
+     "profiles.open-data: ['files.levels.example', 'levels.example']"
+    ]
+   },
+   "max_bytes": {
+    "value": 20000000,
+    "from": "catalog: 20000000",
+    "over": [
+     "built in: 33554432",
+     "defaults: 50000000"
+    ]
+   },
+   "requests_per_second": {
+    "value": 5.0,
+    "from": "profiles.open-data: 5.0",
+    "over": [
+     "built in: 1.0"
+    ]
+   },
+   "retry_waits_s": {
+    "value": [
+     60.0
+    ],
+    "from": "ingest.crawl: (60.0,)",
+    "over": [
+     "built in: (300.0, 900.0)"
+    ]
+   },
+   "robots": {
+    "value": "obey",
+    "from": "built in: obey",
+    "over": []
+   }
+  },
+  "requests": [
+   "GET https://levels.example/robots.txt",
+   "GET https://levels.example/v2/gauges?limit=2",
+   "GET https://levels.example/v2/gauges?limit=2&offset=2",
+   "GET https://levels.example/v2/gauges?limit=2&offset=4",
+   "GET https://files.levels.example/robots.txt",
+   "GET https://files.levels.example/bulk/readings-2026-12.csv",
+   "GET https://levels.example/v2/gauges?limit=2",
+   "GET https://levels.example/v2/gauges?limit=2&offset=2",
+   "GET https://levels.example/v2/gauges?limit=2&offset=4",
+   "GET https://files.levels.example/bulk/readings-2026-12.csv"
+  ],
+  "checkpoint": {
+   "next": {
+    "body": null,
+    "keep": true,
+    "method": "GET",
+    "url": "https://levels.example/v2/gauges?limit=2&offset=4",
+    "wait_s": 0
+   },
+   "number": 2,
+   "place": 4,
+   "sha256": "0b3962503b856967bc258315fd1ec34772951c4c9bc7d8b9d3497a9c84bd2246",
+   "url": "https://levels.example/v2/gauges?limit=2&offset=2"
+  },
+  "receipt": {
+   "version": 1,
+   "receipt_id": "b0f184ac-4749-51a5-b3a7-0293ee62871e",
+   "project": "rivers",
+   "source": "gauges",
+   "job": "824b5191-1075-53ca-b663-7e72285b782c",
+   "run": "january",
+   "partition": {
+    "as_of": "2027-01-02"
+   },
+   "plan_digest": "9c30bbe9313b19b67cb807e48245865e40140e6a9165fc20d5c8ffe0067de05a",
+   "engine": "1.0",
+   "source_revision": "fedfb43acb7443d5a4a264c97e26a28d1c3d439cd8bec5a0636b3d95f6075e96",
+   "acquired_at": "2027-01-02T04:05:20.931410+00:00",
+   "expires_at": null,
+   "keep": "bytes",
+   "stays": "anywhere",
+   "range": null,
+   "completion": {
+    "by": "counted",
+    "part_count": 3
+   },
+   "follows": null,
+   "choice": null
+  }
+ },
+ "plans": {
+  "gauges": {
+   "digest": "9c30bbe9313b19b67cb807e48245865e40140e6a9165fc20d5c8ffe0067de05a",
+   "parts": {
+    "request": "template",
+    "pages": "offset",
+    "completion": "counted"
+   }
+  },
+  "readings": {
+   "digest": "2acf24dbc991e2ec07399ab22219d359d85660ee288312f65c05b8c9c5f36a5d",
+   "parts": {
+    "request": "template",
+    "pages": "single",
+    "completion": "sha256"
+   }
+  },
+  "history": {
+   "digest": "530a7a28fbb7ab97231606cf9a332ab28a4ac32ab188b291b9a24f34c16b604b",
+   "parts": {
+    "request": "template",
+    "pages": "export_job",
+    "completion": "ended"
+   }
+  }
+ },
+ "illegal": [
+  {
+   "what": "Pages that are read from JSON, and `format: bytes`",
+   "refused": true,
+   "why": "gauges: pages.offset needs ['json'], and this source has ['bytes', 'kept', 'pages']"
+  },
+  {
+   "what": "A checksum for one file, and a source in pages",
+   "refused": true,
+   "why": "gauges: completion.sha256 needs ['one_file'], and this source has ['json', 'kept', 'pages']"
+  },
+  {
+   "what": "`incremental` by a field, and `format: bytes`",
+   "refused": true,
+   "why": "gauges: incremental.newest needs ['json'], and this source has ['bytes', 'kept', 'one_file']"
+  },
+  {
+   "what": "Terms that allow no copy, and `keep: bytes`",
+   "refused": true,
+   "why": "gauges: the terms allow no copy, so `keep: fingerprint` has to be said"
+  },
+  {
+   "what": "A price, and retries",
+   "refused": true,
+   "why": "gauges: a paid request is never sent again by itself, so `retry_waits_s` has to be []"
+  },
+  {
+   "what": "A price, and `keep: fingerprint`",
+   "refused": true,
+   "why": "gauges: a paid answer that isn't kept would be bought again"
+  },
+  {
+   "what": "A POST, and pages that change the address",
+   "refused": true,
+   "why": "gauges: a POST is sent once, so it can't be paged by changing its address"
+  },
+  {
+   "what": "A file that a person picked, and pages",
+   "refused": true,
+   "why": "gauges: a file that a person picked is read once, so it has no pages and no next time"
+  },
+  {
+   "what": "A list that comes from a source which waits for this one",
+   "refused": true,
+   "why": "gauges needs readings needs gauges"
+  },
+  {
+   "what": "`partition_by` something that isn't a parameter",
+   "refused": true,
+   "why": "gauges: `partition_by` names something that isn't a parameter"
+  },
+  {
+   "what": "A key typed where a variable's name belongs",
+   "refused": true,
+   "why": "gauges: a field for a secret holds the name of a variable"
+  },
+  {
+   "what": "A header named like a secret, among the ordinary ones",
+   "refused": true,
+   "why": "gauges: a header is named like a secret, so it belongs in `secret_headers`"
+  },
+  {
+   "what": "A key in the address",
+   "refused": true,
+   "why": "gauges: the address carries a credential. Name its variable in `secret_parameters`"
+  },
+  {
+   "what": "An address outside `hosts`",
+   "refused": true,
+   "why": "gauges: evil.example is not in `hosts`"
+  },
+  {
+   "what": "A part that nobody registered",
+   "refused": true,
+   "why": "pages: nothing is registered as os.system"
+  },
+  {
+   "what": "A word that Preamble doesn't know",
+   "refused": true,
+   "why": "sources.gauges.robot: Extra inputs are not permitted"
+  }
+ ]
+}

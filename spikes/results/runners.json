@@ -1,0 +1,186 @@
+{
+ "checks": [
+  {
+   "name": "started_twice",
+   "on": "sqlite",
+   "question": "Two machines start the same run at once. Is it read once?",
+   "verdict": "pass",
+   "why": "5 requests for 5 pages; the other was told ['already_running']"
+  },
+  {
+   "name": "started_later",
+   "on": "sqlite",
+   "question": "Started once more when it's done, is it the same receipt, with no request?",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "name": "killed",
+   "on": "sqlite",
+   "question": "Killed after two pages of five. Does another machine go on from there?",
+   "verdict": "pass",
+   "why": "at once: already_running; when the lease was over: 3 requests for the rest"
+  },
+  {
+   "name": "hung",
+   "on": "sqlite",
+   "question": "A machine hangs, and another takes over. Can the first still write when it wakes?",
+   "verdict": "pass",
+   "why": "it was told lease_lost, and the receipt is the second one's; 5 requests"
+  },
+  {
+   "name": "cancelled",
+   "on": "sqlite",
+   "question": "Cancelled from another machine, does it stop asking and leave no receipt?",
+   "verdict": "pass",
+   "why": "2 of 5 requests; afterwards the run is cancelled"
+  },
+  {
+   "name": "shared_pace",
+   "on": "sqlite",
+   "question": "Two machines read one publisher, each its own source. Do they keep its pace together?",
+   "verdict": "pass",
+   "why": "10 requests, never closer than 0.20 s; the rule is 0.2 s; they ended with a receipt and a receipt"
+  },
+  {
+   "name": "bought_once",
+   "on": "sqlite",
+   "question": "Two machines want the same paid answer at once. Is it bought once?",
+   "verdict": "pass",
+   "why": "1 request"
+  },
+  {
+   "name": "charge_unclear",
+   "on": "sqlite",
+   "question": "Killed after sending and before noting the answer. Is it bought again?",
+   "verdict": "pass",
+   "why": "no: charge_unclear; 1 charge waits for a person"
+  },
+  {
+   "name": "budget_shared",
+   "on": "sqlite",
+   "question": "Does the unclear charge count against the month's budget until then?",
+   "verdict": "pass",
+   "why": "5 charged and 5 unclear of 10: budget_spent"
+  },
+  {
+   "name": "charge_settled",
+   "on": "sqlite",
+   "question": "Once a person has said that it wasn't charged, does the same run finish?",
+   "verdict": "pass",
+   "why": "1 part"
+  },
+  {
+   "name": "upgraded",
+   "on": "sqlite",
+   "question": "Is a run that another main version began left alone, and one of a near version finished?",
+   "verdict": "pass",
+   "why": "old was begun by version 0.9, and this is 1.0. Start another run"
+  },
+  {
+   "name": "anywhere",
+   "on": "sqlite",
+   "question": "Is it the same plan and result by hand, and from a scheduler with a control plane's choices?",
+   "verdict": "pass",
+   "why": "same plan, job and files; the choice slowed it to one in 0.5 s, and the receipt names it"
+  },
+  {
+   "name": "no_state",
+   "on": "sqlite",
+   "question": "When the state can't be reached, is nobody asked anything?",
+   "verdict": "pass",
+   "why": "SQLite: unable to open database file"
+  },
+  {
+   "name": "started_twice",
+   "on": "postgres",
+   "question": "Two machines start the same run at once. Is it read once?",
+   "verdict": "pass",
+   "why": "5 requests for 5 pages; the other was told ['already_running']"
+  },
+  {
+   "name": "started_later",
+   "on": "postgres",
+   "question": "Started once more when it's done, is it the same receipt, with no request?",
+   "verdict": "pass",
+   "why": "0 requests"
+  },
+  {
+   "name": "killed",
+   "on": "postgres",
+   "question": "Killed after two pages of five. Does another machine go on from there?",
+   "verdict": "pass",
+   "why": "at once: already_running; when the lease was over: 3 requests for the rest"
+  },
+  {
+   "name": "hung",
+   "on": "postgres",
+   "question": "A machine hangs, and another takes over. Can the first still write when it wakes?",
+   "verdict": "pass",
+   "why": "it was told lease_lost, and the receipt is the second one's; 5 requests"
+  },
+  {
+   "name": "cancelled",
+   "on": "postgres",
+   "question": "Cancelled from another machine, does it stop asking and leave no receipt?",
+   "verdict": "pass",
+   "why": "2 of 5 requests; afterwards the run is cancelled"
+  },
+  {
+   "name": "shared_pace",
+   "on": "postgres",
+   "question": "Two machines read one publisher, each its own source. Do they keep its pace together?",
+   "verdict": "pass",
+   "why": "10 requests, never closer than 0.20 s; the rule is 0.2 s; they ended with a receipt and a receipt"
+  },
+  {
+   "name": "bought_once",
+   "on": "postgres",
+   "question": "Two machines want the same paid answer at once. Is it bought once?",
+   "verdict": "pass",
+   "why": "1 request"
+  },
+  {
+   "name": "charge_unclear",
+   "on": "postgres",
+   "question": "Killed after sending and before noting the answer. Is it bought again?",
+   "verdict": "pass",
+   "why": "no: charge_unclear; 1 charge waits for a person"
+  },
+  {
+   "name": "budget_shared",
+   "on": "postgres",
+   "question": "Does the unclear charge count against the month's budget until then?",
+   "verdict": "pass",
+   "why": "5 charged and 5 unclear of 10: budget_spent"
+  },
+  {
+   "name": "charge_settled",
+   "on": "postgres",
+   "question": "Once a person has said that it wasn't charged, does the same run finish?",
+   "verdict": "pass",
+   "why": "1 part"
+  },
+  {
+   "name": "upgraded",
+   "on": "postgres",
+   "question": "Is a run that another main version began left alone, and one of a near version finished?",
+   "verdict": "pass",
+   "why": "old was begun by version 0.9, and this is 1.0. Start another run"
+  },
+  {
+   "name": "anywhere",
+   "on": "postgres",
+   "question": "Is it the same plan and result by hand, and from a scheduler with a control plane's choices?",
+   "verdict": "pass",
+   "why": "same plan, job and files; the choice slowed it to one in 0.5 s, and the receipt names it"
+  },
+  {
+   "name": "no_state",
+   "on": "postgres",
+   "question": "When the state can't be reached, is nobody asked anything?",
+   "verdict": "pass",
+   "why": "Postgres: no connection"
+  }
+ ]
+}

@@ -22,7 +22,7 @@ from typing import Any
 from .state import Decide, Doc, Unavailable
 
 TRIES = 12
-ANSWER_S = 30  # between two bytes, and not for a whole upload
+ANSWER_S = 45  # without a byte. Live, slow answers often came just after 30
 # Every file goes to the Hub's store for large ones, however small it is: only what is there can be deleted for good.
 ATTRIBUTES = b"objects/** filter=lfs diff=lfs merge=lfs -text\n"
 

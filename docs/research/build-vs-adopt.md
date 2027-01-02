@@ -5,7 +5,8 @@ control plane plug into it.** Health's crawler factory is the frame. Covenant's 
 crawl jobs, and Wine Registry's record of paid calls go into it. Outside libraries fill only the gaps. No framework that was
 tried can be adopted whole.
 
-This is a recommendation for the maintainer's review, dated 1 January 2027. Nothing has been built for production.
+This is a recommendation for the maintainer's review, dated 1 January 2027 and brought up to date on 2 January, after a [prototype of the
+design](spike-results.md#the-prototype-of-the-design). Nothing has been built for production.
 
 **It replaces two earlier versions of the same day.** They compared outside tools well and read the projects badly. The first missed
 most of their ingestion code, and the second Coffee's admin and every schedule. Since then all their files have been listed
@@ -55,8 +56,8 @@ code becomes the service as it stands.
 | Wine Registry | Writing down a paid call before sending it, and not repeating a doubtful one the same day | Written for one vendor. Buys again after one day. One data folder on one machine |
 | QuantFlux | The contact check that the SEC asks for | The rest comes from Covenant |
 
-**How much:** [44,481 lines](landscape.md#everything-that-would-move) of the 280,556 in the four public projects and Covenant. It won't be
-as many here, because the same rule now stands in several of them.
+**How much has to be accounted for:** [44,481 lines](landscape.md#everything-that-would-move) of the 280,556 in the four public projects and Covenant. That is a
+checklist for the moves. It isn't a size to reach, and that a project has something isn't a reason to put it in the core.
 
 **It can't be copied as it is.** Health's checkpoint is 230 lines, and importing it loads 17,317 more of Health
 (`extraction`). Its connection code loads 18. So the work is to cut those ties, one part at a time, with each
@@ -67,7 +68,7 @@ prototype answered all 24 questions (`moved_transport`). One thing was added: it
 
 ## Component by component
 
-Every row says ADOPT (use as is), WRAP (use behind our own small interface), EXTEND (start from existing code and add to
+**A framework that fails as a whole can still have a good part.** So each job is looked at by itself. Every row says ADOPT (use as is), WRAP (use behind our own small interface), EXTEND (start from existing code and add to
 it), BUILD or DEFER. Burden is an estimate for one maintainer: **low** is version bumps and a few hours a year,
 **medium** is one or two days a year, **high** is more.
 
@@ -75,9 +76,9 @@ it), BUILD or DEFER. Burden is an estimate for one maintainer: **low** is versio
 |---|---|---|---|---|
 | HTTP connections, and the address and host guard | **EXTEND** Health's `fetch.py`, with Coffee's `netguard.py` | 24 of 24 with Health's code (`moved_transport`). Coffee's check knows more address forms: Python's own test calls `64:ff9b::a00:5` public, and it leads to 10.0.0.5 | Security code that we own, and own already. httpcore2 also passed all 24 (`composed`), and is the way out if Health's code becomes a burden | Medium |
 | Robots rules | **ADOPT** Protego 0.7 | 25 of 26 checks passed, most of them from RFC 9309 (`lib_robots`). The miss is a file that starts with a byte order mark, which we would strip first | What to do when robots.txt is down stays our rule, with a setting | Low |
-| Retry | **EXTEND** Health's and Coffee's | No library, by its settings alone, gives up when told to wait longer than allowed. Each needed 13 to 20 lines of ours (`lib_retry`) | Their rules differ, and one has to be chosen | Low |
+| Retry | **EXTEND** Covenant's, whose waits are counted over the whole run | No library, by its settings alone, gives up when told to wait longer than allowed. Each needed 13 to 20 lines of ours (`lib_retry`) | The projects' rules differ. Covenant's was chosen, and the prototype asks at the same moments (`quantflux`) | Low |
 | Pace on one machine | **EXTEND** Covenant's, which processes share | Covenant's kept the gap between two processes, and Health's and Coffee's didn't (`pace_across`) | One more lock file or table | Low |
-| Pace and refusals across machines | **EXTEND** Health's shared record, and let one job at a time read a publisher | Health's jobs already share the last request to each host and who refused. Without it, two machines asked at the same moment (`remote`) | Two machines that read one host at the same time need the service's own limiter, or a share each | Medium |
+| Jobs, pace and payments across machines | **BUILD** one atomic operation, with a form for each store | Two machines kept one pace, and bought one thing once, on SQLite, Postgres and Hugging Face itself (`runners`, `live_hub`) | The one thing that everything rests on, so it has the most tests | Medium |
 | Configuration | **EXTEND** Health's `source_config.py`, and read the project's own catalog. **ADOPT** pydantic 2.14 | Health's blocks refuse a misspelt key already. pydantic names every mistake and exports a JSON Schema (`lib_config`) | Health's file is 1,955 lines, and some of it describes rows, which stay with the project | Medium |
 | YAML | **WRAP** PyYAML 6.0 | Keeps the last of two equal keys without a word, so we add a loader that refuses, 10 lines | `no`, `on` and dates still need quotes; validation catches them | Low |
 | Plan and digest | **BUILD** | Health's checkpoint notices changed settings, and that is the nearest thing. Adding a source left the digest of another alone; changing an address moved it (`factory`) | The digest's rules become a promise | Medium |
@@ -88,8 +89,8 @@ it), BUILD or DEFER. Burden is an estimate for one maintainer: **low** is versio
 | Jobs that go on where they stopped | **EXTEND** Health's `ingest.py` and Coffee's `connectors.py` | Both resume, flush while they run, and stop at a time limit (read, not measured) | The two most entangled parts | High |
 | Checkpoints and receipts | **EXTEND** Covenant's and Health's checkpoints. **BUILD** the receipt | Killed between saving the bytes and noting it, the next run finished and asked for one page again (`factory`) | The store's format must be migrated with care | Medium |
 | Files on this machine | **EXTEND** Covenant's `store.py` | Files named by hash, as Health and QuantFlux have them too. Writing beside the file and then `os.replace` never showed half a file (`lib_storage`) | | Low |
-| Files and state off this machine | **EXTEND** Covenant's store interface, which has a Hugging Face form | Health, Coffee, QuantFlux and Wine Registry keep theirs on Hugging Face, and scheduled jobs start on empty disks. Through this interface an empty machine went on where the last one stopped (`remote`, with a folder in Hugging Face's place) | Hugging Face itself wasn't tried. A dataset takes commits, so files go up in batches. Coffee's Google Cloud bucket would be a second form | Medium |
-| Paid calls | **EXTEND** Wine Registry's client | It notes the call before sending it, and never sent a doubtful one again the same day (`lib_spend`) | Four gaps to close first. A key that the provider repeats in JSON-escaped form is **saved to a file**. It buys again after one day, books a late credit to the wrong month, and two data folders each buy the same item | Medium |
+| Files and state off this machine | **WRAP** `huggingface_hub`'s commits. **ADOPT** Postgres where a project has one | An empty machine went on where the last one stopped, live. The client has two habits that had to be covered: it skips a commit that changes nothing, and it waits without a limit (`live_hub`) | Coffee's Google Cloud bucket needs a form of its own, and wasn't tried | Medium |
+| Paid calls | **EXTEND** Wine Registry's client | It notes the call before sending it (`lib_spend`). The prototype keeps that note where all machines see it, and buys nothing more until an unclear charge is settled (`runners`) | A person has to look at the provider's bill after a crash | Medium |
 | ZIP files | **EXTEND** Health's `archive.py`, and a limit on size for a file that a person picks | Python alone unpacked 64 MiB from a small file. A 25-line reader with limits refused it (`lib_archives`). Health's reader was read and not measured | One lie is still believed by the 25-line one: a member that states a false size with a matching checksum is cut to that size without an error | Low |
 | Handing over | **BUILD** a handshake that names no consumer, and a small bridge for each | A second, made-up consumer used it unchanged (`handoff`) | One more interface to keep stable | Medium |
 | Covenant | **EXTEND** it by one public function, and take its fetcher, checkpoints and adapters out once QuantFlux has moved | 22 of 26 joint questions pass, as they do by the best route that exists today (`handoff`). The four others are Covenant's own gaps | Until it's there, the bridge uses public names that Covenant doesn't document | Low |

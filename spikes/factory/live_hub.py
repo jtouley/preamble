@@ -202,16 +202,21 @@ def one(group: str) -> dict[str, Any]:
     """One group of experiments in a dataset of its own, which is deleted whatever happens."""
     api = client()
     name = f"{api.whoami()['name']}/preamble-spike-{secrets.token_hex(6)}"
-    api.create_repo(name, repo_type="dataset", private=True)  # and not exist_ok: it must be ours
     with tempfile.TemporaryDirectory() as held:
         try:
+            try:  # the name is random, and not exist_ok: it must be ours
+                api.create_repo(name, repo_type="dataset", private=True)
+            except Exception as exc:
+                if getattr(exc, "response", None) is not None:
+                    raise
+            # Without an answer it may be there all the same, and then it has to be deleted too.
             assert api.repo_info(name, repo_type="dataset").private is True
             if group == "numbers":
                 numbers, checks = measured(api, name, Path(held))
             else:
                 numbers, checks = {}, GROUPS[group](name, Path(held)).checks
         finally:
-            api.delete_repo(name, repo_type="dataset")
+            api.delete_repo(name, repo_type="dataset", missing_ok=True)
             gone = not api.repo_exists(name, repo_type="dataset")
             print(f"{group}: the dataset is deleted: {gone}", flush=True)
     return {

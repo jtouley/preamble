@@ -1,237 +1,415 @@
-# Spec: what Preamble does, and the words it's told in
+# Spec: what Preamble promises, and the words for it
 
-Part of [ADR 0001](0001-acquisition-architecture.md). Proposed on 1 January 2027, and not built. It was written from the full
-list of the projects' code and not from an example: [what the projects do today](../research/landscape.md#everything-that-would-move).
+Part of [ADR 0001](0001-acquisition-architecture.md). Proposed on 2 January 2027. A prototype of it runs in
+[spikes/factory/](../../spikes/factory/) and [spikes/boundary/](../../spikes/boundary/), and every table here with a check mark comes from its results.
+Nothing is built for production.
 
-**The aim is Covenant's, for the other half of the work.** Covenant took the same transformation code out of each project and
-left one copy. Preamble does that for ingestion. Two rules follow, and everything below serves them:
+Two rules stand above the rest:
 
-1. **One codebase.** When a project has moved, its own copy is deleted. A check in the project's CI then refuses new code that asks a
-   publisher by itself. The list of exceptions may only get shorter.
-2. **No regressions.** A project does after the move what it did before. Where Preamble would behave differently, the project's
-   file keeps today's behaviour, until the maintainer decides otherwise for that one case.
+1. **One codebase.** When a project has moved, its own copy is deleted, and its CI refuses new code that asks a publisher by itself.
+2. **No regressions.** What a project does today it does afterwards, until the maintainer decides otherwise for that one case.
 
-## One file says it, once
+## One source, from catalog entry to accepted load
 
-Today one fact of a crawl stands in up to four places: Python, Terraform twice, and the admin. Here it stands in one, and the others
-are made from it.
+The worked example is a company's filings. It's used throughout this page.
 
-```yaml
-# preamble.yaml, beside covenant.yaml
-version: 1
-project: coffee
-identity: {agent: coffee-data-bot, contact_from: CRAWL_CONTACT}
-store: {private: "hf://datasets/<owner>/<name>", staging: "gs://<bucket>"}
-choices: {from: "gs://<bucket>/choices.json"}   # written by the control plane. Without this line there is none
-defaults:
-  source: {robots: {rules: obey, unreadable: stop}, keep: bytes, limits: {bytes: 50MB, seconds: 30}}
-  job:
-    launcher: cloud_run
-    memory: 2Gi
-    stop_after: 225m
-    times: {first: "17 9 * * 1", resume: "17 15 * * 1", retry: {at: "47 21 * * 1", only: refused}}
-sources:
-  shopify:
-    reader: shopify
-    parameters: {store: {list: open_stores, platform: shopify}}   # a list that Coffee's own package registers
-    period: week
-    pace: {per_second: 1.5, pause_after_challenge: 14m}
-jobs:
-  crawl-shopify: {reads: [shopify], egress: shopify, late_after: 30m}
-```
-
-Health's sources look the same and live where they do now, one file each in `catalog/`:
-
-```yaml
-  weekly_cases:
-    reader: socrata
-    hosts: [data.example.gov]
-    terms: {read: 2026-12-01, keep: private}
-    period: {every: week, due_after: 6d}
-    started_by: [schedule, person, question]
-    live: {seconds: 25, pages: 12, hold: 1h}
-```
-
-This is the proposed form. The spike used a shorter one with fewer words, `spikes/control/coffee.yaml` and `health.yaml`. From those
-follow Coffee's 6 crawl jobs, 15 schedule lines, 6 permissions and 5 blocks of settings, and the times, options, locks and limits of
-11 of Health's workflows (measured: `control`). Adding a sixth crawl took two lines there.
-
-## The words
-
-50 words for Preamble, and five that belong to a control plane. The numbers say how many separate needs in each project's code a word answers, out of 552
-(`spikes/census/needs.json`). Every need was sorted into one word by an agent that was told to look for what doesn't fit. What it
-found missing was written in. A word's own settings belong to it, and aren't listed here.
-
-<!-- spikes:words -->
-
-| Word | What it says | Health | Coffee | Wine Registry | QuantFlux | Covenant |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Connections** |  |  |  |  |  |  |
-| `hosts` | The only hosts and paths that a source may ask, on redirects and next links too. `moves: anywhere` lets a redirect go to another public host, after the same checks of address, robots.txt, `deny` and pace, and without a secret, as Coffee does for shops that move. HTTPS and public addresses only, and the connection goes to the address that was checked. A POST is never redirected | 10 | 1 |  |  | 1 |
-| `limits` | The most bytes, unpacked bytes, seconds, redirects and free disk. A stalled read counts as time. Large files go to disk and not to memory | 14 | 1 |  | 1 | 1 |
-| `identity` | The user agent and its contact, which may come from a secret. Without one nothing is sent. The names that robots.txt may know us by | 1 | 1 | 2 | 1 | 1 |
-| `secrets` | The names of secrets, and the one host and place where each is sent, never another that a publisher points to. They are cut out of records, errors and logs. A step gets only its own | 6 | 2 | 1 | 2 | 2 |
-| `egress` | The network address that a job leaves from, a proxy or an extra certificate. Recorded with each run | 1 | 3 |  |  |  |
-| `request` | Method, headers and a declared body, sent to one address. Asks again only if it changed: an unchanged answer is noted as checked | 16 |  | 1 | 1 |  |
-| **Publisher's rules** |  |  |  |  |  |  |
-| `robots` | `obey`, and what to do when robots.txt can't be read. An override names its hosts and its reason, and each receipt says so | 7 | 3 |  |  |  |
-| `terms` | The day they were read, whether a copy may be kept or handed on, and until when. Checked for every source before the first request | 5 |  | 2 | 3 | 1 |
-| `deny` | Hosts that are never asked, those that opted out among them. Checked on every request and redirect, whoever started it | 3 | 2 | 1 |  |  |
-| `started_by` | Who may set off a read: the schedule, a person, a question. `first_try` rules out every repeat | 2 | 2 | 2 |  |  |
-| `pace` | The gap between requests, for a host or a group of hosts together. The longest of all that apply, robots.txt's among them. Written down before each request, so a new run keeps it | 12 | 1 | 1 | 1 | 1 |
-| `refusal` | What counts as a no: a status, a block page, a web page in place of a file. How long every job then leaves the host alone | 7 | 2 |  |  | 1 |
-| `retry` | Which failures pass, and how long to wait. Never after a refusal, and never beyond the deadline | 10 | 4 |  |  | 1 |
-| **What is asked** |  |  |  |  |  |  |
-| `reader` | How a source is read, from the table of readers. It brings its own settings, and its companions such as a codebook | 13 |  | 1 |  |  |
-| `parameters` | One request for each year, place, name or search term, from a list, a range, a file, another source or a project's own list | 38 |  | 1 | 2 |  |
-| `paging` | By offset, cursor, next link or list of files. Stops with an error at its cap, checks the publisher's total, and starts again if the list moved | 14 | 1 |  | 1 | 2 |
-| `links` | Which links on a page are the files, by text or pattern, how many at most, and none found is an error | 9 |  |  | 1 | 1 |
-| `crawl` | A queue of pages: order, when each is due again, shares and caps for each site, traps, one try reserved before it's used | 8 | 1 | 1 |  |  |
-| `browser` | Pages and downloads that need a browser: what to open, click and wait for, and whether to keep a picture. No way round a refusal | 14 |  |  |  |  |
-| `discover` | Portals and directories that list possible sources. What was found, first and last seen | 2 | 4 |  |  |  |
-| `probe` | Asks for a size, a date or a list of fields without the data | 1 |  |  |  |  |
-| `paid` | A call that costs: budget for a run and a month, written down before it's sent, never bought twice, stops when the allowance ends | 6 | 3 | 4 |  |  |
-| `upload` | A file that a person hands in, its size and types. Marked as such. A project may forbid it | 2 | 1 | 2 | 1 | 1 |
-| `live` | A read set off by a question: seconds, pages, and how long the answer may be held | 2 |  | 1 |  |  |
-| `pin` | The expected checksum or layout. A change is refused, or reported | 3 | 2 | 1 |  |  |
-| **What is kept** |  |  |  |  |  |  |
-| `keep` | `bytes`, or `fingerprint` where the terms allow no copy. Until when. `preamble forget` deletes a source everywhere, old versions in the private store too | 6 |  | 2 | 1 |  |
-| `store` | The private place for files and state. Checked to be private and ours before every use. Files go by their hash, are never replaced, and are checked again when read | 13 | 6 | 8 | 4 | 2 |
-| `receipt` | What was asked, when, from where, each file's hash, size and order, what was expected and what came, the rules that were set aside | 2 |  | 1 |  | 1 |
-| `hold` | An answer that is set aside: far smaller than the last, or one row per person. The last good one stands, with its own date | 4 | 2 |  | 1 |  |
-| `changes` | New, changed and gone, against the last complete read. Nothing is called gone after a read that stopped early | 2 |  |  |  |  |
-| `handoff` | The consumers that get the receipt. Their verdict comes back, and decides which periods are still missing | 1 |  |  |  | 1 |
-| **Runs** |  |  |  |  |  |  |
-| `period` | Week, month, day or item, and the first one. When it's due, when it has settled, the calendar it follows. A period that is done or closed isn't read again | 11 | 3 |  | 5 | 1 |
-| `checkpoint` | Every answer is saved before the next is asked for. A stopped run goes on from there, unless its plan changed or the first page is too old | 5 | 3 |  |  | 2 |
-| `deadline` | When a run stops by itself, inside the platform's limit, and the most requests. Work left over isn't a failure |  | 3 |  | 1 | 1 |
-| `run` | A first row with what is expected, a last row with what came: ok, partial, refused, failed or died. One log line for each request | 15 | 5 |  |  |  |
-| `mode` | Counted, or a test that touches nothing counted. One source, a part, or a replay from saved files | 4 | 4 |  |  |  |
-| `fanout` | One job for each source or group of hosts, side by side, then joined. Two sources that share an address read it once | 8 |  |  |  |  |
-| `quarantine` | A source that ended two runs, or failed for weeks, is left out until a person brings it back | 3 | 1 |  |  |  |
-| **Jobs** |  |  |  |  |  |  |
-| `schedule` | Named times for each job, in one place, and a switch for all of them. A time may ask for less, such as `only: refused` | 6 | 2 |  | 1 |  |
-| `launcher` | Where a job runs: Cloud Run, GitHub Actions or this machine. Memory, tries and a pinned image. A dead run isn't started again once a publisher was asked | 4 | 8 |  |  |  |
-| `lock` | Jobs that take turns, across workflows too, a workflow with itself, or one source at a time. A later one waits, and a turn ends when its holder dies | 8 | 2 | 1 | 1 | 1 |
-| `guard` | Reasons to refuse a start: already running, in a scheduled window, period closed, waits for another job. Some can be overridden, with a reason | 3 | 6 |  |  |  |
-| **Reports** |  |  |  |  |  |  |
-| `health` | For each source and job: refusals, short results, streaks and trend, against the last period. May fail the run | 2 | 5 |  |  | 1 |
-| `late` | When a period counts as late, and the share that must be on time. Says so when it can't tell. Counts a schedule that the platform switched off | 2 | 4 |  | 3 |  |
-| `alert` | One issue or email for each kind of trouble, closed when it's over. Also when a job couldn't start | 3 | 6 |  |  |  |
-| `public_log` | What a log that others can read may say: counts and kinds, no hosts, files, addresses or people | 4 | 1 |  | 1 |  |
-| **The file itself** |  |  |  |  |  |  |
-| `layers` | Defaults, project, profile, source. A later one may only tighten, and an unknown word is refused. Private settings come from the store, and the last good copy stands in | 9 |  |  |  |  |
-| `generate` | Files made from this one: workflows, Terraform's input, and the offer that a control plane reads. CI fails when one is out of date |  | 1 |  |  |  |
-| `check` | Reads every source, names what is missing, and can test keys, without asking a publisher for data | 3 |  |  |  |  |
-| `extension` | A project's own reader, list, guard, crawler, launcher or alert, registered by its package. It gets the guarded connection and no other | 1 |  |  |  | 1 |
-| **The control plane's, not Preamble's** |  |  |  |  |  |  |
-| `action` | What a person may start and cancel, with checked choices | 2 | 2 |  |  | 1 |
-| `choice` | Pause a source, pick or drop one, accept a smaller result for one period. Who, when and why. Undone by another choice | 1 | 8 |  | 1 | 1 |
-| `audit` | Every start, cancel, choice and refusal, written in the same step as the change. The same request sent twice counts once |  | 3 |  |  |  |
-| `access` | Who may use it. Without its settings or its database it answers no |  | 3 |  |  |  |
-| `add_source` | A person proposes sources while it runs, one or a list. Duplicates and opted-out ones are refused, unclear ones wait for review |  | 3 |  |  |  |
-
-<!-- /spikes:words -->
-
-**A new word** needs three uses in two projects, or ten in one. That is Covenant's rule. `browser`, `fanout`, `layers`, `check`, `probe`,
-`changes` and `generate` serve one project so far. `browser` meets the rule. The other six don't yet, though `fanout` and `layers` come
-close and serve dozens of Health's sources. They have to earn their place while it's built, or go back to being one project's own code.
-
-## Which rule wins
-
-- **The strictest one.** A later layer or a person's choice can slow a source down, shrink a limit or stop it, and never the reverse
-  (measured: `only_tighter`, `choice_robots`, `choice_no_copy`). Fetching when robots.txt can't be read is the project's to allow,
-  and never a choice's.
-- **`deny` stands where every request passes,** not at the ways of starting a run. In Coffee, the crawls of one store that the admin starts
-  don't look at opt-outs (read in the code, not run). Here no way of starting can forget to.
-- **The publisher's no ends it.** No retry, no browser and no second address after a refusal. Every job sees it until its time is over.
-
-## The control plane is a program of its own
-
-Preamble does the ingestion. What a person starts, pauses and picks belongs to a control plane, which may live in another repository (the
-maintainer, 1 January 2027). They share three small documents, each with a version, and no code.
-
-| Document | From, to | What it says |
+| Step | Where it's written | What it says |
 |---|---|---|
-| **Offer** | Preamble to control plane | The sources and jobs, what can be chosen for each, and its plan's digest. A page can draw its forms from it |
-| **Choices** | Control plane to Preamble | For each source: paused or not, tighter limits, which to read. With a checksum |
-| **Runs** | Preamble to control plane | One line for each start and end: job, source, outcome, reason, and the receipt's ID |
+| **Catalog entry** | `catalog/company-facts.yaml`, which Covenant reads too | `endpoint_template: https://facts.example/facts/CIK{cik}?as_of={as_of}`, `max_bytes`, `requests_per_second`, `terms` |
+| **Source** | `preamble.yaml` | `format: json`, `partition_by: [cik, as_of]`, defaults of the project: `keep_days: 90`, who is asking |
+| **Plan** | `preamble plan company-facts --set cik=320193 --set as_of=2026-12-31` | Every value with its line, the parts with their versions, and a digest over all of it. No secret, no request |
+| **Agreement** | The project's bridge | The plan, the binding and the contract fit together. Otherwise it ends here, with 0 requests |
+| **Job** | Shared state | One for project, source, partition and run. Leased to whoever works on it |
+| **Requests** | The engine | robots.txt, then a turn, then the request. Each answer is saved with the next proposal before the next request goes out |
+| **Receipt** | Shared state | Written in one step with the end of the job and the new mark, and only if the read is whole |
+| **Evaluation** | The bridge's own state | Covenant took it, or not, with a reason and how far it was checked |
 
-- **Any control plane fits.** One in SQLite was replaced by a file written by hand, and Preamble wasn't changed (measured: `swapped`). It
-  knew what to offer from the offer alone, and imports nothing of Preamble's (`offer`, `apart`).
-- **None fits too.** Preamble runs without one (`alone`). Health can keep its choices in files in Git, as it does now.
-- **Choices that can't be read,** or that use a newer version, are never ignored. The last good copy stands, and without one nothing is
-  asked (`unreadable_first`, `unreadable_later`, `later_version`).
-- **Starting** is running a job by its name, with options that the offer lists. Preamble itself refuses what must never happen, such as
-  two runs at once (`one_at_a_time`, `dead_run`). So a mistake in a control plane can't harm a publisher.
+## How the values combine
 
-**Coffee's admin is the first one.** Its page, sign-in, database and everything about coffee stay as they are. It reads the offer where it
-has its own list of crawls today, and writes the choices where it has its snapshot. A control plane to share is worth building when a second project
-wants one.
-
-## Where it runs
-
-Each project runs its own copy of the one package, because nothing private leaves the project it belongs to.
-
-| | Health, Wine Registry, QuantFlux | Coffee |
-|---|---|---|
-| **Jobs** | GitHub Actions, or by hand. The workflow files are generated | Cloud Run. Terraform reads a generated file |
-| **Server** | A Hugging Face Space for Health and Wine Registry. Preamble is a library in it, for live reads | The admin and the app, which only read the documents |
-| **Runs, queues and turns** | SQLite, saved to the private store, as Health keeps its crawl queue | SQLite for each job. Turns that several jobs share need a place that all of them reach |
-| **Files** | Private Hugging Face datasets and buckets | The same, and a Google bucket for unfinished crawls |
-
-A launcher is an extension that writes a platform's files and says how a run is going. A job that reads publishers runs
-in two steps. The first asks and holds no key to the store. The second saves and asks nobody. Health does this today.
-
-## What a run leaves behind
-
-- **The receipt** is written last, so it exists only for a read that is whole. A read that stopped early leaves its run row and what it
-  saved.
-- **`keep: bytes`** keeps what the publisher sent, unchanged. **`keep: fingerprint`** keeps its checksum, size, time and address, and
-  gives the bytes once to the consumer. Health needs it for sources whose terms allow no copy.
-- **An outcome is a value and not a sentence:** ok, partial, refused, failed or died, with a reason from a list. Health's jobs read each other's log titles
-  for this today.
-- **A test run writes elsewhere,** and can't see or change what a counted run left.
-- **`preamble forget <source>`** deletes it everywhere, older versions included, and asks each consumer to do the same.
-
-## A project's own code
-
-Some things are needed once. They stay in the project, written against a small interface and registered by its package, as Covenant's hand-written models
-are. YAML names them by ID and can't name a module. An ID that two packages claim is refused.
-
-| Interface | Example that stays by hand |
+| Level, from the widest | Written by |
 |---|---|
-| Reader | A publisher with a form of its own |
-| List | Coffee's open stores, which a dbt query works out |
-| Check after a run | Coffee's rule for a catalog that came back too small |
-| Score or order | Health's model that picks which links to try |
-| After the bytes | Reading text in Health's page pictures, removing a photo's location, Wine Registry's smaller cut of a large file |
-| Launcher, store, alert | A platform that only one project uses |
+| 1. built in | Preamble. The same as Covenant's, so an entry that says nothing means the same to both |
+| 2. `ingest.crawl`, 3. `defaults`, 4. `profiles.X` | The project |
+| 5. the catalog entry | The project, about the publisher |
+| 6. `sources.X` | The project |
+| 7. a choice | A person, through the control plane. Not part of the plan's digest, and named in the receipt |
+
+- **A limit can only be tightened.** `hosts`, `max_bytes`, `max_seconds`, `max_requests`, `requests_per_second`, `max_wait_s`, `robots`,
+  `robots_unreadable`, `may_store`, `keep`, `keep_days`, `stays`, `echoed_secret`, `reacquire`. A source or profile that asks for more is refused. A
+  catalog entry or a choice that allows more changes nothing, since it says what is possible and not what is wanted.
+- **For an option the most specific level wins.** `user_agent_env`, `quota_group`, `time_limit_s`, `retry_waits_s`, `resume_within_s`.
+- **What is built in isn't a limit on the project.** It's what holds when nobody said anything.
+- **A run fills slots and nothing else.** `parameters` names them, each with a type or a pattern. `--set max_bytes=…` is refused.
+- **Unknown words, words given twice and keys typed in place of a variable's name** are refused, and the value isn't repeated in the message.
+
+## The six places for code
+
+| Place | It answers | Comes with Preamble |
+|---|---|---|
+| `request` | What is asked first, given the parameters and how far we got | `template`, `handle` (a file that a person picked) |
+| `pages` | What comes after this page | `single`, `link`, `number`, `offset`, `cursor` |
+| `discovery` | Which partitions there are, read from another source's receipt | `from_receipt` |
+| `incremental` | From where to ask, and the new mark after a page | `newest` |
+| `completion` | What is missing at the end. Without its consent there is no receipt | `ended`, `counted`, `sha256` |
+| `storage` | Keeps, finds and deletes files by their hash | a folder, a Hugging Face dataset |
+
+The first five are parts that YAML names by ID. Storage is chosen by where a run happens and not by a source. The interfaces are
+[60 lines](../../spikes/factory/parts.py). A part registers with an ID and a version, and `extensions: {pages.export_job: 1}` in `preamble.yaml`
+says what a project counts on. A missing part, another version or an ID that two packages claim is refused.
+
+**A part is never given a connection or a key.** It returns what it would like to have sent. The engine then checks the host, HTTPS, the address, robots.txt, the
+pace, the number of requests and the price, adds the secret, and sends it. A part that opens a connection by itself ends the run
+(measured: `rogue_elsewhere`, `rogue_plain_http`, `rogue_itself`, `rogue_curious`). This catches mistakes and not attackers: a part is installed code and is reviewed as such.
+
+**What doesn't go together** is refused before the first request. A part says what it needs and gives, and the rest are rules:
+
+<!-- spikes:illegal -->
+
+| Together | Refused, because |
+| --- | --- |
+| Pages that are read from JSON, and `format: bytes` | gauges: pages.offset needs ['json'], and this source has ['bytes', 'kept', 'pages'] |
+| A checksum for one file, and a source in pages | gauges: completion.sha256 needs ['one_file'], and this source has ['json', 'kept', 'pages'] |
+| `incremental` by a field, and `format: bytes` | gauges: incremental.newest needs ['json'], and this source has ['bytes', 'kept', 'one_file'] |
+| Terms that allow no copy, and `keep: bytes` | gauges: the terms allow no copy, so `keep: fingerprint` has to be said |
+| A price, and retries | gauges: a paid request is never sent again by itself, so `retry_waits_s` has to be [] |
+| A price, and `keep: fingerprint` | gauges: a paid answer that isn't kept would be bought again |
+| A POST, and pages that change the address | gauges: a POST is sent once, so it can't be paged by changing its address |
+| A file that a person picked, and pages | gauges: a file that a person picked is read once, so it has no pages and no next time |
+| A list that comes from a source which waits for this one | gauges needs readings needs gauges |
+| `partition_by` something that isn't a parameter | gauges: `partition_by` names something that isn't a parameter |
+| A key typed where a variable's name belongs | gauges: a field for a secret holds the name of a variable |
+| A header named like a secret, among the ordinary ones | gauges: a header is named like a secret, so it belongs in `secret_headers` |
+| A key in the address | gauges: the address carries a credential. Name its variable in `secret_parameters` |
+| An address outside `hosts` | gauges: evil.example is not in `hosts` |
+| A part that nobody registered | pages: nothing is registered as os.system |
+| A word that Preamble doesn't know | sources.gauges.robot: Extra inputs are not permitted |
+
+<!-- /spikes:illegal -->
+
+## Secrets
+
+- **A secret is named, and never written.** `secret_headers: {X-Api-Key: EDGE_KEY}`. Its value is read when a run starts, and one under 8 characters
+  is refused, because it couldn't be found again in an answer.
+- **It goes to the source's own host only,** and not where a redirect or a next link points. A parameter of the same name in a next link is taken out, and ours is added
+  for its host. In a redirect to another host it stays as it was given, because it can be part of a signature.
+- **An answer that repeats it is not stored.** It's looked for as it stands, URL-encoded and JSON-escaped, before the file is put away. By default the run fails with
+  `secret_echoed`. A source can say `echoed_secret: strip`. Then a copy is kept in which it is replaced by `[removed]`, and the receipt has the checksum
+  of what was sent beside that of what was kept. So keeping bytes unchanged gives way to keeping a key out of a store, and the receipt says so.
+- **Notes and messages** hold hosts, paths and reasons from a list. They never hold an answer's text.
+
+## Who owns a run
+
+**Preamble is a service by what it promises about a job, and not because a server runs.** A laptop, a GitHub workflow, a Space and a Cloud Run job each
+call the same library or command. They share a state, and nothing else.
+
+| Question | Answer |
+|---|---|
+| **Which job is it?** | Project, source, partition and the run's name, as one ID. Whoever starts the same again gets the same job. A scheduler names a run by its slot, such as `weekly-2027-W01` |
+| **Who works on it?** | Whoever holds its lease, five minutes unless it's renewed. Another start is told `already_running` |
+| **What if it dies?** | When the lease is over, the next start goes on after the last saved answer, while the checkpoint is young enough. Nobody restarts it by itself: that is the scheduler's part |
+| **What if it only seemed dead?** | Each takeover raises a number on the job, and every write checks it. The old one is told `lease_lost` and writes nothing |
+| **How is it stopped?** | `cancel` from any machine. The worker hears it before its next request, and on Hugging Face within about a second. No receipt is written, and a cancelled run isn't picked up again |
+| **Who keeps the pace?** | The state. Each request has a turn, counted for the publisher's site or a named `quota_group`, whoever asks |
+| **Who pays?** | A payment is reserved before the request goes out. If its outcome was never noted, nothing more is bought from that source and the amount counts against the budget, until a person looked at the provider's bill and said `settle` |
+| **What about upgrades?** | A job is finished by the main version that began it. Another one refuses it and says so. A changed plan is a new run |
+
+Commands: `check`, `offer`, `plan`, `run`, `cancel`, `runs`, `expire`, `unclear`, `settle`. They end with 0 when it's done, 75 when it should be tried later, 1 when it
+failed, was refused by the publisher or was cancelled, and 2 when the configuration is wrong.
+
+**What outlives the process that was started:** the job and its progress up to the last checkpoint, the mark, the pace, reservations, the cancel. **What doesn't:** the request that was under way, and on Hugging
+Face the answers since the last commit. Those are asked for again, and never paid for again.
+
+<!-- spikes:runners -->
+
+| Question | SQLite | Postgres 16 | Hugging Face, live |
+| --- | --- | --- | --- |
+| Two machines start the same run at once. Is it read once? | ✓ | ✓ | ✓ |
+| Started once more when it's done, is it the same receipt, with no request? | ✓ | ✓ | ✓ |
+| Killed after two pages of five. Does another machine go on from there? | ✓ | ✓ | ✓ |
+| A machine hangs, and another takes over. Can the first still write when it wakes? | ✓ | ✓ | ✓ |
+| Cancelled from another machine, does it stop asking and leave no receipt? | ✓ | ✓ | ✓ |
+| Two machines read one publisher, each its own source. Do they keep its pace together? | ✓ | ✓ | ✓ |
+| Two machines want the same paid answer at once. Is it bought once? | ✓ | ✓ | ✓ |
+| Killed after sending and before noting the answer. Is it bought again? | ✓ | ✓ | ✓ |
+| Does the unclear charge count against the month's budget until then? | ✓ | ✓ | ✓ |
+| Once a person has said that it wasn't charged, does the same run finish? | ✓ | ✓ | ✓ |
+| Is a run that another main version began left alone, and one of a near version finished? | ✓ | ✓ | ✓ |
+| Is it the same plan and result by hand, and from a scheduler with a control plane's choices? | ✓ | ✓ | ✓ |
+| When the state can't be reached, is nobody asked anything? | ✓ | ✓ | ✓ |
+
+<!-- /spikes:runners -->
+
+`✓` passed, `✗` failed, `·` not asked. Every worker is a process of its own. They ran on one machine, so separate machines on real platforms are still to be shown.
+
+### One operation, and who provides it
+
+`change(keys, decide)` reads some documents, decides and writes them, all or nothing. Jobs, leases, turns, payments, marks and receipts use it and no other.
+
+| Platform | State | What makes it atomic | Files |
+|---|---|---|---|
+| A laptop, a server with a disk | SQLite | A write transaction | A folder |
+| GitHub Actions, Hugging Face Spaces | A private Hugging Face dataset | A commit names its parent, and is refused when somebody came first | The same dataset, in the same commit |
+| Cloud Run | Postgres, the one Coffee has | A transaction under a lock | A bucket. In the test, a shared folder |
+
+- **When the state can't be reached, nobody is asked anything.** The command ends with 75 and `state_unavailable`. This holds at the start and in the middle.
+- **Two stores for one publisher share no pace.** So all jobs of a project that can read the same publisher use one state. Coffee's fallback in GitHub Actions needs the same Postgres, or
+  has to be switched on by hand when Cloud Run is off.
+- **Answers are collected on Hugging Face and committed every minute,** since each commit takes a moment. A payment, a receipt and a cancel never wait.
+- **A dataset that isn't private is refused** before every use.
+
+<!-- spikes:hub-numbers -->
+
+| On the real Hub | Seconds |
+| --- | --- |
+| Commit of one note | 9.43 (8.1 to 13.91, of 10) |
+| Commit of 50 notes | 9.67 |
+| Commit of a 5 MB file | 10.02 |
+| Commit of a 50 MB file | 15.57 |
+| Ask whether anything changed | 0.05 (0.05 to 0.06, of 5) |
+| Read one note | 0.11 (0.11 to 0.12, of 5) |
+| 16 changes to one note, by 4 writers at once | 15.08 (8.39 to 18.74, of 16) |
+| Squash the history | 0.28 |
+| Delete a file for good | 0.54 |
+
+<!-- /spikes:hub-numbers -->
+
+**How long a commit takes changes from hour to hour.** In the first run of the same day one note took 0.39 s at the median, and 30 s at worst (`live_hub_first`). In this
+run each took 8 s or more, and so did a commit by the client alone, without Preamble. Why isn't known. Three rules follow:
+
+- **Nothing may count on a quick commit.** A lease is 300 seconds. After 45 seconds without a byte Preamble looks whether the commit went through, and tries again if it didn't.
+- **Fewer commits.** What can wait goes along with the next one that can't.
+- **A read that a person waits for** keeps its state in SQLite or Postgres, or is measured first. On the Hub it waits for a commit before its request.
+
+## The control plane
+
+It shares three documents with Preamble and no code, and it can be left out.
+
+- **Offer:** the sources, their parameters, and the limits that a choice may tighten.
+- **Choices:** pause a source, or tighten its limits. A word that Preamble doesn't know, or a file that it can't read, is never passed over. The last good choices stand, and without any nobody is asked.
+- **Runs:** one line for each change of a job. A `running` line whose lease is over is a run that died.
+
+Starting a run is the platform's command. What must never happen, Preamble refuses itself, so a mistake in a control plane can't harm a publisher. Coffee's admin keeps its
+page, sign-in and database. Schedules and the files that platforms want can be generated from one file, as `spikes/control/` shows for 17 jobs of today.
 
 ## Where Covenant begins
 
-Covenant plugs in the same way. It gets a receipt and its bytes, and gives back a verdict. Preamble never reads a contract. A second consumer
-used the same handshake with no change to it (measured: `handoff`).
+Preamble doesn't know Covenant. **The project's bridge** knows both, by their documents. It's a few hundred lines that come with Preamble as an optional
+package, and it runs as part of the project. Its settings are `handoff.yaml`:
 
-| Leaves Covenant | Stays in Covenant |
-|---|---|
-| `lake/fetch.py`, `lake/checkpoint.py`, `lake/landing.py`, and the asking half of `lake/ingest.py` | Accepting a load, manifests, rejecting and restoring |
-| The asking half of the file and JSON readers, and `adapters/periods.py` | Checks on what arrived, typing and reading |
-| The catalog's words about asking | `remote.py` and the Hugging Face store, which carry builds too |
+```yaml
+bindings:
+  - source: company-facts
+    consumer: covenant
+    contract_ref: facts                     # resolved by the consumer, to one revision
+    partition_by: [cik, as_of]              # the load key, in this order
+    media_types: [application/json]
+    assurance: validated                    # less than this is refused before anything is fetched
+    outlives: "accepted loads are kept as evidence for what was published"
+```
 
-That is 1,515 lines. Preamble starts its own store from Covenant's 127-line Hugging Face one. Two copies of it is the price of neither
-depending on the other.
+### The names of one file
 
-Two things need words on both sides. Covenant's paging reads from the contract which field holds the records, and here the source says it.
-Preamble learns from Covenant's verdict which periods are still missing.
+December's file, before and after the contract was corrected:
+
+<!-- spikes:names -->
+
+| December's file | Rejected | Accepted |
+| --- | --- | --- |
+| Issuer | 0000320193 | the same |
+| Logical period | 2026-12-31 | the same |
+| Load key | 0000320193.2026-12-31 | the same |
+| Receipt | eb29600f… | the same |
+| Source revision | 7572e999… | the same |
+| Plan digest | 9e41aa7c… | the same |
+| Binding revision | d396d989… | the same |
+| Contract revision | 2e7dca75… | **a560ae53…** |
+| Evaluation | 79459f1e… | **bfc42033…** |
+| Outcome | rejected | **accepted** |
+
+<!-- /spikes:names -->
+
+- **The logical period** is what the file is about, and comes from the plan. When it was fetched is another date, and stands in the receipt.
+- **The source revision** is a checksum over the files' checksums in order. The same content has the same one, whenever it was fetched.
+- **The binding revision** is a checksum over the binding. **The contract revision** comes from the consumer.
+- **Neither is in the plan's digest.** That is why a corrected contract can't cause a request.
+
+### Who writes what
+
+| What is written | By | Its key. The same key twice changes nothing |
+|---|---|---|
+| Job, parts, receipt | Preamble | project, source, partition, run |
+| Agreement | The bridge, before the run | plan digest, binding revision, contract revision, load key |
+| Intent | The bridge, before it asks the consumer | the evaluation's ID |
+| Accepted version | The consumer | its own. After a crash the bridge finds it again through the intent |
+| Evaluation | The bridge, afterwards | consumer, receipt, binding revision, contract revision, load key |
+| Request to fetch again | The project | its own number, counted from the first job |
+
+### Five traces
+
+1. **Delivered twice.** One request, one load, and the same evaluation both times.
+2. **Rejected.** The version before is still served. The period is a gap, and stays one when the next period goes well.
+3. **Corrected.** The same bytes get a new evaluation under the new contract revision, with no request. The plan is unchanged.
+4. **A part is lost.** That is no verdict of the consumer. The evaluation says `unavailable: part_missing`, and only then may the project ask again: `run … follows {request, receipt,
+   evaluation, reason, authorized_by}`. It's a field of the new run and of its receipt, and no seventh document. `authorized_by` is a rule or a role and no name. `reacquire` bounds it, once unless
+   it's set otherwise, counted from the first job of the line. So two lost files in a row end with `asked_again_enough`. The bridge refuses to write such a request for a rejection, and Preamble refuses to take it.
+5. **Expired while nobody could take it.** The receipt, the evaluations and a note of the deletion survive. Preamble answers `expired`, the bridge `receipt_expired`, and the gap says that it can't be replayed.
+   Fetching it anew is a new run, which a person or a schedule starts.
+
+**Gaps of a source that is read in stretches.** Each receipt says from where to where it reads, and the mark moves on with the receipt. So a rejected stretch isn't fetched again and isn't forgotten: it's a gap with its receipt. With `in_order: true` the later ones wait for it
+(`waits_for_earlier`), for a consumer that can't take them out of order.
+
+<!-- spikes:boundary -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| Is the binding checked against plan and contract before the first request? | ✓ | load key 0000320193.2026-09-30, contract revision 2e7dca75, 0 requests |
+| Is a binding refused before the first request when the consumer can't keep its promise? | ✓ | assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, media_type; each for its own reason |
+| 1. Fetched once, delivered twice: one load? | ✓ | 1 load, 1 request, one evaluation: accepted, validated |
+| 2. A load is rejected: is the version before it still served? | ✓ | missing_field; September is served as it was, and is listed as behind |
+| 2. And does its period stay a gap after the next one went well? | ✓ | December: missing_field, can be replayed until 2027-04-02 |
+| 3. The contract is corrected: are the same bytes taken under a new evaluation, and nobody asked? | ✓ | evaluation 79459f1e rejected, then bfc42033 accepted; 0 requests |
+| 3. Is the plan still the same? | ✓ | 9e41aa7c0db1 |
+| 3. Are both gaps closed then? | ✓ | 0 gaps, 4 loads |
+| 4. Can a rejection be turned into a request to the publisher? | ✓ | no: the bridge won't write it, and Preamble won't take it |
+| 4. Is a lost part fetched again when the project says so, tied to the first receipt? | ✓ | 1 request, and 0 gaps left; the new receipt names the old one and "rule: one try for a lost part" |
+| 4. And when the new one is lost as well? | ✓ | asked_again_enough, counted from the first job of the line; the same request once more: part_missing; 0 requests |
+| Is a value that is no number refused by a source that is judged? | ✓ | rule_failed |
+| 5. The files ran out while nobody could take them. Is every way to replay them shut? | ✓ | bridge: receipt_expired; Preamble: expired; 0 files left; 0 requests |
+| 5. What is left of it, and is the gap still told? | ✓ | receipt, evaluations and a note of the deletion; the gap says it can't be replayed, for 2027-06-30 |
+| Covenant is asked to delete its copies. Is its answer written down, also when it's no? | ✓ | 7 times `kept`, and 6 files still in its lake |
+| A later field is passed over, a later version and a missing field are refused? | ✓ | receipt_version, receipt_malformed |
+| Does the bridge know Preamble by its documents alone? | ✓ | it imports neither Preamble nor Covenant; all 17 evaluations fit their schema |
+| A source that isn't judged takes a wrong value. Does the evaluation call it validated? | ✓ | no: accepted, and no more than `loaded` |
+| A stretch in the middle is rejected. Does the one after it wait, and follow once it's put right? | ✓ | ['accepted', 'missing_field', 'waits_for_earlier'], then ['accepted', 'accepted'] |
+| Does a consumer that can delete say so? | ✓ | deleted |
+| 6 parts of 32 MiB are handed over. How much memory does it take? | ✓ | 2 MiB, where the first bridge took 192 |
+| And in the form that Covenant takes them? | ✗ | 192 MiB: its RawFetch holds the bytes. Work for a pull request there |
+| The last part is larger than its receipt says and than is allowed. Does the consumer see any? | ✓ | part_too_large: 0 parts handed over, 0 left behind |
+| Killed in the middle of a handover. Is its copy gone after the next one? | ✓ | 1 folder until then, 0 afterwards |
+
+<!-- /spikes:boundary -->
+
+### How far it was checked
+
+| `assurance` | It means | Covenant supplies it |
+|---|---|---|
+| `received` | The bytes are the ones in the receipt | Also for a load that it rejected |
+| `loaded` | The consumer took it. Values may still be wrong, and are found at the build | For a source that isn't `judged` |
+| `validated` | Every value was checked against the contract before it was accepted | Only for a source with `judged: true`, which needs a date in its key |
+
+The binding says what the project counts on. If the consumer can't supply that, the agreement fails, before a request. An evaluation never says more than the consumer did.
+
+### Which copy lives how long
+
+| Copy | Kept by | Until | And then |
+|---|---|---|---|
+| The files | Preamble | `keep_days`, or without end | Deleted, and on Hugging Face from older revisions too. A receipt, its evaluations and a note remain |
+| The files of a run that ended without a receipt | Preamble | The next `expire`. A run that waits counts as ended after a day | Deleted, except what was paid for |
+| The bridge's staging | The bridge | One evaluation | The folder is removed. After a crash, by the next run on that disk |
+| An accepted load | Covenant | Its own rules | It's asked to delete, and its answer is written down: `deleted` or `kept`. Covenant says `kept` today |
+
+Preamble doesn't promise deletion everywhere. A source with `keep_days` and a consumer that can't delete needs the line `outlives`, in which the project says why that is right. Without it the binding is refused.
+
+**Where no copy may be kept,** `may_store: false` needs `keep: fingerprint`. The bytes then exist in one folder of that run while they are read, and nowhere after it. If the process is killed, the next run on that disk deletes them first. The receipt
+has checksum, size, time and address, and no file. Since Covenant stores what it takes, such a source can't be bound to it: `no_copy_may_be_kept`, before a request.
+
+**Large files.** The bridge copies each part into its own folder while it counts and checks what it reads, and hands over paths only when the whole set is right. A last part that is too large shows the consumer nothing.
+
+## Six documents
+
+The schemas are in [spikes/factory/schemas/](../../spikes/factory/schemas/), with valid and invalid examples beside them.
+
+| Document | Written by | Read by | A later field within version 1 |
+|---|---|---|---|
+| `project` (`preamble.yaml`) | the project | Preamble | refused |
+| `choices` | a control plane | Preamble | refused |
+| `receipt` | Preamble | consumers' bridges | passed over |
+| `evaluation` | the bridge | the project, a control plane | passed over |
+| `offer` | Preamble | a control plane | passed over |
+| `run` | Preamble | a control plane | passed over |
+
+- **A document that gives orders is refused when it holds a word that the reader doesn't know,** because it could be the word that says stop. One that reports may say more than its reader understands.
+- **Within a version** fields can be added, and never removed or given another meaning. Every valid example stays valid, and a test reads them all.
+- **Another version is refused** by every reader. Preamble then writes both for as long as a consumer needs the old one.
+
+## QuantFlux's words
+
+Its `covenant.yaml` and its catalog have a place for each word. The shared ones keep name and unit:
+
+<!-- spikes:quantflux-words -->
+
+| Word | File |  | In Preamble |
+| --- | --- | --- | --- |
+| `version` | covenant.yaml | shared | each file has its own |
+| `name` | covenant.yaml | shared | name |
+| `catalog` | covenant.yaml | shared | catalog |
+| `lake_env` | covenant.yaml | shared | lake_env |
+| `ingest.crawl.time_limit_s` | covenant.yaml | moves to Preamble | ingest.crawl.time_limit_s |
+| `ingest.crawl.retry_waits_s` | covenant.yaml | moves to Preamble | ingest.crawl.retry_waits_s |
+| `ingest.crawl.resume_within_s` | covenant.yaml | moves to Preamble | ingest.crawl.resume_within_s |
+| `adapters` | covenant.yaml | renamed | extensions, for what fetches. What reads rows stays |
+| `id` | catalog | shared | the source's name |
+| `endpoint_template` | catalog | shared | request.template |
+| `host` | catalog | shared | hosts |
+| `max_bytes` | catalog | shared | max_bytes |
+| `max_seconds` | catalog | shared | max_seconds |
+| `requests_per_second` | catalog | shared | requests_per_second |
+| `min_interval_seconds` | catalog | renamed | requests_per_second, as one in so many seconds |
+| `terms` | catalog | shared | may_store |
+| `user_agent_required` | catalog | shared | always so: user_agent_env |
+| `rate_limit_scope` | catalog | renamed | quota_group, since this one is a sentence |
+| `adapter` | catalog | renamed | pages and request, for what fetches. Covenant's becomes the one that takes receipts |
+| `ingest.row_drop_refuse_fraction`, `ingest.by_hand`, `source_model`, `contracts`, `products`, `uncontracted_sources`, `layers`, `layer_exceptions`, `references`, `one_table_per_contract`, `required`, `build`, `remote`, `source`, `judged`, `raw_to_model`, `title`, `source_url`, `license_url`, `access`, `refresh`, `row_grain`, `caveats` | both | stays in Covenant |  |
+
+<!-- /spikes:quantflux-words -->
+
+Covenant's fetcher and the prototype got the same answers on a clock that the test sets, and asked at the same moments:
+
+<!-- spikes:quantflux -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| Has every word of covenant.yaml and the catalog a place? | ✓ | 21 words and 21; without one: [] |
+| An answer 503 twice: the same waits of 300 and 900 s? | ✓ | both asked at [0, 300, 1200, 1200, 1200] (5), ['done'] |
+| Three times: both give up for now? | ✓ | both asked at [0, 300, 1200] (3), ['waits'] |
+| A failure on each of two pages: are the waits counted over the whole run? | ✓ | both asked at [0, 300, 300, 1200, 1200] (5), ['waits'] |
+| 429, and 30 s asked for? | ✓ | both asked at [0, 61, 61, 61] (4), ['done'] |
+| 429 five times, then an answer? | ✓ | both asked at [0, 61, 122, 183, 544, 605]… (8), ['done'] |
+| 429, and 600 s asked for, so that the wait of 300 is passed over? | ✓ | both asked at [0, 900, 900, 900] (4), ['done'] |
+| 429, and an hour asked for? | ✓ | both asked at [0] (1), ['waits'] |
+| 404? | ✓ | both asked at [0] (1), ['failed'] |
+| 400 pages of 50 s each: both stop at 18,000 s? | ✓ | both asked at [0, 50, 100, 150, 200, 250]… (360), ['waits'] |
+| Cut off at page 3, and run again within the hour: both go on from there? | ✓ | both asked at [0, 0, 0, 300, 1200, 3599] (6), ['waits', 'done'] |
+| And after it: both start again? | ✓ | both asked at [0, 0, 0, 300, 1200, 3602]… (8), ['waits', 'done'] |
+| Entries with `min_interval_seconds`: does each ask as slowly as before? | ✓ | 3 entries: [0, 12, 24] and [0, 12, 24] |
+| Has each catalog entry the same limits in both, also where it says nothing? | ✓ | 13 entries; all the same, and the barred ones refused by both |
+| One duplicate is changed in one file. Is it caught? | ✓ | before: 0; after: ['ingest.crawl.retry_waits_s: covenant.yaml says [300, 900], and preamble.yaml [300, 600]'] |
+
+<!-- /spikes:quantflux -->
+
+Two words stand in both files until Covenant's fetcher is gone. A check compares the files and names a difference.
+
+## A file that a person hands in
+
+A private project reads an archive that its owner picks. The made-up stand-in for it is part of the acceptance suite:
+
+- **`request: {type: handle}`** reads the picked file. Its name is in no receipt, note or message, and neither are the names inside it.
+- **`stays: machine`** refuses a shared store before anything is read.
+- **Unpacking** counts what really comes out and stops at a limit, whatever the archive says of itself. An archive whose stated size is a lie is refused, and so is a path that leads out of the folder.
+- **Nothing of it stays unpacked,** and `keep_days` deletes the archive.
+
+## What the core leaves out
+
+The projects need more than this: [50 words' worth](../research/landscape.md#what-the-projects-need), counted in their code. That count is a checklist for each move, and not a list of features.
+A need enters in one of three ways, looked at when the project that has it is next:
+
+1. **It's configuration already.** Most sources are.
+2. **It becomes a part or an extension package,** such as pages in a browser, a crawl of a site or a shop, a search for documents. Three uses in two projects, or ten in one, make it worth sharing. That is Covenant's rule.
+3. **It stays in the project,** such as scoring links, reading rows or deciding that a catalog came back too small.
 
 ## How each part is proved
 
-These are the proofs behind the [six steps of a move](0001-acquisition-architecture.md#how-it-gets-there).
-
-1. **Side by side.** The project's old code and Preamble get the same recorded answers, with a clock that the test sets. The requests,
-   their order and gaps, the files and the outcome must be equal in both directions. An empty result proves nothing and counts as a failure.
+1. **Side by side.** The old code and Preamble get the same recorded answers, with a clock that the test sets. Requests, their order and gaps, files and outcome must be equal. An empty result counts as a failure.
 2. **Broken on purpose.** A cut file, a refusal, a full disk, a dead machine, an opt-out behind a redirect. Each has to be caught.
-3. **Generated files** equal today's, as `control` already shows for 17 jobs.
-4. **Never a live site.** Real publishers are asked only by the project's own schedule, after the switch. The old code stays for one
-   full period and is then deleted.
+3. **On the platform itself,** for what the [table of moves](0001-acquisition-architecture.md#what-has-to-happen-and-when) names.
+4. **Never a live publisher in a test.** Those are asked only by the project's own schedule, after the switch. The old code stays for one full period and is then deleted.

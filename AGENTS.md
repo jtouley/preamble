@@ -72,6 +72,8 @@ This repo's own:
 - `.github/workflows/`: `ci.yml` ends in "CI result", and `reviews.yml` sets `Reviews`. Main requires both.
 - `spikes/`: experiments, each script with its own locked dependencies. Nothing in `src/` may import from it, and no
   experiment's dependency goes into `pyproject.toml`.
+- `spikes/factory/` and `spikes/boundary/`: the prototype of the design, and its bridge to Covenant. `spikes/evidence.json` says
+  which check each decision rests on. CI runs them again and compares the verdicts.
 - `spikes/results/`: what the experiments measured. `python -m spikes.report` writes the tables in docs/ from
   it, and a test fails when they differ, so a table is never edited by hand.
 

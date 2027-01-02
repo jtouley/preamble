@@ -1,6 +1,7 @@
 # What the experiments measured
 
-Run on 1 January 2027, on one Linux machine with Python 3.13 and no network. Every table here is written by
+Run on 1 and 2 January 2027, on one Linux machine with Python 3.13. Everything ran without a network, except [Hugging Face
+itself](#hugging-face-itself). Every table here is written by
 `python3 -m spikes.report` from the files in [spikes/results/](../../spikes/results/), and a test fails if the two differ.
 How to run them is in [spikes/README.md](../../spikes/README.md).
 
@@ -19,6 +20,8 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
   went on where the last one stopped.
 - Schedules, cloud jobs and permissions of 17 real jobs follow from two short files. A control plane plugs in through three
   documents, can be swapped for another, and can be left out.
+- **A prototype of the design** in ADR 0001 reads a project that it has never heard of from YAML alone, and shares jobs, pace and
+  payments between machines in SQLite, Postgres and Hugging Face ([below](#the-prototype-of-the-design)).
 - Covenant, unchanged, took a file that the prototype had fetched, with the prototype's receipt. The route that the
   specification names doesn't work, and another does.
 
@@ -38,8 +41,8 @@ How to run them is in [spikes/README.md](../../spikes/README.md).
   calls was [tested separately](#paid-calls).
 - **"The specification"** is the written brief that this work started from. It isn't public. Where a document here departs
   from it, the part that changes is described.
-- **Not measured:** real publishers, many hours of running, Windows or macOS, Hugging Face or any other storage service, two
-  real machines.
+- **Not run:** real publishers, paid providers, many hours of running, Windows or macOS, Google Cloud, two real machines.
+- **Four outcomes:** passed, failed, blocked (it was tried and something outside stood in the way), and not run. Nothing was blocked.
 
 ## Twenty-four questions
 
@@ -391,7 +394,7 @@ prototype against the local publisher.
 
 <!-- /spikes:control -->
 
-**Not tried:** Coffee's own admin, Postgres, a start on Cloud Run, and turns shared by two machines.
+**Not run here:** Coffee's own admin and a start on Cloud Run. Postgres and shared turns were tried later, [below](#who-owns-a-run).
 
 ## Receipts handed to Covenant
 
@@ -446,7 +449,7 @@ tried:
 - **Expiry and storage bans are the bridge's job today.** Covenant has no way to delete an accepted file, and its
   `ingest.load` stores one that its catalog says may not be stored.
 - No build with dbt was run. "Served" means the version that Covenant's own code picks for a build.
-- A follow-up request, the third record of the specification, wasn't exercised.
+- A follow-up request wasn't exercised here. It was later, [with the five traces](#the-boundary-with-covenant).
 - Most receipts in these tests are written by hand, so that each can be wrong in one way. One question uses a file and a
   receipt that the prototype made.
 
@@ -470,6 +473,137 @@ The route that the specification names, the second consumer, and two checks that
 | No connection was attempted by any scenario | ✓ | 0 connect or lookup attempts through Python's socket module |
 
 <!-- /spikes:handoff-other -->
+
+## The prototype of the design
+
+`spikes/factory/` and `spikes/boundary/`, from 2 January 2027. How to run them: [spikes/factory/README.md](../../spikes/factory/README.md). Which decision rests on which check is in [ADR
+0001](../adr/0001-acquisition-architecture.md#what-each-decision-rests-on).
+
+### Configuration, parts, secrets and expiry
+
+<!-- spikes:acceptance -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| Is an unrelated sixth project read by configuration and fixtures alone? | ✓ | 33 lines of YAML, 0 of Python, and its name is in no file of the engine; 3 pages and 1 file, each as sent |
+| With only the parts that come with Preamble? | ✓ | 12 parts, all built in |
+| Is a project refused when a part that it counts on isn't installed? | ✓ | preamble.yaml counts on pages.export_job version 1, and this has None |
+| And when it has another version? | ✓ | preamble.yaml counts on pages.export_job version 2, and this has 1 |
+| Does one registered part add a kind of source that the words can't say? | ✓ | 17 lines: a file made on request, asked for, waited for and fetched; 5 requests, and 1 file kept |
+| Is an ID that two packages claim refused? | ✓ | pages.export_job is registered by spikes.factory.projects.rivers-history.export_job already |
+| A source asks for more than its profile allows. Is it refused, with both lines named? | ✓ | requests_per_second: sources.gauges: 50.0 is looser than profiles.open-data: 5.0 |
+| And for more than its catalog entry allows? | ✓ | max_bytes: sources.readings: 30000000 is looser than catalog: 20000000 |
+| And for a host that the profile leaves out? | ✓ | hosts: sources.gauges: ['evil.example', 'levels.example'] is looser than catalog: ['levels.example'] |
+| The publisher allows 10 a second and the profile 5. Is it 5, without a complaint? | ✓ | 5.0, from profiles.open-data: 5.0 |
+| Can a run fill a slot with something else than its pattern allows? | ✓ | readings: month: does not match its pattern |
+| Or set something that isn't a slot? | ✓ | readings takes ['month'], and was given ['max_bytes', 'month'] |
+| Does a dry run name each secret and the line behind each value, with no secret set? | ✓ | 17 values, each with its line; EDGE_KEY only as a name |
+| Was anything asked for during all of this? | ✓ | 0 requests |
+| Is each pair that can't work refused before the first request? | ✓ | 16 of 16, 0 requests; accepted: [] |
+| A part proposes an address on another host. Is it sent? | ✓ | no: host_not_allowed; 1 request, which was the first page |
+| And one without encryption? | ✓ | no: refused; 1 request, which was the first page |
+| A part opens a connection by itself. Does it get one? | ✓ | no: part_broken; 1 request, which was the first page |
+| Is there a key in anything that a part is given? | ✓ | no. It could still read the environment, as any installed code can, so parts are reviewed like the rest |
+| A publisher repeats our key (plain). Does it reach the store, a note or a message? | ✓ | no: secret_echoed, and it stands in 0 files |
+| A publisher repeats our key (escaped). Does it reach the store, a note or a message? | ✓ | no: secret_echoed, and it stands in 0 files |
+| A publisher repeats our key (encoded). Does it reach the store, a note or a message? | ✓ | no: secret_echoed, and it stands in 0 files |
+| Where a source says so, is a copy kept without the key, that says it isn't the original? | ✓ | kept with [removed]; the receipt has the checksum of what was sent and of what is kept |
+| Is a key refused that is too short to be found again in an answer? | ✓ | EDGE_KEY holds a key under 8 characters, which couldn't be found again in an answer |
+| A next link names the key's parameter. Is ours sent, once, and noted nowhere? | ✓ | noted as https://edge.example/linked?page=2 |
+| A redirect to another host has a parameter of the same name, as part of its signature. Is it left alone, and ours kept back? | ✓ | followed as it was given; noted as signed.edge.example/f |
+| Where the terms allow no copy, what is left? | ✓ | while it's read, 1 file in this run's own folder; afterwards 0, and a receipt with checksum and size |
+| And when the process is killed while it holds one? | ✓ | 1 file until the next run on that disk, which deletes it first |
+| Is a picked archive read, and nothing of it left unpacked? | ✓ | 1 file read from a folder that is gone afterwards |
+| Do its name, the names inside or its words stand in the receipt or the state? | ✓ | in 0 files |
+| Can it be sent to a shared store? | ✓ | import may not leave this machine, and these files go to a shared store |
+| When its day is over, is the file gone, its receipt still there, and a replay refused? | ✓ | this run has a receipt, and its files were deleted when their time was up |
+| An archive of 20 MB, where 1 MB is allowed? | ✓ | refused: archive_too_large |
+| One that states 2 bytes, with a checksum to match, and holds 50,000? | ✓ | refused: archive_lies |
+| One with a path that leads out of the folder? | ✓ | refused: archive_unsafe_name |
+| What does Python's own reader make of that lie? | ✓ | 2 bytes, and no error |
+| A read that isn't whole: does the mark stay, so that the next read asks for the same again? | ✓ | 2026-12-09, then '2 rows came, and the publisher counts 9' and still 2026-12-09, then 2026-12-11 |
+| Does each receipt say which stretch it covers? | ✓ | {'since': '2026-12-09', 'until': '2026-12-11'} |
+| The publisher counts more rows than came. Is there a receipt? | ✓ | 2 rows came, and the publisher counts 3 |
+| A run ended without a receipt. Do the pages that it had saved go as well? | ✓ | 1 saved, 0 left after `expire` |
+| Does one source's receipt give the next its parameters, one job for each? | ✓ | 2 jobs, each with its own receipt |
+| Every change goes through, and its answer is lost. Is each job still done once, and paid once? | ✓ | 6 requests for 6 files, and 1 charge of 5 |
+
+<!-- /spikes:acceptance -->
+
+`rogue_…` are parts that misbehave on purpose. The pairs that are refused are listed in [the spec](../adr/0001-acquisition-architecture-spec.md#the-six-places-for-code).
+
+### Who owns a run
+
+The questions and answers for the three stores side by side are in [the spec](../adr/0001-acquisition-architecture-spec.md#who-owns-a-run).
+
+- **Each worker is a process with an empty disk of its own.** It's killed or frozen at a chosen request, and the verdict comes from the publisher's log and the state.
+- **The Postgres is a local one.** Coffee's on Google Cloud wasn't tried.
+
+### Hugging Face itself
+
+`spikes/factory/live_hub.py`, on private datasets that it made for this, with made-up data, and deleted. These questions are for this store alone:
+
+<!-- spikes:hub -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| The same, when each page is its own checkpoint? | ✓ | 3 requests for the rest |
+| Does a reader see a commit as soon as it's done? | ✓ | 5 of 5 at the first look |
+| Two write the same note at once, and name no parent. Is one of them told? | ✗ | answers ['ok', 'ok']: both are accepted and one note is lost, so Preamble always names a parent |
+| Is a commit on top of an old revision refused? | ✓ | 412 |
+| Four machines add 1 to one number, four times each. Is it 16? | ✓ | 16, in 57 s, after 6 refusals |
+| Is even a small file kept in the store for large ones, where it can be deleted for good? | ✓ | yes, by one line in .gitattributes |
+| Is a file that a commit deletes gone from the dataset? | ✗ | no: whoever knows the older revision can still download it, so Preamble doesn't stop there |
+| And after the history is squashed? | ✗ | no: the older revision still answers, and the stored copy is still listed |
+| And after Preamble's own deletion, which also deletes the stored copy? | ✓ | the older revision answers 403, and 0 stored copies are listed |
+| Is the state whole after that? | ✓ | {'n': 17} |
+
+<!-- /spikes:hub -->
+
+**Two of these fail on purpose.** They show what the Hub doesn't do by itself, and the line below each shows what Preamble does about it.
+
+**It took several live runs,** and each fault was invisible offline:
+
+| What was seen | Why | Now |
+|---|---|---|
+| 16 changes by four writers gave 12 | The client compares a commit with what is there. When nothing would change, it sends nothing and reports success. So two writers with the same content both thought they were first | Each commit holds a marker of its own |
+| A cancelled run asked for all five pages | The worker looked at its job only every third of its lease | It looks before each request, at most once a second |
+| The cancelled run then stopped, and stayed `running` | The note of a page still waited for the next commit. It objected, and the end of the run was thrown away with it | What objects goes alone |
+| Some commits took half a minute, and one over two minutes. In the last run all took 8 seconds or more | The client waits for an answer without a limit. The worker was waiting for the Hub's reply, and why that took so long isn't known | After 45 seconds without a byte it looks whether the commit went through, and tries again if it didn't |
+| A file deleted in a commit, and after a squash, could be downloaded from the older revision | The large-file store keeps its own copy | Expiry deletes it there too |
+
+The first live run is kept as it was, in `spikes/results/live_hub_first.json`.
+
+### The six documents
+
+<!-- spikes:formats -->
+
+| Question |  | What was seen |
+| --- | --- | --- |
+| Are the schema files the ones that the code makes? | ✓ | 6 of 6 |
+| Are the valid and invalid examples of `project` told apart? | ✓ | 3 valid, 4 invalid, of which the schema file alone catches 4 |
+| Are the valid and invalid examples of `receipt` told apart? | ✓ | 5 valid, 6 invalid, of which the schema file alone catches 5 |
+| Are the valid and invalid examples of `evaluation` told apart? | ✓ | 4 valid, 4 invalid, of which the schema file alone catches 4 |
+| Are the valid and invalid examples of `offer` told apart? | ✓ | 2 valid, 2 invalid, of which the schema file alone catches 2 |
+| Are the valid and invalid examples of `choices` told apart? | ✓ | 2 valid, 3 invalid, of which the schema file alone catches 3 |
+| Are the valid and invalid examples of `run` told apart? | ✓ | 3 valid, 2 invalid, of which the schema file alone catches 2 |
+| Do the receipt, the lines and the offer that the engine writes fit the schema files? | ✓ | 1 receipt, 4 lines and 1 offer; wrong: [] |
+| Choices hold a word that the engine doesn't know. Is it passed over? | ✓ | no: without earlier ones nobody is asked, and with them the last good ones stand |
+
+<!-- /spikes:formats -->
+
+### The boundary with Covenant
+
+With the real Covenant at `424cf77`. The five traces, the checks around them and what each name means are in [the spec](../adr/0001-acquisition-architecture-spec.md#where-covenant-begins).
+
+**The four handoff checks that fail above,** looked at one by one:
+
+| Check above | What it was | What the design does | What only Covenant can change |
+|---|---|---|---|
+| A bad value is rejected (default source) | Covenant checks values at the build, unless a source is `judged` | The evaluation says `loaded` and not `validated`. A binding that counts on `validated` is refused for such a source, before a request | Nothing. It's Covenant's choice |
+| Covenant itself won't replay an expired receipt | It keeps what it was given | The bridge and Preamble both refuse, and the files are gone | It could ask for the receipt's date |
+| Covenant's accepted copy goes at expiry | It has no way to delete | It's asked, and `kept` is written down. The binding has to say why that is right | A way to delete an accepted load |
+| `ingest.load` refuses a source that may not be stored | It doesn't look | The binding is refused before anything is fetched | The public function for receipts can look |
 
 ## Libraries
 

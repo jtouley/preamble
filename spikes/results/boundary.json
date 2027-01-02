@@ -1,0 +1,281 @@
+{
+ "packages": {
+  "odcs-covenant": "0.5.0",
+  "jsonschema": "4.26.0",
+  "pydantic": "2.14.4"
+ },
+ "checks": [
+  {
+   "name": "agreed_before",
+   "question": "Is the binding checked against plan and contract before the first request?",
+   "verdict": "pass",
+   "why": "load key 0000320193.2026-09-30, contract revision 2e7dca75, 0 requests"
+  },
+  {
+   "name": "refused_before",
+   "question": "Is a binding refused before the first request when the consumer can't keep its promise?",
+   "verdict": "pass",
+   "why": "assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, media_type; each for its own reason"
+  },
+  {
+   "name": "one_load",
+   "question": "1. Fetched once, delivered twice: one load?",
+   "verdict": "pass",
+   "why": "1 load, 1 request, one evaluation: accepted, validated"
+  },
+  {
+   "name": "rejected_keeps_served",
+   "question": "2. A load is rejected: is the version before it still served?",
+   "verdict": "pass",
+   "why": "missing_field; September is served as it was, and is listed as behind"
+  },
+  {
+   "name": "gap_stays",
+   "question": "2. And does its period stay a gap after the next one went well?",
+   "verdict": "pass",
+   "why": "December: missing_field, can be replayed until 2027-04-02"
+  },
+  {
+   "name": "replayed",
+   "question": "3. The contract is corrected: are the same bytes taken under a new evaluation, and nobody asked?",
+   "verdict": "pass",
+   "why": "evaluation 79459f1e rejected, then bfc42033 accepted; 0 requests"
+  },
+  {
+   "name": "plan_unchanged",
+   "question": "3. Is the plan still the same?",
+   "verdict": "pass",
+   "why": "9e41aa7c0db1"
+  },
+  {
+   "name": "gaps_closed",
+   "question": "3. Are both gaps closed then?",
+   "verdict": "pass",
+   "why": "0 gaps, 4 loads"
+  },
+  {
+   "name": "no_loop_from_a_no",
+   "question": "4. Can a rejection be turned into a request to the publisher?",
+   "verdict": "pass",
+   "why": "no: the bridge won't write it, and Preamble won't take it"
+  },
+  {
+   "name": "asked_again_once",
+   "question": "4. Is a lost part fetched again when the project says so, tied to the first receipt?",
+   "verdict": "pass",
+   "why": "1 request, and 0 gaps left; the new receipt names the old one and \"rule: one try for a lost part\""
+  },
+  {
+   "name": "no_loop",
+   "question": "4. And when the new one is lost as well?",
+   "verdict": "pass",
+   "why": "asked_again_enough, counted from the first job of the line; the same request once more: part_missing; 0 requests"
+  },
+  {
+   "name": "judged",
+   "question": "Is a value that is no number refused by a source that is judged?",
+   "verdict": "pass",
+   "why": "rule_failed"
+  },
+  {
+   "name": "expired_refused",
+   "question": "5. The files ran out while nobody could take them. Is every way to replay them shut?",
+   "verdict": "pass",
+   "why": "bridge: receipt_expired; Preamble: expired; 0 files left; 0 requests"
+  },
+  {
+   "name": "expired_gap",
+   "question": "5. What is left of it, and is the gap still told?",
+   "verdict": "pass",
+   "why": "receipt, evaluations and a note of the deletion; the gap says it can't be replayed, for 2027-06-30"
+  },
+  {
+   "name": "deletion_answered",
+   "question": "Covenant is asked to delete its copies. Is its answer written down, also when it's no?",
+   "verdict": "pass",
+   "why": "7 times `kept`, and 6 files still in its lake"
+  },
+  {
+   "name": "formats_kept",
+   "question": "A later field is passed over, a later version and a missing field are refused?",
+   "verdict": "pass",
+   "why": "receipt_version, receipt_malformed"
+  },
+  {
+   "name": "apart",
+   "question": "Does the bridge know Preamble by its documents alone?",
+   "verdict": "pass",
+   "why": "it imports neither Preamble nor Covenant; all 17 evaluations fit their schema"
+  },
+  {
+   "name": "never_more_than_said",
+   "question": "A source that isn't judged takes a wrong value. Does the evaluation call it validated?",
+   "verdict": "pass",
+   "why": "no: accepted, and no more than `loaded`"
+  },
+  {
+   "name": "stretches_in_order",
+   "question": "A stretch in the middle is rejected. Does the one after it wait, and follow once it's put right?",
+   "verdict": "pass",
+   "why": "['accepted', 'missing_field', 'waits_for_earlier'], then ['accepted', 'accepted']"
+  },
+  {
+   "name": "deletes_when_it_can",
+   "question": "Does a consumer that can delete say so?",
+   "verdict": "pass",
+   "why": "deleted"
+  },
+  {
+   "name": "memory",
+   "question": "6 parts of 32 MiB are handed over. How much memory does it take?",
+   "verdict": "pass",
+   "why": "2 MiB, where the first bridge took 192"
+  },
+  {
+   "name": "memory_covenant",
+   "question": "And in the form that Covenant takes them?",
+   "verdict": "fail",
+   "why": "192 MiB: its RawFetch holds the bytes. Work for a pull request there"
+  },
+  {
+   "name": "last_too_large",
+   "question": "The last part is larger than its receipt says and than is allowed. Does the consumer see any?",
+   "verdict": "pass",
+   "why": "part_too_large: 0 parts handed over, 0 left behind"
+  },
+  {
+   "name": "handover_killed",
+   "question": "Killed in the middle of a handover. Is its copy gone after the next one?",
+   "verdict": "pass",
+   "why": "1 folder until then, 0 afterwards"
+  }
+ ],
+ "trace": [
+  {
+   "step": "September is fetched, and its receipt delivered twice",
+   "requests": 1,
+   "outcome": "accepted",
+   "assurance": "validated",
+   "loads": 1,
+   "gaps": []
+  },
+  {
+   "step": "September comes again with a field renamed",
+   "requests": 1,
+   "outcome": "rejected",
+   "reason": "missing_field",
+   "loads": 1,
+   "gaps": [
+    "2026-09-30"
+   ]
+  },
+  {
+   "step": "December comes with the new name",
+   "requests": 1,
+   "outcome": "rejected",
+   "reason": "missing_field",
+   "loads": 1,
+   "gaps": [
+    "2026-09-30",
+    "2026-12-31"
+   ]
+  },
+  {
+   "step": "March comes with both names",
+   "requests": 1,
+   "outcome": "accepted",
+   "loads": 2,
+   "gaps": [
+    "2026-09-30",
+    "2026-12-31"
+   ]
+  },
+  {
+   "step": "The contract is corrected, and December's same bytes evaluated",
+   "requests": 0,
+   "outcome": "accepted",
+   "assurance": "validated",
+   "loads": 3,
+   "gaps": [
+    "2026-09-30"
+   ]
+  },
+  {
+   "step": "September's second copy, under the corrected contract",
+   "requests": 0,
+   "outcome": "accepted",
+   "loads": 4,
+   "gaps": []
+  },
+  {
+   "step": "The quarter to September 2027: its file is lost before it was handed over",
+   "requests": 0,
+   "outcome": "unavailable",
+   "reason": "part_missing",
+   "loads": 4,
+   "gaps": [
+    "2027-09-30"
+   ]
+  },
+  {
+   "step": "The project asks once more for the lost part",
+   "requests": 1,
+   "outcome": "accepted",
+   "follows": "again-1",
+   "loads": 5,
+   "gaps": []
+  },
+  {
+   "step": "Ninety-one days later, with the contract corrected too late",
+   "requests": 0,
+   "outcome": "unavailable",
+   "reason": "receipt_expired",
+   "loads": 5,
+   "gaps": [
+    "2027-06-30"
+   ]
+  }
+ ],
+ "names": {
+  "Issuer": [
+   "0000320193",
+   "0000320193"
+  ],
+  "Logical period": [
+   "2026-12-31",
+   "2026-12-31"
+  ],
+  "Load key": [
+   "0000320193.2026-12-31",
+   "0000320193.2026-12-31"
+  ],
+  "Receipt": [
+   "eb29600f-9236-5e14-b440-59b7fdf9fed1",
+   "eb29600f-9236-5e14-b440-59b7fdf9fed1"
+  ],
+  "Source revision": [
+   "7572e9998c8f266b832f95b1fe39109d98f646bc477d5260929305013ef1f49f",
+   "7572e9998c8f266b832f95b1fe39109d98f646bc477d5260929305013ef1f49f"
+  ],
+  "Plan digest": [
+   "9e41aa7c0db172af62665bfb2fb63e9e0d57a6fa35ed6fe8d8085474083acbb9",
+   "9e41aa7c0db172af62665bfb2fb63e9e0d57a6fa35ed6fe8d8085474083acbb9"
+  ],
+  "Binding revision": [
+   "d396d9893124db7c692a6b6c995c49726dc65151e0e8918f4735b8936a97ead0",
+   "d396d9893124db7c692a6b6c995c49726dc65151e0e8918f4735b8936a97ead0"
+  ],
+  "Contract revision": [
+   "2e7dca7574998b8010581dd75165612a12ba5a2aee60fdcc6055314b4f1fa4d6",
+   "a560ae532478415575f91f57bf66302096e96a0dbb437866c06754a966a81e4b"
+  ],
+  "Evaluation": [
+   "79459f1ef7d9dbfb02b3a25b5b92dad8ce9bd0560f8004abfc752c2690a248cb",
+   "bfc42033bcd066cf443a6bd39f473efa070491b6f302bec4d5727affa11429ee"
+  ],
+  "Outcome": [
+   "rejected",
+   "accepted"
+  ]
+ }
+}

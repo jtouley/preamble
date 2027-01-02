@@ -1,6 +1,7 @@
 # The experiments
 
-Each script here tries one tool, or one kind of library, on made-up files. Nothing contacts a publisher, and nothing in
+Each script here tries one tool, or one kind of library, on made-up files. Nothing contacts a publisher. One script talks to
+Hugging Face, and only when it's started by hand: [factory/live_hub.py](factory/live_hub.py). Nothing in
 `src/` may import from here. What they measured is in [results/](results/), and what it means is in
 [docs/research/spike-results.md](../docs/research/spike-results.md).
 
@@ -22,6 +23,8 @@ uv run --locked --script spikes/control/run.py         # schedules from one file
 python3 -m spikes.census.count check                   # every code file of the projects, moves or stays
 python3 -m spikes.extraction                           # how much of its project each ingestion file brings along
 for s in spikes/libraries/[a-z]*.py; do uv run --locked --script "$s"; done
+
+# the prototype behind ADR 0001 has a page of its own: factory/README.md
 
 python3 -m spikes.report                   # write the measured tables into docs/
 ```

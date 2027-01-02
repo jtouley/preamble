@@ -8,6 +8,7 @@ import json
 import random
 import re
 import sys
+from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ NAMES = {
 PROJECTS = {
     "health": "Health", "coffee": "Coffee", "covenant": "Covenant", "wine": "Wine Registry", "quantflux": "QuantFlux",
 }  # fmt: skip
-SIGNS = {"pass": "✓", "fail": "✗", "unsupported": "–", "not run": "·"}
+SIGNS = {"pass": "✓", "fail": "✗", "unsupported": "–", "not run": "·", "blocked": "⊘"}
 
 
 def read(name: str) -> dict[str, Any]:
@@ -207,6 +208,131 @@ def words() -> str:
     return table(["Word", "What it says", *(PROJECTS[name] for name in needs)], rows)
 
 
+def live() -> list[dict[str, str]]:
+    return [check for group in read("live_hub")["groups"].values() for check in group["checks"]]
+
+
+def named(said: dict[str, Any]) -> list[dict[str, str]]:
+    """The checks that a decision rests on. A name that fits none is a mistake here, and not a pass."""
+    found = []
+    for name in said["checks"]:
+        file, _, pattern = name.partition(":")
+        held = live() if file == "live_hub" else read(file)["checks"]
+        got = [c for c in held if fnmatch(c["name"], pattern) and c["name"] not in said.get("except", [])]
+        assert got, f"{name} names no check"
+        found += got
+    return found
+
+
+def evidence() -> str:
+    """Each decision and what its experiments said. The outcome is counted here, so it can't be written more kindly."""
+    rows = []
+    for said in json.loads((HERE / "evidence.json").read_text()):
+        if why := said.get("not run"):
+            rows.append([said["decision"], "", "", f"**Not run:** {why}"])
+            continue
+        found = named(said)
+        passed = sum(c["verdict"] == "pass" for c in found)
+        words = [f"{passed} of {len(found)} passed"] if passed else []
+        words += [
+            f"**{c['verdict'].capitalize().replace('Fail', 'Failed')}:** {c['why']}"
+            for c in found
+            if c["verdict"] != "pass"
+        ]
+        rows.append(
+            [
+                said["decision"],
+                f"`{said['run']}`",
+                f"`{said['fixture']}`" if "/" in said["fixture"] else said["fixture"],
+                ". ".join(words),
+            ]
+        )
+    return table(["Decision", "Run", "Fixture", "What was seen"], rows)
+
+
+def illegal() -> str:
+    said = [r for r in read("acceptance")["illegal"] if r["refused"]]
+    return table(["Together", "Refused, because"], [[r["what"], r["why"].replace("\n", " ")] for r in said])
+
+
+def runners() -> str:
+    """One set of experiments on three kinds of shared state."""
+    rows: dict[str, dict[str, str]] = {}
+    for check in [*read("runners")["checks"], *live()]:
+        rows.setdefault(check["question"], {})[check.get("on", "hub")] = SIGNS[check["verdict"]]
+    shared = [
+        [q, *(got.get(on, "·") for on in ("sqlite", "postgres", "hub"))]
+        for q, got in rows.items()
+        if "sqlite" in got
+    ]
+    return table(["Question", "SQLite", "Postgres 16", "Hugging Face, live"], shared)
+
+
+def hub() -> str:
+    ran = {c["name"] for c in read("runners")["checks"]}
+    return checks([c for c in live() if c["name"] not in ran])
+
+
+def hub_numbers() -> str:
+    names = {
+        "commit_one_note_s": "Commit of one note", "commit_50_notes_s": "Commit of 50 notes", "commit_5_MB_file_s": "Commit of a 5 MB file",
+        "commit_50_MB_file_s": "Commit of a 50 MB file", "look_at_head_s": "Ask whether anything changed", "read_one_note_s": "Read one note",
+        "four_writers": "16 changes to one note, by 4 writers at once", "squash_s": "Squash the history", "purge_s": "Delete a file for good",
+    }  # fmt: skip
+    rows = []
+    for name, value in read("live_hub")["groups"]["numbers"]["numbers"].items():
+        if name == "four_writers":
+            value = {**value["each_s"]}
+        shown = (
+            f"{value['median']:g} ({value['min']:g} to {value['max']:g}, of {value['n']})"
+            if isinstance(value, dict)
+            else f"{value:g}"
+        )
+        rows.append([names[name], shown])
+    return table(["On the real Hub", "Seconds"], rows)
+
+
+def trace() -> str:
+    rows = []
+    for n, step in enumerate(read("boundary")["trace"], 1):
+        answer = " ".join(filter(None, (step["outcome"], f"({step['reason']})" if step.get("reason") else f"({step['assurance']})" if step.get("assurance") else "")))  # fmt: skip
+        rows.append(
+            [
+                str(n),
+                step["step"],
+                str(step["requests"]),
+                answer,
+                str(step["loads"]),
+                ", ".join(step["gaps"]) or "none",
+            ]
+        )
+    return table(["", "What happens", "Requests", "Evaluation", "Loads in Covenant", "Gaps"], rows)
+
+
+def names() -> str:
+    """December's file before and after the contract was corrected, each name cut to what tells it apart."""
+    short = [
+        [what, *(v if len(v) < 24 else v[:8] + "…" for v in said)]
+        for what, said in read("boundary")["names"].items()
+    ]
+    return table(
+        ["December's file", "Rejected", "Accepted"],
+        [[*row[:2], "the same" if row[1] == row[2] else f"**{row[2]}**"] for row in short],
+    )
+
+
+def quantflux_words() -> str:
+    rows = [
+        [f"`{w['word']}`", w["file"], w["where"], w["here"]]
+        for w in read("quantflux")["words"]
+        if w["where"] != "stays in Covenant"
+    ]
+    stays = ", ".join(
+        f"`{w['word']}`" for w in read("quantflux")["words"] if w["where"] == "stays in Covenant"
+    )
+    return table(["Word", "File", "", "In Preamble"], [*rows, [stays, "both", "stays in Covenant", ""]])
+
+
 def tables() -> dict[str, str]:
     results = {name: read(name) for name in NAMES}
     return {
@@ -217,6 +343,9 @@ def tables() -> dict[str, str]:
         "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(), "weighing": weighing(),
         "storage": library("storage"), "descriptor": library("descriptor"), "archives": library("archives"),
         "moving": moving(), "words": words(), "control": checks(read("control")["checks"]), "remote": checks(read("remote")["checks"]),
+        "evidence": evidence(), "acceptance": checks(read("acceptance")["checks"]), "illegal": illegal(), "runners": runners(), "hub": hub(),
+        "hub-numbers": hub_numbers(), "formats": checks(read("formats")["checks"]), "trace": trace(), "names": names(), "boundary": checks(read("boundary")["checks"]),
+        "quantflux": checks(read("quantflux")["checks"]), "quantflux-words": quantflux_words(),
     }  # fmt: skip
 
 

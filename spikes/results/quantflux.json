@@ -1,0 +1,352 @@
+{
+ "packages": {
+  "odcs-covenant": "0.5.0",
+  "httpx": "0.28.1"
+ },
+ "checks": [
+  {
+   "name": "every_word",
+   "question": "Has every word of covenant.yaml and the catalog a place?",
+   "verdict": "pass",
+   "why": "21 words and 21; without one: []"
+  },
+  {
+   "name": "retry_waits",
+   "question": "An answer 503 twice: the same waits of 300 and 900 s?",
+   "verdict": "pass",
+   "why": "both asked at [0, 300, 1200, 1200, 1200] (5), ['done']"
+  },
+  {
+   "name": "retry_spent",
+   "question": "Three times: both give up for now?",
+   "verdict": "pass",
+   "why": "both asked at [0, 300, 1200] (3), ['waits']"
+  },
+  {
+   "name": "retry_whole_run",
+   "question": "A failure on each of two pages: are the waits counted over the whole run?",
+   "verdict": "pass",
+   "why": "both asked at [0, 300, 300, 1200, 1200] (5), ['waits']"
+  },
+  {
+   "name": "busy",
+   "question": "429, and 30 s asked for?",
+   "verdict": "pass",
+   "why": "both asked at [0, 61, 61, 61] (4), ['done']"
+  },
+  {
+   "name": "busy_often",
+   "question": "429 five times, then an answer?",
+   "verdict": "pass",
+   "why": "both asked at [0, 61, 122, 183, 544, 605]\u2026 (8), ['done']"
+  },
+  {
+   "name": "asked_longer",
+   "question": "429, and 600 s asked for, so that the wait of 300 is passed over?",
+   "verdict": "pass",
+   "why": "both asked at [0, 900, 900, 900] (4), ['done']"
+  },
+  {
+   "name": "asked_too_long",
+   "question": "429, and an hour asked for?",
+   "verdict": "pass",
+   "why": "both asked at [0] (1), ['waits']"
+  },
+  {
+   "name": "refused",
+   "question": "404?",
+   "verdict": "pass",
+   "why": "both asked at [0] (1), ['failed']"
+  },
+  {
+   "name": "time_limit",
+   "question": "400 pages of 50 s each: both stop at 18,000 s?",
+   "verdict": "pass",
+   "why": "both asked at [0, 50, 100, 150, 200, 250]\u2026 (360), ['waits']"
+  },
+  {
+   "name": "resume_in_time",
+   "question": "Cut off at page 3, and run again within the hour: both go on from there?",
+   "verdict": "pass",
+   "why": "both asked at [0, 0, 0, 300, 1200, 3599] (6), ['waits', 'done']"
+  },
+  {
+   "name": "resume_too_late",
+   "question": "And after it: both start again?",
+   "verdict": "pass",
+   "why": "both asked at [0, 0, 0, 300, 1200, 3602]\u2026 (8), ['waits', 'done']"
+  },
+  {
+   "name": "paced_entries",
+   "question": "Entries with `min_interval_seconds`: does each ask as slowly as before?",
+   "verdict": "pass",
+   "why": "3 entries: [0, 12, 24] and [0, 12, 24]"
+  },
+  {
+   "name": "every_entry",
+   "question": "Has each catalog entry the same limits in both, also where it says nothing?",
+   "verdict": "pass",
+   "why": "13 entries; all the same, and the barred ones refused by both"
+  },
+  {
+   "name": "drift_caught",
+   "question": "One duplicate is changed in one file. Is it caught?",
+   "verdict": "pass",
+   "why": "before: 0; after: ['ingest.crawl.retry_waits_s: covenant.yaml says [300, 900], and preamble.yaml [300, 600]']"
+  }
+ ],
+ "words": [
+  {
+   "word": "version",
+   "where": "shared",
+   "here": "each file has its own",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "name",
+   "where": "shared",
+   "here": "name",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "catalog",
+   "where": "shared",
+   "here": "catalog",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "lake_env",
+   "where": "shared",
+   "here": "lake_env",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "ingest.crawl.time_limit_s",
+   "where": "moves to Preamble",
+   "here": "ingest.crawl.time_limit_s",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "ingest.crawl.retry_waits_s",
+   "where": "moves to Preamble",
+   "here": "ingest.crawl.retry_waits_s",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "ingest.crawl.resume_within_s",
+   "where": "moves to Preamble",
+   "here": "ingest.crawl.resume_within_s",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "ingest.row_drop_refuse_fraction",
+   "where": "stays in Covenant",
+   "here": "it compares rows, and Preamble reads none",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "ingest.by_hand",
+   "where": "stays in Covenant",
+   "here": "about files that a person loads into the lake",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "adapters",
+   "where": "renamed",
+   "here": "extensions, for what fetches. What reads rows stays",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "source_model",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "contracts",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "products",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "uncontracted_sources",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "layers",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "layer_exceptions",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "references",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "one_table_per_contract",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "required",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "build",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "remote",
+   "where": "stays in Covenant",
+   "here": "where the lake is backed up",
+   "file": "covenant.yaml"
+  },
+  {
+   "word": "id",
+   "where": "shared",
+   "here": "the source's name",
+   "file": "catalog"
+  },
+  {
+   "word": "endpoint_template",
+   "where": "shared",
+   "here": "request.template",
+   "file": "catalog"
+  },
+  {
+   "word": "host",
+   "where": "shared",
+   "here": "hosts",
+   "file": "catalog"
+  },
+  {
+   "word": "max_bytes",
+   "where": "shared",
+   "here": "max_bytes",
+   "file": "catalog"
+  },
+  {
+   "word": "max_seconds",
+   "where": "shared",
+   "here": "max_seconds",
+   "file": "catalog"
+  },
+  {
+   "word": "requests_per_second",
+   "where": "shared",
+   "here": "requests_per_second",
+   "file": "catalog"
+  },
+  {
+   "word": "min_interval_seconds",
+   "where": "renamed",
+   "here": "requests_per_second, as one in so many seconds",
+   "file": "catalog"
+  },
+  {
+   "word": "terms",
+   "where": "shared",
+   "here": "may_store",
+   "file": "catalog"
+  },
+  {
+   "word": "user_agent_required",
+   "where": "shared",
+   "here": "always so: user_agent_env",
+   "file": "catalog"
+  },
+  {
+   "word": "rate_limit_scope",
+   "where": "renamed",
+   "here": "quota_group, since this one is a sentence",
+   "file": "catalog"
+  },
+  {
+   "word": "adapter",
+   "where": "renamed",
+   "here": "pages and request, for what fetches. Covenant's becomes the one that takes receipts",
+   "file": "catalog"
+  },
+  {
+   "word": "source",
+   "where": "stays in Covenant",
+   "here": "how the files are read",
+   "file": "catalog"
+  },
+  {
+   "word": "judged",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "raw_to_model",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "title",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "source_url",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "license_url",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "access",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "refresh",
+   "where": "stays in Covenant",
+   "here": "who runs it decides when",
+   "file": "catalog"
+  },
+  {
+   "word": "row_grain",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  },
+  {
+   "word": "caveats",
+   "where": "stays in Covenant",
+   "here": "",
+   "file": "catalog"
+  }
+ ]
+}

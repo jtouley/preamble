@@ -18,7 +18,7 @@ HF_TOKEN=<token> uv run --locked --script spikes/factory/live_hub.py            
 ```
 
 - **They write `spikes/results/`.** With `--check` the first two and `boundary/run.py` compare their verdicts instead. CI does that.
-- **Postgres:** `runners.py` looks for a local installation of it, and says `blocked` when there is none.
+- **Postgres:** `runners.py` looks for a local installation of it, and says `not run` when there is none.
 - **`live_hub.py`** makes private datasets named `preamble-spike-…` in the token's account, with made-up data, and deletes each when its group is done. It touches no other. A name on its
   command line (`jobs`, `shares`, `money`, `numbers`) runs one group.
 
