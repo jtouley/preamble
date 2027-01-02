@@ -1,0 +1,7 @@
+version: 1
+name: filings
+catalog: catalog
+lake_env: FILINGS_LAKE
+adapters: [spikes.handoff.bridge]
+ingest:
+  by_hand: refuse

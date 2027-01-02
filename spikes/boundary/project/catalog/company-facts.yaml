@@ -1,0 +1,10 @@
+# One entry, read by both: Preamble takes the address and the limits, Covenant the format and how it judges.
+id: company-facts
+title: Synthetic filings of one company
+endpoint_template: https://facts.example/facts/CIK{cik}?as_of={as_of}
+adapter: preamble_receipt
+source: {format: json}
+judged: true
+max_bytes: 1000000
+requests_per_second: 10
+terms: {read_on: 2027-01-02, may_store: true, basis: [synthetic]}

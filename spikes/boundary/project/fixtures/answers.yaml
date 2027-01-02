@@ -1,0 +1,17 @@
+# The quarter to September, and a later copy of it in which the publisher renamed a field.
+- ask: GET https://facts.example/facts/CIK0000320193?as_of=2026-09-30
+  answers:
+    - json: {rows: [{ending: "2026-09-30", tag: Revenue, amount: "100.00"}, {ending: "2026-09-30", tag: Cash, amount: "40.00"}]}
+    - json: {rows: [{ending: "2026-09-30", tag: Revenue, value: "101.00"}, {ending: "2026-09-30", tag: Cash, value: "40.00"}]}
+# The quarter to December comes with the new name from the start. The third time is the follow-up.
+- ask: GET https://facts.example/facts/CIK0000320193?as_of=2026-12-31
+  json: {rows: [{ending: "2026-12-31", tag: Revenue, value: "120.00"}, {ending: "2026-12-31", tag: Cash, value: "44.00"}]}
+# The next one has both names.
+- ask: GET https://facts.example/facts/CIK0000320193?as_of=2027-03-31
+  json: {rows: [{ending: "2027-03-31", tag: Revenue, amount: "130.00", value: "130.00"}, {ending: "2027-03-31", tag: Cash, amount: "50.00", value: "50.00"}]}
+- ask: GET https://facts.example/facts/CIK0000320193?as_of=2027-06-30
+  json: {rows: [{ending: "2027-06-30", tag: Revenue, amount: "not a number", value: "not a number"}]}
+- ask: GET https://facts.example/facts/CIK0000320193?as_of=2027-09-30
+  json: {rows: [{ending: "2027-09-30", tag: Revenue, value: "150.00"}]}
+- ask: GET https://facts.example/ratings?as_of=2026-12-31
+  json: {rows: [1]}

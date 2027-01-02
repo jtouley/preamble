@@ -1,0 +1,19 @@
+version: 1
+name: filings
+catalog: catalog
+lake_env: FILINGS_LAKE
+ingest:
+  crawl: {retry_waits_s: [], resume_within_s: 3600}
+defaults: {user_agent_env: RIVERS_CONTACT, requests_per_second: 10, robots: ignore, keep_days: 90}
+sources:
+  company-facts:
+    format: json
+    parameters: {cik: {type: digits, width: 10}, as_of: {type: date}}
+    partition_by: [cik, as_of]
+  ratings:
+    format: json
+    parameters: {as_of: {type: date}}
+    partition_by: [as_of]
+    request: {type: template, url: "https://facts.example/ratings?as_of={as_of}"}
+    hosts: [facts.example]
+    keep: fingerprint
