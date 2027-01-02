@@ -32,6 +32,12 @@ AGAIN = ("part_missing", "part_corrupt")
 CHUNK = 2**20
 
 
+def _in_order(mark: Any) -> tuple[bool, Any]:
+    """Marks as Preamble orders them: numbers as numbers, also where they're text, and the rest as text."""
+    number = isinstance(mark, int | float) or str(mark).isdecimal()
+    return not number, (float(mark) if isinstance(mark, float) else int(mark)) if number else str(mark)
+
+
 class Receipts(Protocol):
     def get(self, receipt: str) -> Doc | None: ...
     def all(self) -> list[str]: ...
@@ -90,6 +96,8 @@ def checked(name: str, said: Any) -> Doc:
         raise Unresolved(f"{name}_version")
     if not Draft202012Validator(schema).is_valid(said):
         raise Unresolved(f"{name}_malformed")
+    if name == "receipt" and [p["ordinal"] for p in said["parts"]] != list(range(1, said["completion"]["part_count"] + 1)):  # fmt: skip
+        raise Unresolved("receipt_malformed")  # the one rule that JSON Schema can't hold
     return said
 
 
@@ -154,11 +162,13 @@ class Bridge:
         said, settings = self.binding, plan["settings"]
         problems = {
             "another_source": plan["source"] != said["source"],
+            "stays_on_this_machine": settings["stays"] == "machine" and not said.get("same_machine"),
             "partition_differs": sorted(said["partition_by"]) != sorted(plan["partition"]),
             "media_type": plan["format"] == "json" and "application/json" not in said["media_types"],
             "assurance_too_low": RANK.index(self.consumer.assurance) < RANK.index(said["assurance"]),
             "no_copy_may_be_kept": settings["keep"] == "fingerprint" and self.consumer.stores,
             "cannot_delete": bool(settings["keep_days"]) and self.consumer.stores and not self.consumer.deletes and not said.get("outlives"),
+            "must_be_deleted": self._would_outlive(settings),  # whatever `outlives` says
             "larger_than_it_takes": settings["max_bytes"] > self.consumer.max_bytes,
         }  # fmt: skip
         try:
@@ -171,6 +181,9 @@ class Bridge:
                   "load_key": self.load_key(plan["partition"])}  # fmt: skip
         self.state.change([], lambda _: {f"agreement/{digest(agreed)}": agreed})
         return agreed
+
+    def _would_outlive(self, said: Mapping[str, Any]) -> bool:
+        return said["deletion"] == "every_copy" and self.consumer.stores and not self.consumer.deletes
 
     def load_key(self, partition: Mapping[str, str]) -> str:
         return ".".join(partition[name] for name in self.binding["partition_by"])
@@ -221,6 +234,8 @@ class Bridge:
         over = receipt["expires_at"] and datetime.fromisoformat(receipt["expires_at"]) <= self.now()
         if over or self.receipts.gone(receipt["receipt_id"]):
             raise Unresolved("receipt_expired")
+        if self._would_outlive(receipt):
+            raise Unresolved("must_be_deleted")  # also where a person said so after the agreement
         if set(receipt["partition"]) != set(self.binding["partition_by"]):
             raise Unresolved("partition_differs")
         if any(part["media_type"] not in self.binding["media_types"] for part in receipt["parts"]):
@@ -231,7 +246,7 @@ class Bridge:
     def _before(self, receipt: Doc) -> list[str]:
         """Receipts of an earlier stretch that nobody has accepted yet."""
         since = (receipt["range"] or {}).get("since")
-        return [r["receipt_id"] for r in self._ours() if since is not None and r["range"] and str(r["range"]["until"]) <= str(since)
+        return [r["receipt_id"] for r in self._ours() if since is not None and r["range"] and _in_order(r["range"]["until"]) <= _in_order(since)
                 and r["receipt_id"] != receipt["receipt_id"] and not self._accepted(r["receipt_id"])]  # fmt: skip
 
     def _ours(self) -> list[Doc]:
@@ -294,4 +309,6 @@ class Bridge:
                 "outcome": "deleted" if gone else "kept", "reason": None if gone else "consumer_cannot_delete",
                 "accepted_version": None, "evaluated_at": self.now().isoformat()}  # fmt: skip
         self.state.change([], lambda _: {f"evaluation/{said['evaluation_id']}": checked("evaluation", said)})
+        if not gone and receipt["deletion"] == "every_copy":
+            raise Unresolved("not_deleted")  # it's written down, and somebody has to look
         return said

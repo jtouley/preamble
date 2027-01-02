@@ -22,6 +22,9 @@ sources:
     echoed_secret: strip
     secret_headers: {Authorization: EDGE_KEY}
     request: {type: template, url: "https://edge.example/echo/escaped"}
+  packed-rules:
+    robots: obey
+    request: {type: template, url: "https://edge.example/station/s1"}
   own-links:
     format: json
     secret_parameters: {api_key: EDGE_KEY}

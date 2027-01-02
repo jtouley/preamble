@@ -1,4 +1,5 @@
 {
+ "$comment": "A reader also checks: `parts` holds `completion.part_count` parts, and their `ordinal` counts 1, 2, 3 in order.",
  "$defs": {
   "Completion": {
    "additionalProperties": true,
@@ -95,6 +96,7 @@
     "object_ref": {
      "anyOf": [
       {
+       "pattern": "^objects/[0-9a-f]{64}$",
        "type": "string"
       },
       {
@@ -111,6 +113,7 @@
     },
     "retrieved_at": {
      "format": "date-time",
+     "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
      "title": "Retrieved At",
      "type": "string"
     },
@@ -246,6 +249,7 @@
  "properties": {
   "acquired_at": {
    "format": "date-time",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
    "title": "Acquired At",
    "type": "string"
   },
@@ -263,6 +267,15 @@
   "completion": {
    "$ref": "#/$defs/Completion"
   },
+  "deletion": {
+   "description": "`every_copy`: a consumer that keeps one has to delete it too when `expires_at` has come",
+   "enum": [
+    "ours",
+    "every_copy"
+   ],
+   "title": "Deletion",
+   "type": "string"
+  },
   "engine": {
    "title": "Engine",
    "type": "string"
@@ -271,6 +284,7 @@
    "anyOf": [
     {
      "format": "date-time",
+     "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
      "type": "string"
     },
     {
@@ -383,6 +397,7 @@
   "expires_at",
   "keep",
   "stays",
+  "deletion",
   "range",
   "completion",
   "follows",

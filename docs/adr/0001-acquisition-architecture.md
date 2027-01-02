@@ -123,6 +123,17 @@ No framework is adopted whole, and several parts of others are. The reasons are 
 **What isn't decided by size.** The projects hold [44,481 lines](../research/landscape.md#everything-that-would-move) that have to be accounted
 for. That is a list for the migration. It's neither a target nor a reason to put something in the core.
 
+### Where state and files should live
+
+Any of the three stores gives the same promises. They differ in speed, and Hugging Face took from 0.4 to 30 seconds for one change.
+
+| What | Recommended | Why |
+|---|---|---|
+| Fetched files, receipts, published data | Hugging Face, or a bucket | Large and rarely changed. Slowness does no harm |
+| State of one machine | SQLite | Quick, and nothing to run |
+| State that several machines share, where a person waits or money is spent | Postgres | It answered at once in the test, where it was on the same machine. Coffee has one |
+| State of scheduled jobs on GitHub Actions or Spaces, with nobody waiting | Hugging Face | It works, as measured, and needs no other service. It isn't the first choice where there is a Postgres |
+
 ## What each decision rests on
 
 Every script is in `spikes/` and runs offline, except the one against Hugging Face. How to run them: [spikes/factory/README.md](../../spikes/factory/README.md).
@@ -134,17 +145,19 @@ The third column counts the checks in the result files, and a test fails when th
 | --- | --- | --- | --- |
 | A new source is configuration | `factory/run.py` | `factory/projects/rivers/` | 2 of 2 passed |
 | A new kind of source is one registered part | `factory/run.py` | `factory/projects/rivers-history/` | 4 of 4 passed |
-| A limit is only ever tightened, and a conflict is refused before any request | `factory/run.py` | `factory/projects/rivers/` | 7 of 7 passed |
+| A limit is only ever tightened, and a conflict is refused before any request | `factory/run.py` | `factory/projects/rivers/` | 9 of 9 passed |
 | A dry run shows each value's line, and no secret | `factory/run.py` | `factory/projects/edges/` | 1 of 1 passed |
 | Pairs that can't work are refused before any request | `factory/run.py` | `factory/projects/rivers/` | 1 of 1 passed |
 | A part proposes, and only the engine asks | `factory/run.py` | `factory/projects/edges/rogue.py` | 4 of 4 passed |
-| Our key is sent to one host, and an answer that repeats it isn't stored | `factory/run.py` | `factory/projects/edges/` | 7 of 7 passed |
+| Our key is sent to one host, and an answer that repeats it isn't stored | `factory/run.py` | `factory/projects/edges/` | 8 of 8 passed |
 | Where no copy is allowed, none is left | `factory/run.py` | `factory/projects/edges/` | 2 of 2 passed |
-| A private file stays on its machine, unpacks within bounds and expires | `factory/run.py` | made by the script | 8 of 8 passed |
-| What was read moves on only with a whole read | `factory/run.py` | `factory/projects/edges/` | 5 of 5 passed |
-| Jobs, quotas and payments rest on one atomic change: SQLite and Postgres | `factory/runners.py` | `factory/projects/trials/` | 27 of 27 passed |
+| A private file stays on its machine, unpacks within bounds and expires | `factory/run.py` | made by the script | 9 of 9 passed |
+| What was read moves on only with a whole read | `factory/run.py` | `factory/projects/edges/` | 6 of 6 passed |
+| Jobs, quotas and payments rest on one atomic change: SQLite and Postgres | `factory/runners.py` | `factory/projects/trials/` | 28 of 28 passed |
+| A publisher's pace holds for all machines, also with a slow store or a slow publisher | `factory/run.py` | `factory/projects/trials/` | 4 of 4 passed |
+| A robots.txt that can't be read is no permission | `factory/run.py` | `factory/projects/edges/` | 1 of 1 passed |
 | The same on Hugging Face itself | `factory/live_hub.py` | a private dataset, deleted afterwards | 20 of 20 passed |
-| Six documents, each with a schema | `factory/formats.py` | `factory/fixtures/, factory/schemas/` | 9 of 9 passed |
+| Six documents, each with a schema | `factory/formats.py` | `factory/fixtures/, factory/schemas/` | 11 of 11 passed |
 | A binding is checked before anything is fetched | `boundary/run.py` | `boundary/project/` | 2 of 2 passed |
 | Trace 1: delivered twice, one load | `boundary/run.py` | `boundary/project/` | 1 of 1 passed |
 | Trace 2: a rejected period stays a gap | `boundary/run.py` | `boundary/project/` | 2 of 2 passed |
@@ -181,8 +194,8 @@ Each is fixed. The first live run is kept in `results/live_hub_first.json`, and 
 
 **Before the formats are frozen:** this page is accepted. Nothing else is open in the design.
 
-**Before the first release:** the library is written to the spec, and the prototype's tests come along. The prototype isn't the product: it's
-there to be measured.
+**Before the first release:** the prototype moves into the package part by part, and each part passes the same checks there. [From the prototype to the
+package](0001-prototype-to-package.md) says for each what is kept, hardened, split or written, in which order, and which faults must not come back.
 
 **Before a project moves:**
 
@@ -193,8 +206,8 @@ there to be measured.
 | Wine Registry | One real purchase, and one charge that is unclear and gets settled, with a small budget |
 | QuantFlux | Covenant takes files by path, and has the public function for handing over receipts. Nothing else is open: its settings already mean the same in both |
 
-**In Covenant, each as a pull request there:** a public function that takes receipts, files by path and not as bytes, reasons for a refusal as words from a
-list, and a way to delete an accepted load. The bridge works without them, and says `kept` where Covenant can't delete. jtouley/covenant#44 stays open.
+**In Covenant,** [four changes](0001-prototype-to-package.md#what-has-to-change-in-covenant), each as a pull request there: files by path, a way to delete, a public function for receipts, and reasons from a
+list. The bridge works without them. It says `kept` where Covenant can't delete, and refuses a source whose publisher wants every copy gone. jtouley/covenant#44 stays open.
 
 ## How it gets there
 
@@ -295,4 +308,4 @@ Given on 1 January 2027, except where a later day is named.
 
 - The first two projects don't end up with less ingestion code of their own: stop, and keep them apart.
 - A source needs a change in the engine and not a part: the six places are wrong, and the spec goes back.
-- Commits to Hugging Face turn out too slow for hours of running: Health's state moves to another store behind the same operation.
+- Commits to Hugging Face turn out too slow for Health's runs too: then its state moves to another store behind the same operation.

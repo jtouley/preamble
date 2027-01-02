@@ -7,6 +7,8 @@ import argparse
 import importlib
 import json
 import sys
+import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -24,25 +26,34 @@ def opened(where: str, disk: Path, files: Path | None = None, every_s: float = 6
 
         hub = Hub(where.removeprefix("hub:"), disk, every_s=every_s)
         return hub, hub
-    objects = Folder(files or disk / "objects")
+    objects = Folder(files, shared=True) if files else Folder(disk / "objects")
     if where.startswith("sqlite:"):
         return Sqlite(Path(where.removeprefix("sqlite:"))), objects
     return (Postgres(where) if where.startswith("postgresql:") else Sqlite(disk / "state.db")), objects
 
 
-def chosen(path: Path, state: Any) -> dict[str, Any]:
+def chosen(path: Path | None, state: Any, stand_s: float = 7 * 86_400) -> dict[str, Any]:
     """A person's choices. Ones that can't be read, or say a word we don't know, are never passed over: the last good
-    ones stand, and without any nobody is asked."""
+    ones stand for a week, and after that, or without any, nobody is asked. Ones from before also stand when this start names no file, so that a
+    pause isn't lifted by leaving an argument out. A file without sources lifts them."""
+    if path is None:
+        return dict((state.read("choices") or {"sources": {}})["sources"])
     try:
         said = Choices.model_validate_json(path.read_text()).model_dump(mode="json", exclude_none=True)
     except (OSError, ValueError):
         last = state.read("choices")
-        if last is None:
-            raise Stopped(
-                "held", "choices_unreadable", "the choices can't be read, and there are none from before"
-            ) from None
+        if last is None or time.time() - last["read_at"] > stand_s:
+            old = "none from before" if last is None else "the ones from before are too old"
+            raise Stopped("held", "choices_unreadable", f"the choices can't be read, and there are {old}") from None  # fmt: skip
         return dict(last["sources"])
-    state.change(["choices"], lambda held: {} if held["choices"] == said else {"choices": said})
+    now = time.time()
+
+    def noted(held: Mapping[str, Any]) -> dict[str, Any]:
+        was = held["choices"] or {"read_at": 0}
+        new = was.get("sources") != said["sources"] or now - was["read_at"] > stand_s / 7
+        return {"choices": {**said, "read_at": now}} if new else {}
+
+    state.change(["choices"], noted)
     return dict(said["sources"])
 
 
@@ -66,7 +77,7 @@ def done(given: argparse.Namespace) -> int:
         print(json.dumps({"digest": made.digest, "plan": made.model_dump(mode="json"), "values": made.explain()}, indent=1, sort_keys=True, default=sorted))  # fmt: skip
         return 0
     state, objects = opened(given.state, given.disk, given.files, given.every)
-    choices = chosen(given.choices, state) if given.choices else None
+    choices = chosen(given.choices, state, given.choices_stand * 86_400)
     runner = Runner(state, objects, given.disk, choices=choices, lease_s=given.lease)
     if given.command in ("runs", "unclear", "settle", "expire"):
         return looked_after(given, runner, state)
@@ -108,6 +119,13 @@ def main(argv: list[str]) -> int:
         "--files", type=Path, help="a folder that the machines share, where the state is in Postgres"
     )
     parser.add_argument("--choices", type=Path)
+    parser.add_argument(
+        "--choices-stand",
+        type=float,
+        default=7,
+        metavar="DAYS",
+        help="how long the last good choices hold when new ones can't be read",
+    )
     parser.add_argument(
         "--every", type=float, default=60, help="seconds between two checkpoints, where one is slow"
     )

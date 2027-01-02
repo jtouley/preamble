@@ -95,7 +95,7 @@
    "group": "levels",
    "question": "Does a dry run name each secret and the line behind each value, with no secret set?",
    "verdict": "pass",
-   "why": "17 values, each with its line; EDGE_KEY only as a name"
+   "why": "18 values, each with its line; EDGE_KEY only as a name"
   },
   {
    "name": "levels_ask_nobody",
@@ -109,7 +109,7 @@
    "group": "illegal",
    "question": "Is each pair that can't work refused before the first request?",
    "verdict": "pass",
-   "why": "16 of 16, 0 requests; accepted: []"
+   "why": "17 of 17, 0 requests; accepted: []"
   },
   {
    "name": "rogue_elsewhere",
@@ -299,6 +299,90 @@
    "question": "Every change goes through, and its answer is lost. Is each job still done once, and paid once?",
    "verdict": "pass",
    "why": "6 requests for 6 files, and 1 charge of 5"
+  },
+  {
+   "name": "echo_every_form",
+   "group": "keys",
+   "question": "A key with capitals comes back in six other ways of writing. Is each found, and no other word taken for it?",
+   "verdict": "pass",
+   "why": "missed: none"
+  },
+  {
+   "name": "rules_packed",
+   "group": "how far",
+   "question": "A robots.txt comes packed, although plain was asked for. Is the page asked for all the same?",
+   "verdict": "pass",
+   "why": "edge.example did not give its robots.txt, so nothing was asked for"
+  },
+  {
+   "name": "turns_slow_publisher",
+   "group": "jobs",
+   "question": "One request in 12 seconds, and turns are taken ahead. Does the next run get its turn in time?",
+   "verdict": "pass",
+   "why": "accepted and accepted"
+  },
+  {
+   "name": "turns_lease",
+   "group": "jobs",
+   "question": "A run waits 280 seconds for its turn, with a lease of 90. Does it stay alive?",
+   "verdict": "pass",
+   "why": "accepted"
+  },
+  {
+   "name": "turns_slow_store",
+   "group": "jobs",
+   "question": "The store takes 9 seconds for a change. Is anything sent after its turn has passed?",
+   "verdict": "pass",
+   "why": "0 of 5 requests were late"
+  },
+  {
+   "name": "turns_told_to_wait",
+   "group": "jobs",
+   "question": "The publisher tells one machine to wait two minutes. Does another, that has turns already, wait too?",
+   "verdict": "pass",
+   "why": "its next request came 120 s later"
+  },
+  {
+   "name": "bought_kept",
+   "group": "jobs",
+   "question": "Killed with a paid answer saved and no receipt. Hours later, is it used, by this run and by another one?",
+   "verdict": "pass",
+   "why": "1 request, and 1 charge of 5"
+  },
+  {
+   "name": "choice_no_option",
+   "group": "levels",
+   "question": "Can a control plane change anything but a limit?",
+   "verdict": "pass",
+   "why": "let through: none"
+  },
+  {
+   "name": "stays_shared_folder",
+   "group": "levels",
+   "question": "May a source that stays on its machine go to a folder that machines share? By the project's word, and by a person's choice",
+   "verdict": "pass",
+   "why": "configuration and configuration"
+  },
+  {
+   "name": "choices_grow_old",
+   "group": "levels",
+   "question": "The choices can't be read. Do the last good ones stand after six days, and not after eight?",
+   "verdict": "pass",
+   "why": "accepted and then choices_unreadable"
+  },
+  {
+   "name": "pause_outlives_argument",
+   "group": "levels",
+   "question": "Somebody paused a source, and the next start names no file of choices. Is it still paused?",
+   "verdict": "pass",
+   "why": "yes, until a file says otherwise"
+  },
+  {
+   "name": "mark_in_order",
+   "group": "how far",
+   "question": "Is the newest still the newest where a row has no date, and among numbers?",
+   "verdict": "pass",
+   "why": "2027-01-01, 10, 10, 10, 12"
   }
  ],
  "trace": {
@@ -377,13 +461,14 @@
    "partition": {
     "as_of": "2027-01-02"
    },
-   "plan_digest": "9c30bbe9313b19b67cb807e48245865e40140e6a9165fc20d5c8ffe0067de05a",
+   "plan_digest": "9b4aac85e1e71868c90ef3cda3c7212af3b0a619572da1caf224760d62a39841",
    "engine": "1.0",
    "source_revision": "fedfb43acb7443d5a4a264c97e26a28d1c3d439cd8bec5a0636b3d95f6075e96",
-   "acquired_at": "2027-01-02T04:05:20.931410+00:00",
+   "acquired_at": "2027-01-02T04:20:47.992510+00:00",
    "expires_at": null,
    "keep": "bytes",
    "stays": "anywhere",
+   "deletion": "ours",
    "range": null,
    "completion": {
     "by": "counted",
@@ -395,7 +480,7 @@
  },
  "plans": {
   "gauges": {
-   "digest": "9c30bbe9313b19b67cb807e48245865e40140e6a9165fc20d5c8ffe0067de05a",
+   "digest": "9b4aac85e1e71868c90ef3cda3c7212af3b0a619572da1caf224760d62a39841",
    "parts": {
     "request": "template",
     "pages": "offset",
@@ -403,7 +488,7 @@
    }
   },
   "readings": {
-   "digest": "2acf24dbc991e2ec07399ab22219d359d85660ee288312f65c05b8c9c5f36a5d",
+   "digest": "4ac69e86fd2e3f1c2567c660d66fb80301f0babbcfa596cd6637ba2b922327c0",
    "parts": {
     "request": "template",
     "pages": "single",
@@ -411,7 +496,7 @@
    }
   },
   "history": {
-   "digest": "530a7a28fbb7ab97231606cf9a332ab28a4ac32ab188b291b9a24f34c16b604b",
+   "digest": "9162823c3079bef82b76f0b8a771dc499f9a5d460ea30f1d4ad4dad8f86f843d",
    "parts": {
     "request": "template",
     "pages": "export_job",
@@ -444,6 +529,11 @@
    "what": "A price, and retries",
    "refused": true,
    "why": "gauges: a paid request is never sent again by itself, so `retry_waits_s` has to be []"
+  },
+  {
+   "what": "Every copy to be deleted, and no `keep_days`",
+   "refused": true,
+   "why": "gauges: every copy has to be deleted, so `keep_days` has to say when"
   },
   {
    "what": "A price, and `keep: fingerprint`",

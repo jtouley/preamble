@@ -134,6 +134,22 @@
    "additionalProperties": false,
    "description": "What can stand at any level. Everything is optional, and None says nothing.",
    "properties": {
+    "deletion": {
+     "anyOf": [
+      {
+       "enum": [
+        "ours",
+        "every_copy"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Deletion"
+    },
     "echoed_secret": {
      "anyOf": [
       {
@@ -414,6 +430,22 @@
       "settings": {},
       "type": "ended"
      }
+    },
+    "deletion": {
+     "anyOf": [
+      {
+       "enum": [
+        "ours",
+        "every_copy"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Deletion"
     },
     "discovery": {
      "anyOf": [
@@ -819,6 +851,7 @@
   "defaults": {
    "$ref": "#/$defs/Settings",
    "default": {
+    "deletion": null,
     "echoed_secret": null,
     "hosts": null,
     "keep": null,

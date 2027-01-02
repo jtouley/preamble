@@ -12,6 +12,7 @@ nobody else had been there. A store that can do that can carry Preamble. Three c
 
 import fcntl
 import json
+import re
 import sqlite3
 from collections.abc import Callable, Mapping
 from contextlib import closing
@@ -22,12 +23,17 @@ Doc = dict[str, Any]
 Decide = Callable[[Mapping[str, Doc | None]], Mapping[str, Doc | None]]
 
 
+NAMED = re.compile(
+    "objects/[0-9a-f]{64}"
+)  # how a file is named. Nothing else is opened, whatever a note says
+
+
 class Unavailable(Exception):
     """The store didn't answer. Nothing may be asked of a publisher, since nobody would know."""
 
 
 class State(Protocol):
-    turns: int  # how many turns of a publisher's quota to take at once: many where a change is slow
+    turns_s: float  # for how long ahead to take turns of a publisher at once: none where a change is quick
 
     def change(self, keys: list[str], decide: Decide, *, soon: bool = False) -> Mapping[str, Doc | None]:
         """Returns what was written. `soon` may wait for the next change or `flush`, if it's slow here."""
@@ -38,7 +44,7 @@ class State(Protocol):
 
 
 class Sqlite:
-    turns = 1
+    turns_s = 0.0
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -98,7 +104,7 @@ def _one(db: sqlite3.Connection, key: str) -> Doc | None:
 class Postgres:
     """Coffee has one already. A lock for the whole transaction stands for a row that isn't there yet."""
 
-    turns = 1
+    turns_s = 0.0
 
     def __init__(self, address: str) -> None:
         import psycopg
@@ -151,12 +157,10 @@ class Postgres:
 
 
 class Folder:
-    """Files by their hash, in a folder of this machine."""
+    """Files by their hash, in a folder of this machine, or in one that several machines share."""
 
-    place = "machine"
-
-    def __init__(self, folder: Path) -> None:
-        self.folder = folder
+    def __init__(self, folder: Path, *, shared: bool = False) -> None:
+        self.folder, self.place = folder, "store" if shared else "machine"
         folder.mkdir(parents=True, exist_ok=True)
 
     def put(self, staged: Path, sha256: str) -> str:
@@ -165,7 +169,7 @@ class Folder:
 
     def path(self, ref: str) -> Path | None:
         file = self.folder / ref.removeprefix("objects/")
-        return file if file.is_file() else None
+        return file if NAMED.fullmatch(ref) and file.is_file() else None
 
     def drop(self, refs: set[str]) -> str:
         for ref in refs:

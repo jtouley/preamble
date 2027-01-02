@@ -263,6 +263,14 @@ class FromReceipt(Strict):
         return [{name: str(at(row, path)) for name, path in self.take.items()} for row in rows]
 
 
+def in_order(value: Any) -> tuple[bool, Any]:
+    """Numbers as numbers, also where they're sent as text, and the rest as text. Dates have to be written year first."""
+    if isinstance(value, bool) or not isinstance(value, int | float | str):
+        raise TypeError("the field that says what is newest holds neither a number nor text")
+    number = isinstance(value, int | float) or value.isdecimal()
+    return not number, (float(value) if isinstance(value, float) else int(value)) if number else value
+
+
 @part("incremental", "newest", needs=("json",))
 class Newest(Strict):
     """Asks for rows from the newest value seen in a field. It starts there again and not after it, so rows that came
@@ -274,11 +282,13 @@ class Newest(Strict):
     start: str
 
     def since(self, mark: Any) -> dict[str, str]:
-        return {self.parameter: str(mark or self.start)}
+        return {self.parameter: str(self.start if mark is None else mark)}
 
     def mark(self, page: Page, mark: Any) -> Any:
-        seen = [str(at(row, self.field)) for row in at(page.json(), self.items) or ()]
-        return max([*seen, *([mark] if mark else [])], default=None)
+        seen = [
+            value for row in at(page.json(), self.items) or () if (value := at(row, self.field)) is not None
+        ]
+        return max([*seen, *([] if mark is None else [mark])], key=in_order, default=None)
 
 
 @part("completion", "ended")
@@ -299,7 +309,10 @@ class Counted(Strict):
     def missing(self, pages: Sequence[Page]) -> str | None:
         said = [page.json() for page in pages]
         got, wanted = sum(len(at(one, self.items) or ()) for one in said), at(said[-1], self.total)
-        return None if got == wanted else f"{got} rows came, and the publisher counts {wanted}"
+        counts = (
+            wanted if isinstance(wanted, int) else "something that is no number"
+        )  # never the publisher's words
+        return None if got == wanted else f"{got} rows came, and the publisher counts {counts}"
 
 
 @part("completion", "sha256", needs=("one_file",))

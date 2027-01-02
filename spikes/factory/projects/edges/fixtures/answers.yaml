@@ -4,6 +4,9 @@
   text: '{"error": null, "you": "made-up\/key+00000000", "level": 151}'
 - ask: GET https://edge.example/echo/encoded
   text: '<a href="/next?k=made-up%2Fkey%2B00000000">next</a>'
+- ask: GET https://edge.example/robots.txt
+  headers: {Content-Encoding: gzip}
+  file: robots.txt.gz
 - ask: GET https://edge.example/linked?api_key=Bearer+made-up%2Fkey%2B00000000
   json: {rows: [1], next: "https://edge.example/linked?page=2&api_key=another-name-for-it"}
 - ask: GET https://edge.example/linked?page=2&api_key=Bearer+made-up%2Fkey%2B00000000

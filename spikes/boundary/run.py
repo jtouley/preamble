@@ -140,6 +140,8 @@ def agreed(w: World, check: Check) -> None:
         "no_contract": told(lambda: w.bridge(contract_ref="nothing").agree(said)),
         "cannot_delete": told(lambda: w.bridge(outlives=None).agree(said)),
         "no_copy_may_be_kept": told(lambda: w.bridge(partition_by=["as_of"]).agree({**fleeting, "source": "company-facts"})),
+        "must_be_deleted": told(lambda: w.bridge().agree({**said, "settings": {**said["settings"], "deletion": "every_copy"}})),
+        "stays_on_this_machine": told(lambda: w.bridge().agree({**said, "settings": {**said["settings"], "stays": "machine"}})),
         "media_type": told(lambda: w.bridge(media_types=["text/csv"]).agree(said)),
     }  # fmt: skip
     wrong = {k: v for k, v in answers.items() if v != k and not (k == "no_contract" and "LookupError" in v)}
@@ -342,22 +344,22 @@ def in_order(check: Check, folder: Path) -> None:
 
     content, no = {}, {"b"}
     for name in "abc":
-        (folder / name).write_bytes(name.encode())
+        (folder / f"objects-{hashlib.sha256(name.encode()).hexdigest()}").write_bytes(name.encode())
 
     def receipt(name: str, since: Any, until: str) -> dict[str, Any]:
         base = json.loads((HERE.parent / "factory/fixtures/receipt/valid/incremental.json").read_text())
         sha = hashlib.sha256(name.encode()).hexdigest()
         return {**base, "receipt_id": name, "range": {"since": since, "until": until}, "expires_at": None,
                 "acquired_at": f"2027-01-0{'abc'.index(name) + 1}T00:00:00+00:00",
-                "parts": [{**base["parts"][0], "sha256": sha, "byte_length": 1, "object_ref": name}]}  # fmt: skip
+                "parts": [{**base["parts"][0], "sha256": sha, "byte_length": 1, "object_ref": f"objects/{sha}"}]}  # fmt: skip
 
-    made = {"a": receipt("a", None, "1"), "b": receipt("b", "1", "2"), "c": receipt("c", "2", "3")}
+    made = {"a": receipt("a", None, "8"), "b": receipt("b", "8", "9"), "c": receipt("c", "10", "11")}
 
     class Few:
         get, all, gone = made.get, lambda _: list(made), lambda *_: False
 
         def path(self, ref: str) -> Path:
-            return folder / ref
+            return folder / ref.replace("/", "-")
 
     class Small:
         name, stores, deletes, assurance, max_bytes = "small", True, True, "loaded", 10

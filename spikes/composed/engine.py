@@ -86,6 +86,8 @@ class Runner:
                     at = urljoin(at, said["location"])
                 elif status >= 500 or 300 <= status < 400 or status in (401, 403, 429):
                     raise Refused(f"{host} did not give its robots.txt ({status}), so nothing was asked for")
+                elif status == 200 and said.get("content-encoding", "identity") != "identity":  # packed rules
+                    raise Refused(f"{host} sent its robots.txt packed, so nothing was asked for")
                 else:
                     return Protego.parse(_start(body) if status == 200 else "")
         raise Refused(f"{host} keeps its robots.txt where this source may not go, so nothing was asked for")

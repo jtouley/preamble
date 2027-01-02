@@ -111,7 +111,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         for name, value in headers.items():
-            self.send_header(name.replace("_", "-"), value)
+            self.send_header(name.replace("_", "-"), value.replace("\r", "").replace("\n", ""))
         self.end_headers()
         self.send(body)
 
@@ -267,6 +267,7 @@ class Publishers(ThreadingHTTPServer):
         self.context = None
         if leaf is not None:
             self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            self.context.minimum_version = ssl.TLSVersion.TLSv1_2
             self.context.load_cert_chain(leaf)
 
     def finish_request(self, request: Any, client_address: Any) -> None:

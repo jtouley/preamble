@@ -1,0 +1,44 @@
+{
+ "acquired_at": "2027-01-02T06:00:02+00:00",
+ "choice": null,
+ "completion": {
+  "by": "ended",
+  "part_count": 1
+ },
+ "deletion": "ours",
+ "engine": "1.0",
+ "expires_at": "2027-04-02T06:00:02+00:00",
+ "follows": null,
+ "job": "2b70cdec-78bb-5358-9932-74d011cb3b98",
+ "keep": "bytes",
+ "partition": {
+  "as_of": "2026-12-31",
+  "cik": "0000320193"
+ },
+ "parts": [
+  {
+   "byte_length": 92,
+   "marks": {
+    "etag": "\"r-77\""
+   },
+   "media_type": "application/json",
+   "object_ref": "objects/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "ordinal": 2,
+   "retrieved_at": "2027-01-02T06:00:01+00:00",
+   "robots": "obeyed",
+   "sent_sha256": null,
+   "served_from": "facts.example/facts/CIK0000320193",
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "url": "https://facts.example/facts/CIK0000320193?as_of=2026-12-31"
+  }
+ ],
+ "plan_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+ "project": "filings",
+ "range": null,
+ "receipt_id": "4a5cb81f-300d-5fc1-a46b-eef55b3b0250",
+ "run": "daily-2027-01-02",
+ "source": "company-facts",
+ "source_revision": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+ "stays": "anywhere",
+ "version": 1
+}

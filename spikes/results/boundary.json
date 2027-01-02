@@ -15,7 +15,7 @@
    "name": "refused_before",
    "question": "Is a binding refused before the first request when the consumer can't keep its promise?",
    "verdict": "pass",
-   "why": "assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, media_type; each for its own reason"
+   "why": "assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, must_be_deleted, stays_on_this_machine, media_type; each for its own reason"
   },
   {
    "name": "one_load",
@@ -45,7 +45,7 @@
    "name": "plan_unchanged",
    "question": "3. Is the plan still the same?",
    "verdict": "pass",
-   "why": "9e41aa7c0db1"
+   "why": "a348b6814bfd"
   },
   {
    "name": "gaps_closed",
@@ -258,8 +258,8 @@
    "7572e9998c8f266b832f95b1fe39109d98f646bc477d5260929305013ef1f49f"
   ],
   "Plan digest": [
-   "9e41aa7c0db172af62665bfb2fb63e9e0d57a6fa35ed6fe8d8085474083acbb9",
-   "9e41aa7c0db172af62665bfb2fb63e9e0d57a6fa35ed6fe8d8085474083acbb9"
+   "a348b6814bfde8ffd96ba6846ce5fae10c49378e76d846b548aec84a39b3f2fa",
+   "a348b6814bfde8ffd96ba6846ce5fae10c49378e76d846b548aec84a39b3f2fa"
   ],
   "Binding revision": [
    "d396d9893124db7c692a6b6c995c49726dc65151e0e8918f4735b8936a97ead0",

@@ -497,9 +497,9 @@ The route that the specification names, the second consumer, and two checks that
 | The publisher allows 10 a second and the profile 5. Is it 5, without a complaint? | ✓ | 5.0, from profiles.open-data: 5.0 |
 | Can a run fill a slot with something else than its pattern allows? | ✓ | readings: month: does not match its pattern |
 | Or set something that isn't a slot? | ✓ | readings takes ['month'], and was given ['max_bytes', 'month'] |
-| Does a dry run name each secret and the line behind each value, with no secret set? | ✓ | 17 values, each with its line; EDGE_KEY only as a name |
+| Does a dry run name each secret and the line behind each value, with no secret set? | ✓ | 18 values, each with its line; EDGE_KEY only as a name |
 | Was anything asked for during all of this? | ✓ | 0 requests |
-| Is each pair that can't work refused before the first request? | ✓ | 16 of 16, 0 requests; accepted: [] |
+| Is each pair that can't work refused before the first request? | ✓ | 17 of 17, 0 requests; accepted: [] |
 | A part proposes an address on another host. Is it sent? | ✓ | no: host_not_allowed; 1 request, which was the first page |
 | And one without encryption? | ✓ | no: refused; 1 request, which was the first page |
 | A part opens a connection by itself. Does it get one? | ✓ | no: part_broken; 1 request, which was the first page |
@@ -527,8 +527,23 @@ The route that the specification names, the second consumer, and two checks that
 | A run ended without a receipt. Do the pages that it had saved go as well? | ✓ | 1 saved, 0 left after `expire` |
 | Does one source's receipt give the next its parameters, one job for each? | ✓ | 2 jobs, each with its own receipt |
 | Every change goes through, and its answer is lost. Is each job still done once, and paid once? | ✓ | 6 requests for 6 files, and 1 charge of 5 |
+| A key with capitals comes back in six other ways of writing. Is each found, and no other word taken for it? | ✓ | missed: none |
+| A robots.txt comes packed, although plain was asked for. Is the page asked for all the same? | ✓ | edge.example did not give its robots.txt, so nothing was asked for |
+| One request in 12 seconds, and turns are taken ahead. Does the next run get its turn in time? | ✓ | accepted and accepted |
+| A run waits 280 seconds for its turn, with a lease of 90. Does it stay alive? | ✓ | accepted |
+| The store takes 9 seconds for a change. Is anything sent after its turn has passed? | ✓ | 0 of 5 requests were late |
+| The publisher tells one machine to wait two minutes. Does another, that has turns already, wait too? | ✓ | its next request came 120 s later |
+| Killed with a paid answer saved and no receipt. Hours later, is it used, by this run and by another one? | ✓ | 1 request, and 1 charge of 5 |
+| Can a control plane change anything but a limit? | ✓ | let through: none |
+| May a source that stays on its machine go to a folder that machines share? By the project's word, and by a person's choice | ✓ | configuration and configuration |
+| The choices can't be read. Do the last good ones stand after six days, and not after eight? | ✓ | accepted and then choices_unreadable |
+| Somebody paused a source, and the next start names no file of choices. Is it still paused? | ✓ | yes, until a file says otherwise |
+| Is the newest still the newest where a row has no date, and among numbers? | ✓ | 2027-01-01, 10, 10, 10, 12 |
 
 <!-- /spikes:acceptance -->
+
+**Eleven of these came from the independent review,** and each failed on the engine as it was reviewed: `echo_every_form`, `rules_packed`, `turns_…`, `bought_kept`,
+`choice_no_option`, `stays_shared_folder`, `pause_outlives_argument` and `mark_in_order`. The `turns_…` run on a clock of their own, with a store that is slow on purpose.
 
 `rogue_…` are parts that misbehave on purpose. The pairs that are refused are listed in [the spec](../adr/0001-acquisition-architecture-spec.md#the-six-places-for-code).
 
@@ -582,11 +597,13 @@ The first live run is kept as it was, in `spikes/results/live_hub_first.json`.
 | --- | --- | --- |
 | Are the schema files the ones that the code makes? | ✓ | 6 of 6 |
 | Are the valid and invalid examples of `project` told apart? | ✓ | 3 valid, 4 invalid, of which the schema file alone catches 4 |
-| Are the valid and invalid examples of `receipt` told apart? | ✓ | 5 valid, 6 invalid, of which the schema file alone catches 5 |
+| Are the valid and invalid examples of `receipt` told apart? | ✓ | 6 valid, 7 invalid, of which the schema file alone catches 5 |
 | Are the valid and invalid examples of `evaluation` told apart? | ✓ | 4 valid, 4 invalid, of which the schema file alone catches 4 |
 | Are the valid and invalid examples of `offer` told apart? | ✓ | 2 valid, 2 invalid, of which the schema file alone catches 2 |
-| Are the valid and invalid examples of `choices` told apart? | ✓ | 2 valid, 3 invalid, of which the schema file alone catches 3 |
+| Are the valid and invalid examples of `choices` told apart? | ✓ | 2 valid, 4 invalid, of which the schema file alone catches 4 |
 | Are the valid and invalid examples of `run` told apart? | ✓ | 3 valid, 2 invalid, of which the schema file alone catches 2 |
+| Does a second reader, with the schema files and the rule beside them, tell every example apart as Preamble does? | ✓ | wrong: none |
+| Is every rule that the schema files can't hold written down? | ✓ | 2 examples need one, all in ['receipt'] |
 | Do the receipt, the lines and the offer that the engine writes fit the schema files? | ✓ | 1 receipt, 4 lines and 1 offer; wrong: [] |
 | Choices hold a word that the engine doesn't know. Is it passed over? | ✓ | no: without earlier ones nobody is asked, and with them the last good ones stand |
 

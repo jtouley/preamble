@@ -141,3 +141,17 @@ def test_the_decision_rests_on_what_passed() -> None:
         c["name"] for row in rows if "checks" in row for c in report.named(row) if c["verdict"] != "pass"
     }
     assert found == {"memory_covenant"}
+
+
+def test_every_fault_that_was_found_has_a_check_that_passes() -> None:
+    """The list goes along to the package: what replaces a part of the prototype passes the same checks."""
+    folder = Path(report.__file__).parent
+    here = {name for name in globals() if name.startswith("test_")}
+    for fault in json.loads((folder / "regressions.json").read_text()):
+        assert fault["checks"], fault["fault"]
+        for check in fault["checks"]:
+            where, _, name = check.partition(":")
+            if where == "tests":
+                assert name in here, check
+            else:
+                assert {c["verdict"] for c in report.named({"checks": [check]})} == {"pass"}, check

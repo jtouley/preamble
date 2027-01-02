@@ -1,7 +1,7 @@
 # The prototype behind ADR 0001
 
-A small engine, built to be measured and not to be used. The library is written anew once the [ADR](../../docs/adr/0001-acquisition-architecture.md)
-is accepted, and these tests come along.
+A small engine, built to be measured and not to be used yet. Once the [ADR](../../docs/adr/0001-acquisition-architecture.md) is accepted, it moves into the
+package [part by part](../../docs/adr/0001-prototype-to-package.md), and each part has to pass the same checks there.
 
 ## Run it
 

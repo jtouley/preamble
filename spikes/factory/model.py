@@ -16,7 +16,7 @@ from typing import Annotated, Any, Literal
 from urllib.parse import parse_qsl, urlsplit
 
 import yaml
-from pydantic import Field, ValidationError, model_validator
+from pydantic import Field, ValidationError, create_model, model_validator
 
 from spikes.composed.config import _Unique, credential
 
@@ -56,6 +56,9 @@ class Settings(Strict):
     reacquire: int | None = Field(default=None, ge=0)  # how often a lost part may be fetched again
     # options
     user_agent_env: str | None = None
+    deletion: Literal["ours", "every_copy"] | None = (
+        None  # `every_copy`: the publisher wants all copies gone in time
+    )
     quota_group: str | None = None
     time_limit_s: float | None = Field(default=None, gt=0)
     retry_waits_s: tuple[Annotated[float, Field(ge=0, le=3600)], ...] | None = None
@@ -65,7 +68,7 @@ class Settings(Strict):
 # As Covenant has them, so that an entry that says nothing means the same to both.
 BUILT_IN = Settings(
     max_bytes=32 * 2**20, max_seconds=60, max_requests=500, requests_per_second=1, max_wait_s=300, robots="obey",
-    robots_unreadable="stop", may_store=True, keep="bytes", stays="anywhere", echoed_secret="refuse", reacquire=1,  # noqa: S106
+    robots_unreadable="stop", may_store=True, keep="bytes", stays="anywhere", deletion="ours", echoed_secret="refuse", reacquire=1,  # noqa: S106
     time_limit_s=18000, retry_waits_s=(300, 900), resume_within_s=3600,
 )  # fmt: skip
 
@@ -84,8 +87,15 @@ LIMITS: dict[str, Callable[[Any, Any], Any]] = {
     "may_store": _ordered(True, False),
     "keep": _ordered("bytes", "fingerprint"),
     "stays": _ordered("anywhere", "machine"),
+    "deletion": _ordered("ours", "every_copy"),
     "echoed_secret": _ordered("strip", "refuse"),
 }  # fmt: skip
+
+# What a control plane may say: the limits, and no option.
+Limits = create_model(
+    "Limits", __base__=Strict,
+    **{name: (Settings.model_fields[name].rebuild_annotation(), None) for name in LIMITS},  # type: ignore[call-overload]
+)  # fmt: skip
 
 
 class Parameter(Strict):
@@ -288,6 +298,8 @@ def chosen(kind: str, choice: Choice) -> tuple[Registered, Any]:
 RULES: list[tuple[str, Callable[[Settings, Source], bool]]] = [
     ("the terms allow no copy, so `keep: fingerprint` has to be said",
      lambda s, _: s.may_store is False and s.keep == "bytes"),
+    ("every copy has to be deleted, so `keep_days` has to say when",
+     lambda s, _: s.deletion == "every_copy" and s.keep == "bytes" and not s.keep_days),
     ("a paid request is never sent again by itself, so `retry_waits_s` has to be []",
      lambda s, source: source.paid is not None and bool(s.retry_waits_s)),
     ("a paid answer that isn't kept would be bought again",

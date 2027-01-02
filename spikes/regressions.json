@@ -1,0 +1,20 @@
+[
+ {"fault": "Two writers of the same content both thought they were first, because the client doesn't send a commit that changes nothing", "seen": "live", "checks": ["live_hub:four_writers", "tests:test_two_writers_of_the_same_content_both_count"]},
+ {"fault": "A cancelled run went on, because it looked at its job too seldom", "seen": "live", "checks": ["live_hub:cancelled", "runners:cancelled"]},
+ {"fault": "A cancelled run couldn't say that it ended, because an older note objected", "seen": "live", "checks": ["live_hub:cancelled", "tests:test_a_cancelled_run_can_still_say_that_it_ended"]},
+ {"fault": "A commit waited for its answer without an end, and after a lost answer nobody knows whether it went through", "seen": "live", "checks": ["acceptance:answer_lost", "tests:test_a_late_writer_decides_again_on_what_is_there_now"]},
+ {"fault": "A deleted file could still be read from an older revision", "seen": "live", "checks": ["live_hub:deleted_by_expiry", "live_hub:files_ruled"]},
+ {"fault": "The pages of a run that ended without a receipt were never deleted", "seen": "offline", "checks": ["acceptance:failed_cleared"]},
+ {"fault": "A handover that was killed left its copy behind", "seen": "offline", "checks": ["boundary:handover_killed"]},
+ {"fault": "A paid answer was saved and then lost when the run died before its receipt", "seen": "review", "checks": ["acceptance:bought_kept"]},
+ {"fault": "The wait that a publisher asked for reached only the machine that was told", "seen": "review", "checks": ["acceptance:turns_told_to_wait"]},
+ {"fault": "A slow publisher's turns were taken for longer than the next run may wait", "seen": "review", "checks": ["acceptance:turns_slow_publisher"]},
+ {"fault": "A run that waited for its turn lost its lease", "seen": "review", "checks": ["acceptance:turns_lease"]},
+ {"fault": "Requests went out after their turn had passed, because the store was slow", "seen": "review", "checks": ["acceptance:turns_slow_store"]},
+ {"fault": "A control plane could change options, and not only tighten limits", "seen": "review", "checks": ["acceptance:choice_no_option"]},
+ {"fault": "The newest mark was the word None, or 9 where there was a 10", "seen": "review", "checks": ["acceptance:mark_in_order", "boundary:stretches_in_order"]},
+ {"fault": "A repeated key was found in some ways of writing it, and not in all", "seen": "review", "checks": ["acceptance:echo_every_form"]},
+ {"fault": "Packed robots rules counted as no rules", "seen": "review", "checks": ["acceptance:rules_packed"]},
+ {"fault": "A folder that machines share passed for one on this machine", "seen": "review", "checks": ["acceptance:stays_shared_folder"]},
+ {"fault": "A second reader took a time without its zone, because most readers don't check `format`", "seen": "offline", "checks": ["formats:read_by_another"]}
+]

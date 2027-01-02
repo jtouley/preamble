@@ -59,6 +59,7 @@
  "properties": {
   "at": {
    "format": "date-time",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
    "title": "At",
    "type": "string"
   },
@@ -85,6 +86,7 @@
    "anyOf": [
     {
      "format": "date-time",
+     "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
      "type": "string"
     },
     {

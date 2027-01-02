@@ -250,6 +250,15 @@ def evidence() -> str:
     return table(["Decision", "Run", "Fixture", "What was seen"], rows)
 
 
+def regressions() -> str:
+    """What went wrong on the way, and the checks that would see it again."""
+    rows = [
+        [said["fault"], said["seen"], ", ".join(f"`{c}`" for c in said["checks"])]
+        for said in json.loads((HERE / "regressions.json").read_text())
+    ]
+    return table(["Fault", "Found", "Caught by"], rows)
+
+
 def illegal() -> str:
     said = [r for r in read("acceptance")["illegal"] if r["refused"]]
     return table(["Together", "Refused, because"], [[r["what"], r["why"].replace("\n", " ")] for r in said])
@@ -343,7 +352,7 @@ def tables() -> dict[str, str]:
         "robots": library("robots"), "spend": spend(), "scorecard": scorecard(), "real": real(), "weighing": weighing(),
         "storage": library("storage"), "descriptor": library("descriptor"), "archives": library("archives"),
         "moving": moving(), "words": words(), "control": checks(read("control")["checks"]), "remote": checks(read("remote")["checks"]),
-        "evidence": evidence(), "acceptance": checks(read("acceptance")["checks"]), "illegal": illegal(), "runners": runners(), "hub": hub(),
+        "evidence": evidence(), "acceptance": checks(read("acceptance")["checks"]), "illegal": illegal(), "regressions": regressions(), "runners": runners(), "hub": hub(),
         "hub-numbers": hub_numbers(), "formats": checks(read("formats")["checks"]), "trace": trace(), "names": names(), "boundary": checks(read("boundary")["checks"]),
         "quantflux": checks(read("quantflux")["checks"]), "quantflux-words": quantflux_words(),
     }  # fmt: skip

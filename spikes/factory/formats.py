@@ -30,7 +30,7 @@ import yaml
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 from spikes.common.replay import Replay
-from spikes.factory.model import Project, Settings
+from spikes.factory.model import Limits, Project, Settings
 from spikes.factory.parts import Strict
 
 HERE = Path(__file__).parent
@@ -72,7 +72,9 @@ class Part(Telling):
     byte_length: int = Field(ge=0)
     media_type: str
     retrieved_at: AwareDatetime
-    object_ref: str | None = Field(description="Null where no copy may be kept")
+    object_ref: str | None = Field(
+        pattern="^objects/[0-9a-f]{64}$", description="Null where no copy may be kept"
+    )
     robots: Literal["obeyed", "unreadable", "not asked for"]
     marks: dict[str, str] = Field(description="The publisher's own: ETag, Last-Modified")
 
@@ -108,6 +110,9 @@ class Receipt(Telling):
     expires_at: AwareDatetime | None
     keep: Literal["bytes", "fingerprint"]
     stays: Literal["anywhere", "machine"]
+    deletion: Literal["ours", "every_copy"] = Field(
+        description="`every_copy`: a consumer that keeps one has to delete it too when `expires_at` has come"
+    )
     range: Range | None
     completion: Completion
     follows: Follows | None
@@ -177,7 +182,7 @@ class Offer(Telling):
 class Chosen(Strict):
     id: str = Field(min_length=1)
     paused: bool = False
-    limits: Settings = Settings()
+    limits: Limits = Limits()  # type: ignore[valid-type]
 
 
 class Choices(Strict):
@@ -208,6 +213,13 @@ FORMATS: dict[str, Any] = {
 }  # fmt: skip
 
 
+MOMENT = r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)$"  # with its zone
+# What JSON Schema can't say, so that every reader has to check it beside the schema. Each stands in the schema file too.
+BEYOND = {
+    "receipt": "`parts` holds `completion.part_count` parts, and their `ordinal` counts 1, 2, 3 in order"
+}
+
+
 def _when(given: dict[str, Any], then: dict[str, Any]) -> dict[str, Any]:
     return {"if": {"properties": given}, "then": {"properties": then}}
 
@@ -229,10 +241,22 @@ BETWEEN: dict[str, list[dict[str, Any]]] = {
 }  # fmt: skip
 
 
+def _with_times(said: Any) -> Any:
+    """Many readers pass over `format` unless they're told not to. So a time has a pattern too."""
+    if isinstance(said, list):
+        return [_with_times(one) for one in said]
+    if not isinstance(said, dict):
+        return said
+    made = {key: _with_times(value) for key, value in said.items()}
+    return made | ({"pattern": MOMENT} if said.get("format") == "date-time" else {})
+
+
 def schema(name: str) -> dict[str, Any]:
-    made = TypeAdapter(FORMATS[name]).json_schema()
+    made = _with_times(TypeAdapter(FORMATS[name]).json_schema())
     if name in BETWEEN:
         made["allOf"] = BETWEEN[name]
+    if name in BEYOND:
+        made["$comment"] = f"A reader also checks: {BEYOND[name]}."
     if name == "project":  # a part's settings stand beside its type, and each part has its own
         made["$defs"]["Choice"] = {
             "type": "object",
@@ -278,6 +302,27 @@ def problems(name: str, said: Any) -> tuple[str | None, str | None]:
     except ValidationError as exc:
         own = exc.errors()[0]["msg"]
     return (found.message[:120] if found else None), own
+
+
+def read_by_another(check: Any) -> None:
+    """The same examples, read by the bridge, which has the schema files and no code of Preamble's."""
+    from spikes.boundary.handover import Unresolved, checked
+
+    wrong, alone = [], []
+    for name in ("receipt", "evaluation", "offer", "run"):
+        for path in sorted((FIXTURES / name).glob("*/*")):
+            said = json.loads(path.read_text())
+            try:
+                took = bool(checked(name, said))
+            except Unresolved:
+                took = False
+            good = path.parent.name == "valid"
+            wrong += [path.stem] if took != good else []
+            alone += [name] if not good and problems(name, said)[0] is None else []
+    check("read_by_another", "Does a second reader, with the schema files and the rule beside them, tell every example apart as Preamble does?",
+          not wrong, f"wrong: {wrong or 'none'}")  # fmt: skip
+    check("beyond_named", "Is every rule that the schema files can't hold written down?",
+          set(alone) == set(BEYOND), f"{len(alone)} examples need one, all in {sorted(set(alone))}")  # fmt: skip
 
 
 def made_by_it(check: Any) -> None:
@@ -365,6 +410,7 @@ def main(write: bool) -> int:
         f"{len(same)} of {len(FORMATS)}",
     )
     table = [row for name in FORMATS for row in told_apart(name, check)]
+    read_by_another(check)
     made_by_it(check)
     packages = {name: version(name) for name in ("pydantic", "jsonschema")}
     if write:

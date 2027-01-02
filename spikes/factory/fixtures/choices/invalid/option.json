@@ -1,0 +1,11 @@
+{
+ "sources": {
+  "gauges": {
+   "id": "42",
+   "limits": {
+    "quota_group": "own"
+   }
+  }
+ },
+ "version": 1
+}

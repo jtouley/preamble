@@ -145,6 +145,7 @@
   },
   "evaluated_at": {
    "format": "date-time",
+   "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)$",
    "title": "Evaluated At",
    "type": "string"
   },

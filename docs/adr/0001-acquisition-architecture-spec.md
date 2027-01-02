@@ -35,9 +35,10 @@ The worked example is a company's filings. It's used throughout this page.
 | 7. a choice | A person, through the control plane. Not part of the plan's digest, and named in the receipt |
 
 - **A limit can only be tightened.** `hosts`, `max_bytes`, `max_seconds`, `max_requests`, `requests_per_second`, `max_wait_s`, `robots`,
-  `robots_unreadable`, `may_store`, `keep`, `keep_days`, `stays`, `echoed_secret`, `reacquire`. A source or profile that asks for more is refused. A
+  `robots_unreadable`, `may_store`, `keep`, `keep_days`, `stays`, `deletion`, `echoed_secret`, `reacquire`. A source or profile that asks for more is refused. A
   catalog entry or a choice that allows more changes nothing, since it says what is possible and not what is wanted.
-- **For an option the most specific level wins.** `user_agent_env`, `quota_group`, `time_limit_s`, `retry_waits_s`, `resume_within_s`.
+- **For an option the most specific level wins.** `user_agent_env`, `quota_group`, `time_limit_s`, `retry_waits_s`, `resume_within_s`. The project
+  sets these. A choice can't, so a control plane can neither give a source a pace of its own nor shorten its waits.
 - **What is built in isn't a limit on the project.** It's what holds when nobody said anything.
 - **A run fills slots and nothing else.** `parameters` names them, each with a type or a pattern. `--set max_bytes=…` is refused.
 - **Unknown words, words given twice and keys typed in place of a variable's name** are refused, and the value isn't repeated in the message.
@@ -72,6 +73,7 @@ pace, the number of requests and the price, adds the secret, and sends it. A par
 | `incremental` by a field, and `format: bytes` | gauges: incremental.newest needs ['json'], and this source has ['bytes', 'kept', 'one_file'] |
 | Terms that allow no copy, and `keep: bytes` | gauges: the terms allow no copy, so `keep: fingerprint` has to be said |
 | A price, and retries | gauges: a paid request is never sent again by itself, so `retry_waits_s` has to be [] |
+| Every copy to be deleted, and no `keep_days` | gauges: every copy has to be deleted, so `keep_days` has to say when |
 | A price, and `keep: fingerprint` | gauges: a paid answer that isn't kept would be bought again |
 | A POST, and pages that change the address | gauges: a POST is sent once, so it can't be paged by changing its address |
 | A file that a person picked, and pages | gauges: a file that a person picked is read once, so it has no pages and no next time |
@@ -92,10 +94,10 @@ pace, the number of requests and the price, adds the secret, and sends it. A par
   is refused, because it couldn't be found again in an answer.
 - **It goes to the source's own host only,** and not where a redirect or a next link points. A parameter of the same name in a next link is taken out, and ours is added
   for its host. In a redirect to another host it stays as it was given, because it can be part of a signature.
-- **An answer that repeats it is not stored.** It's looked for as it stands, URL-encoded and JSON-escaped, before the file is put away. By default the run fails with
+- **An answer that repeats it is not stored.** It's looked for before the file is put away, as it stands and in the ways that an address, JSON, HTML or Base64 write it. By default the run fails with
   `secret_echoed`. A source can say `echoed_secret: strip`. Then a copy is kept in which it is replaced by `[removed]`, and the receipt has the checksum
   of what was sent beside that of what was kept. So keeping bytes unchanged gives way to keeping a key out of a store, and the receipt says so.
-- **Notes and messages** hold hosts, paths and reasons from a list. They never hold an answer's text.
+- **Notes and messages** hold hosts, paths and reasons from a list. They never hold an answer's text. Of a part that breaks they name the file and the line.
 
 ## Who owns a run
 
@@ -109,15 +111,17 @@ call the same library or command. They share a state, and nothing else.
 | **What if it dies?** | When the lease is over, the next start goes on after the last saved answer, while the checkpoint is young enough. Nobody restarts it by itself: that is the scheduler's part |
 | **What if it only seemed dead?** | Each takeover raises a number on the job, and every write checks it. The old one is told `lease_lost` and writes nothing |
 | **How is it stopped?** | `cancel` from any machine. The worker hears it before its next request, and on Hugging Face within about a second. No receipt is written, and a cancelled run isn't picked up again |
-| **Who keeps the pace?** | The state. Each request has a turn, counted for the publisher's site or a named `quota_group`, whoever asks |
+| **Who keeps the pace?** | The state. Each request has a turn, counted for the publisher's site or a named `quota_group`, whoever asks. Where a change is slow, turns are taken for 30 seconds at once, and what isn't used is given back. A turn that passed while the store answered is taken anew |
+| **What if the publisher says to wait?** | That is written down for everybody. A machine that has turns already hears it within about a second of that, and its turns are void |
 | **Who pays?** | A payment is reserved before the request goes out. If its outcome was never noted, nothing more is bought from that source and the amount counts against the budget, until a person looked at the provider's bill and said `settle` |
+| **What if a run dies after it paid?** | The answer is used, by the same run or another one, however old it is. One purchase is one request for one partition, so a refresh next month is another partition. If the file is lost, the run stops and nothing is bought again |
 | **What about upgrades?** | A job is finished by the main version that began it. Another one refuses it and says so. A changed plan is a new run |
 
 Commands: `check`, `offer`, `plan`, `run`, `cancel`, `runs`, `expire`, `unclear`, `settle`. They end with 0 when it's done, 75 when it should be tried later, 1 when it
 failed, was refused by the publisher or was cancelled, and 2 when the configuration is wrong.
 
 **What outlives the process that was started:** the job and its progress up to the last checkpoint, the mark, the pace, reservations, the cancel. **What doesn't:** the request that was under way, and on Hugging
-Face the answers since the last commit. Those are asked for again, and never paid for again.
+Face the answers since the last commit. Those are asked for again. A paid answer isn't among them, since it's committed by itself.
 
 <!-- spikes:runners -->
 
@@ -185,7 +189,7 @@ run each took 8 s or more, and so did a commit by the client alone, without Prea
 It shares three documents with Preamble and no code, and it can be left out.
 
 - **Offer:** the sources, their parameters, and the limits that a choice may tighten.
-- **Choices:** pause a source, or tighten its limits. A word that Preamble doesn't know, or a file that it can't read, is never passed over. The last good choices stand, and without any nobody is asked.
+- **Choices:** pause a source, or tighten its limits. A word that Preamble doesn't know, or a file that it can't read, is never passed over. The last good choices stand for a week (`--choices-stand`), and after that, or without any, nobody is asked. They also stand when a start names no file, until a file without sources lifts them.
 - **Runs:** one line for each change of a job. A `running` line whose lease is over is a run that died.
 
 Starting a run is the platform's command. What must never happen, Preamble refuses itself, so a mistake in a control plane can't harm a publisher. Coffee's admin keeps its
@@ -220,7 +224,7 @@ December's file, before and after the contract was corrected:
 | Load key | 0000320193.2026-12-31 | the same |
 | Receipt | eb29600f… | the same |
 | Source revision | 7572e999… | the same |
-| Plan digest | 9e41aa7c… | the same |
+| Plan digest | a348b681… | the same |
 | Binding revision | d396d989… | the same |
 | Contract revision | 2e7dca75… | **a560ae53…** |
 | Evaluation | 79459f1e… | **bfc42033…** |
@@ -263,12 +267,12 @@ December's file, before and after the contract was corrected:
 | Question |  | What was seen |
 | --- | --- | --- |
 | Is the binding checked against plan and contract before the first request? | ✓ | load key 0000320193.2026-09-30, contract revision 2e7dca75, 0 requests |
-| Is a binding refused before the first request when the consumer can't keep its promise? | ✓ | assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, media_type; each for its own reason |
+| Is a binding refused before the first request when the consumer can't keep its promise? | ✓ | assurance_too_low, partition_differs, no_contract, cannot_delete, no_copy_may_be_kept, must_be_deleted, stays_on_this_machine, media_type; each for its own reason |
 | 1. Fetched once, delivered twice: one load? | ✓ | 1 load, 1 request, one evaluation: accepted, validated |
 | 2. A load is rejected: is the version before it still served? | ✓ | missing_field; September is served as it was, and is listed as behind |
 | 2. And does its period stay a gap after the next one went well? | ✓ | December: missing_field, can be replayed until 2027-04-02 |
 | 3. The contract is corrected: are the same bytes taken under a new evaluation, and nobody asked? | ✓ | evaluation 79459f1e rejected, then bfc42033 accepted; 0 requests |
-| 3. Is the plan still the same? | ✓ | 9e41aa7c0db1 |
+| 3. Is the plan still the same? | ✓ | a348b6814bfd |
 | 3. Are both gaps closed then? | ✓ | 0 gaps, 4 loads |
 | 4. Can a rejection be turned into a request to the publisher? | ✓ | no: the bridge won't write it, and Preamble won't take it |
 | 4. Is a lost part fetched again when the project says so, tied to the first receipt? | ✓ | 1 request, and 0 gaps left; the new receipt names the old one and "rule: one try for a lost part" |
@@ -303,12 +307,20 @@ The binding says what the project counts on. If the consumer can't supply that, 
 
 | Copy | Kept by | Until | And then |
 |---|---|---|---|
-| The files | Preamble | `keep_days`, or without end | Deleted, and on Hugging Face from older revisions too. A receipt, its evaluations and a note remain |
+| The files | Preamble | `keep_days` after the first was fetched, or without end | Deleted, and on Hugging Face from older revisions too. A receipt, its evaluations and a note remain |
 | The files of a run that ended without a receipt | Preamble | The next `expire`. A run that waits counts as ended after a day | Deleted, except what was paid for |
 | The bridge's staging | The bridge | One evaluation | The folder is removed. After a crash, by the next run on that disk |
 | An accepted load | Covenant | Its own rules | It's asked to delete, and its answer is written down: `deleted` or `kept`. Covenant says `kept` today |
 
-Preamble doesn't promise deletion everywhere. A source with `keep_days` and a consumer that can't delete needs the line `outlives`, in which the project says why that is right. Without it the binding is refused.
+**Three rules, and the last one wins:**
+
+| Rule | Where it's said | What it means |
+|---|---|---|
+| How long Preamble keeps its copy | `keep_days` | At the end its own files are deleted, and nothing is promised about others |
+| Whether a consumer may keep its copy longer | `outlives` in the binding, with the reason | Without it, a consumer that can't delete is refused for a source with `keep_days` |
+| Whether every copy has to go | `deletion: every_copy`, with `keep_days` | The publisher's terms. `outlives` doesn't help: a consumer that keeps a copy and can't delete is refused, `must_be_deleted`, before a request. It's a limit, so nothing below can loosen it |
+
+The receipt says `deletion` too, so a consumer that never saw the plan knows. If a consumer that could delete then doesn't, its answer is written down and the bridge ends with `not_deleted`.
 
 **Where no copy may be kept,** `may_store: false` needs `keep: fingerprint`. The bytes then exist in one folder of that run while they are read, and nowhere after it. If the process is killed, the next run on that disk deletes them first. The receipt
 has checksum, size, time and address, and no file. Since Covenant stores what it takes, such a source can't be bound to it: `no_copy_may_be_kept`, before a request.
@@ -330,6 +342,11 @@ The schemas are in [spikes/factory/schemas/](../../spikes/factory/schemas/), wit
 
 - **A document that gives orders is refused when it holds a word that the reader doesn't know,** because it could be the word that says stop. One that reports may say more than its reader understands.
 - **Within a version** fields can be added, and never removed or given another meaning. Every valid example stays valid, and a test reads them all.
+- **One rule isn't in the schema files,** because JSON Schema can't say it: a receipt's `parts` are as many as `completion.part_count`, and their `ordinal` counts 1, 2, 3 in order. The
+  receipt's schema names it under `$comment`. The bridge, which has the files and none of Preamble's code, reads every example and agrees with Preamble on each (`read_by_another`). `project` and
+  `choices` have only one reader, Preamble, whose `check` also applies [the pairs that are refused](#the-six-places-for-code).
+- **Two rules need more than the document:** a part's bytes have the checksum and size that the receipt says, and `expires_at` hasn't come. The bridge checks both before it hands over
+  anything.
 - **Another version is refused** by every reader. Preamble then writes both for as long as a consumer needs the old one.
 
 ## QuantFlux's words
@@ -394,7 +411,8 @@ Two words stand in both files until Covenant's fetcher is gone. A check compares
 A private project reads an archive that its owner picks. The made-up stand-in for it is part of the acceptance suite:
 
 - **`request: {type: handle}`** reads the picked file. Its name is in no receipt, note or message, and neither are the names inside it.
-- **`stays: machine`** refuses a shared store before anything is read.
+- **`stays: machine`** refuses a shared store before anything is read, and a folder that machines share is one. The bridge refuses it too, unless the binding says
+  `same_machine: true`.
 - **Unpacking** counts what really comes out and stops at a limit, whatever the archive says of itself. An archive whose stated size is a lie is refused, and so is a path that leads out of the folder.
 - **Nothing of it stays unpacked,** and `keep_days` deletes the archive.
 

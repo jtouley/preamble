@@ -18,6 +18,7 @@ import json
 import os
 import shutil
 import time
+import traceback
 import uuid
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
@@ -27,12 +28,13 @@ from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from protego import Protego
+from pydantic import ValidationError
 
 from spikes.composed.transport import Refused as NotSent
 from spikes.composed.transport import answer, opened
 
 from . import secret
-from .model import ENGINE, Plan, Refused, Settings, joined
+from .model import ENGINE, Limits, Plan, Refused, Settings, joined
 from .parts import Ask, Page, Storage, shut
 from .state import Doc, State
 
@@ -42,6 +44,7 @@ STRIPS_UP_TO = 32 * 2**20
 BUSY, RATE_LIMIT_S = 3, 61.0  # as in Covenant: how often a 429 is waited out, and for how long at least
 LONGEST_RESUME_S = 86_400  # the most that `resume_within_s` takes
 LOOK_S = 1  # measured on the Hub: a look takes 0.06 s, and a change 0.4 s or, now and then, 30
+TURNS = 8  # how often a turn is taken anew when the store answered too late for it
 ENDED = ("succeeded", "failed", "denied", "cancelled")
 # Why a lost part may be fetched again. A load that a consumer rejected isn't here: the bytes are fine.
 LOST = ("part_missing", "part_corrupt")
@@ -97,13 +100,15 @@ def _accepted(where: str, status: int, said: Mapping[str, str], now: float) -> N
         wait = max(wait or 0, RATE_LIMIT_S) if status == 429 or (status == 503 and wait) else None
         raise NotSent(f"{where} answered {status}", again=status == 429 or status >= 500, wait=wait)
     if said.get("content-encoding", "identity") != "identity":
-        raise NotSent(f"{where} was asked for plain bytes and sent {said['content-encoding']}")
+        raise NotSent(f"{where} was asked for plain bytes and sent packed ones")
 
 
-def _robots(status: int, body: Iterator[bytes]) -> Protego | None:
+def _robots(status: int, said: Mapping[str, str], body: Iterator[bytes]) -> Protego | None:
     """A publisher's rules, where 404 means that there are none, and None that they couldn't be read."""
     if status >= 500 or 300 <= status < 400 or status in (401, 403, 429):
         return None
+    if status == 200 and said.get("content-encoding", "identity") != "identity":
+        return None  # packed rules read as text would be no rules
     text = b""
     for chunk in body if status == 200 else ():
         text += chunk
@@ -126,6 +131,7 @@ class Runner:
         self.clock, self.sleep, self.lease_s, self.choices = clock, sleep, lease_s, choices or {}
         self.robots: dict[str, Protego | None] = {}
         self.window: dict[str, tuple[float, float]] = {}  # a publisher's turns that are ours: from, to
+        self.heard: dict[str, float] = {}  # when we last looked whether it said to wait
         self.asked, self.looked = 0, 0.0
 
     def sent(self) -> None:
@@ -155,12 +161,16 @@ class Runner:
             raise Stopped("failed", "refused", str(exc)) from None
         except (PermissionError, LookupError, TypeError, ValueError, AttributeError) as exc:
             self._end(job, "failed", "part_broken")
-            raise Stopped("failed", "part_broken", f"{type(exc).__name__}: {exc}") from exc
+            # Where, and not its words: those may quote an answer. A person finds them by running it again.
+            at = traceback.extract_tb(exc.__traceback__)[-1]
+            raise Stopped("failed", "part_broken", f"{type(exc).__name__} in {Path(at.filename).name}:{at.lineno}") from exc  # fmt: skip
         finally:
             shutil.rmtree(self.disk, ignore_errors=True)  # what wasn't to be kept
 
     def _before(self, plan: Plan) -> Plan:
         """What can be known without asking anybody. Returns the plan with the limits that a person added."""
+        chosen = self.choices.get(plan.source, {})
+        plan = plan.model_copy(update={"settings": self._tightened(plan, chosen)})
         if plan.settings.stays == "machine" and self.objects.place != "machine":
             raise Refused(f"{plan.source} may not leave this machine, and these files go to a shared store")
         self.secrets = {
@@ -174,17 +184,25 @@ class Runner:
             self.agent = self.environ.get(plan.settings.user_agent_env, "")
             if not self.agent:
                 raise Refused(f"{plan.settings.user_agent_env} is not set")
-        chosen = self.choices.get(plan.source, {})
         if chosen.get("paused"):
             raise Stopped("held", "paused", f"{plan.source} is paused by choice {chosen['id']}")
-        if not chosen.get("limits"):
-            return plan
-        settings, _ = joined([("plan", plan.settings), ("choice", Settings.model_validate(chosen["limits"]))])
-        if settings.may_store is False and settings.keep == "bytes":
+        if plan.settings.may_store is False and plan.settings.keep == "bytes":
             raise Stopped(
                 "held", "storage_barred", f"{plan.source} may not be kept, by choice {chosen['id']}"
             )
-        return plan.model_copy(update={"settings": settings})
+        if plan.paid and plan.settings.keep == "fingerprint":
+            raise Stopped("held", "storage_barred", f"{plan.source} is paid for, and choice {chosen['id']} would throw the answer away")  # fmt: skip
+        return plan
+
+    def _tightened(self, plan: Plan, chosen: Mapping[str, Any]) -> Settings:
+        try:
+            limits = Limits.model_validate(chosen.get("limits") or {})
+        except ValidationError:
+            raise Stopped(
+                "held", "choices_unreadable", f"choice {chosen['id']} says more than a limit"
+            ) from None
+        said = Settings.model_validate(limits.model_dump(exclude_none=True))
+        return joined([("plan", plan.settings), ("choice", said)])[0]
 
     def _claim(self, plan: Plan, run: str, follows: Doc | None) -> Doc:
         name, now = job_of(plan, run), self.clock()
@@ -308,7 +326,7 @@ class Runner:
     def _beat(self, job: Doc) -> None:
         """Before each request: still ours, not cancelled, and not for the store to guess whether we live."""
         key, now = f"job/{job['job']}", self.clock()
-        if now < job["until"] - self.lease_s * 2 / 3 and self.state.turns > 1:
+        if now < job["until"] - self.lease_s * 2 / 3 and self.state.turns_s:
             # A change costs seconds there, so it comes with each third of the lease. A look costs a fraction of one.
             if now - self.looked >= LOOK_S:
                 self.looked = now
@@ -333,9 +351,9 @@ class Runner:
             if was is None or was["fence"] != job["fence"] or was["state"] in ENDED:
                 return {}
             new = {**was, "state": state, "reason": reason, "until": 0}
-            return {key: new, turn: None, **_line(new, self.clock())}
+            return {key: new, turn: None, **_line(new, self.clock()), **self._given_back(held)}
 
-        self.state.change([key, turn], decide)
+        self.state.change([key, turn, *self.window], decide)
 
     # --- the work ---
 
@@ -386,15 +404,18 @@ class Runner:
             raise Stopped("failed", "page_repeated")
 
     def _saved(self, plan: Plan, job: Doc) -> list[Doc]:
-        """The parts of an earlier try, unless the first is too old or one is gone: then the list may have moved."""
+        """The parts of an earlier try, unless the first is too old or one is gone: then the list may have moved. What was
+        paid for is never too old, and its note isn't deleted."""
         names = self.state.names(f"part/{job['job']}/")
         parts = [said for name in names if (said := self.state.read(name))]
         if not parts:
             return []
         age = self.clock() - datetime.fromisoformat(parts[0]["retrieved_at"]).timestamp()
         whole = all(not p["keep"] or (p["object_ref"] and self._stands(p)) for p in parts)
-        if whole and age <= (plan.settings.resume_within_s or 0) and parts[-1]["next"] is not None:
+        paid = any(p["bought"] for p in parts)
+        if whole and (paid or age <= (plan.settings.resume_within_s or 0)):
             return parts
+        names = [name for name, said in zip(names, parts, strict=True) if not said["bought"]]
         self.state.change([f"job/{job['job']}"], lambda held: self._mine(job, held[f"job/{job['job']}"]) and dict.fromkeys(names))  # fmt: skip
         return []
 
@@ -427,13 +448,14 @@ class Runner:
 
         def decide(held: Mapping[str, Doc | None]) -> dict[str, Doc | None]:
             self._mine(job, held[key])
-            return {name: part, **self._settled(held[bill], part.get("bought"), "charged", bill)}
+            return {name: part, **self._settled(held[bill], part.get("bought"), "charged", bill, name)}
 
         self.state.change([key, bill], decide, soon=part.get("bought") is None)
 
     def _commit(self, plan: Plan, job: Doc, parts: list[Doc], mark: Any) -> Doc:
         """The receipt, the mark and the end of the job, in one step."""
         now = self.clock()
+        oldest = min(datetime.fromisoformat(p["retrieved_at"]).timestamp() for p in parts)
         name = str(uuid.uuid5(uuid.NAMESPACE_URL, job["job"]))
         key, turn, marks, days = (
             f"job/{job['job']}",
@@ -447,8 +469,8 @@ class Runner:
             "version": 1, "receipt_id": name, "project": plan.project, "source": plan.source, "job": job["job"],
             "run": job["run"], "partition": plan.partition, "plan_digest": job["plan_digest"], "engine": ENGINE,
             "source_revision": hashlib.sha256("".join(p["sha256"] for p in parts).encode()).hexdigest(),
-            "acquired_at": _stamp(now), "expires_at": _stamp(now + days * 86400) if days else None,
-            "keep": plan.settings.keep, "stays": plan.settings.stays,
+            "acquired_at": _stamp(now), "expires_at": _stamp(oldest + days * 86400) if days else None,
+            "keep": plan.settings.keep, "stays": plan.settings.stays, "deletion": plan.settings.deletion,
             "range": {"since": job["since"], "until": mark} if "incremental" in plan.parts else None,
             "completion": {"by": plan.parts["completion"]["type"], "part_count": len(parts)},
             "follows": job["follows"], "choice": self.choices.get(plan.source, {}).get("id"),
@@ -460,10 +482,16 @@ class Runner:
             if was and was["state"] == "succeeded" and was["fence"] == job["fence"]:
                 return {}
             new = {**self._mine(job, was), "state": "succeeded", "reason": None, "receipt": name, "until": 0}
-            wrote = {key: new, turn: None, f"receipt/{name}": receipt, **_line(new, now)}
+            wrote = {
+                key: new,
+                turn: None,
+                f"receipt/{name}": receipt,
+                **_line(new, now),
+                **self._given_back(held),
+            }
             return wrote | ({marks: {"mark": mark, "receipt": name}} if "incremental" in plan.parts else {})
 
-        self.state.change([key], decide)
+        self.state.change([key, *self.window], decide)
         return receipt
 
     def _mark(self, plan: Plan) -> str:
@@ -476,6 +504,8 @@ class Runner:
     # --- one request ---
 
     def _fetch(self, pool: Any, plan: Plan, job: Doc, ask: Ask, number: int) -> tuple[Doc, Page]:
+        if plan.paid and (held := self._bought(plan, ask)):
+            return {**held, "number": number}, self._page(held)
         bought = self._reserve(plan, job, ask) if plan.paid else None
         staged = self.disk / f"{uuid.uuid4().hex}.part"
         try:
@@ -504,7 +534,7 @@ class Runner:
 
     def _without_key(self, plan: Plan, staged: Path) -> Doc:
         """The bytes as sent, unless they repeat our key. Then nothing is kept, or a copy without it that says so."""
-        wanted = secret.forms(self.secrets.values())
+        wanted = secret.sought(self.secrets.values())
         with staged.open("rb") as file:
             sent = hashlib.file_digest(file, "sha256").hexdigest()
         if not secret.stands_in(staged, wanted):
@@ -624,8 +654,8 @@ class Runner:
             os.fsync(file.fileno())
         kind = said.get("content-type", "application/octet-stream").partition(";")[0].strip()
         marks = {name: said[name] for name in Page.HEADERS if name in said}
-        told = json.dumps(marks)
-        if any(form.decode() in told for form in secret.forms(self.secrets.values())):
+        wanted = secret.sought(self.secrets.values())
+        if wanted and any(map(wanted.in_text, marks.values())):
             marks = {}
         return {"media_type": kind, "marks": marks}
 
@@ -663,7 +693,7 @@ class Runner:
             try:
                 with answer(pool, at, {"User-Agent": self.agent}) as (status, said, body):
                     if status not in MOVED or "location" not in said:
-                        return _robots(status, body)
+                        return _robots(status, said, body)
                     at = urljoin(at, said["location"])
             except NotSent:
                 return None
@@ -674,26 +704,49 @@ class Runner:
         return f"quota/{plan.settings.quota_group or '.'.join(host.split('.')[-2:])}"
 
     def _turn(self, plan: Plan, host: str) -> None:
-        """Our next moment with this publisher. Turns are taken from the state, so every machine that shares it waits
-        its turn, and `turns` of them at once where a change is slow."""
-        key, gap = self._group(plan, host), 1 / (plan.settings.requests_per_second or 1)
-        start, end = self.window.get(key, (0.0, 0.0))
-        mine = max(self.clock(), start)
-        if mine > end - gap:
-            many, now = self.state.turns, self.clock()
+        """Waits for our next moment with this publisher. Turns are taken from the state, so every machine that shares it
+        waits its turn, and for `turns_s` ahead where a change is slow. One that has passed by the time the store has
+        answered belongs to somebody else. Then another is taken, as much later as the store has shown to need."""
+        key, gap, lead = self._group(plan, host), 1 / (plan.settings.requests_per_second or 1), 0.0
+        slack = max(gap / 20, 0.01)
+        for _ in range(TURNS):
+            self._listen(key)
+            start, end = self.window.get(key, (0.0, 0.0))
+            if max(self.clock(), start) > end - gap + slack:
+                start, end = self.window[key] = self._taken_turns(plan, key, gap, lead)
+            if start - self.clock() > LOOK_S:
+                self._pause(start - self.clock() - LOOK_S / 2)
+                continue
+            self.sleep(max(0.0, start - self.clock()))
+            now = self.clock()
+            if now <= end - gap + slack:
+                self.window[key] = (max(start, now) + gap, end)
+                return
+            lead = 2 * (lead + now - start)
+        raise Stopped("waiting", "turns_missed", f"{key}: the store is too slow to take a turn in time")
 
-            def decide(held: Mapping[str, Doc | None]) -> dict[str, Doc | None]:
-                begin = max(now, (held[key] or {"next": 0.0})["next"])
-                if begin - now > (plan.settings.max_wait_s or 0):
-                    raise Stopped(
-                        "waiting", "publisher_said_later", f"{key} is taken for longer than we may wait"
-                    )
-                return {key: {"next": begin + many * gap, "by": self.who}}
+    def _taken_turns(self, plan: Plan, key: str, gap: float, lead: float) -> tuple[float, float]:
+        span, now = max(1, int(self.state.turns_s / gap)) * gap, self.clock()
 
-            until = (self.state.change([key], decide)[key] or {})["next"]
-            mine, end = max(self.clock(), until - many * gap), until
-        self.window[key] = (mine + gap, end)
-        self.sleep(max(0.0, mine - self.clock()))
+        def decide(held: Mapping[str, Doc | None]) -> dict[str, Doc | None]:
+            was = held[key] or {"next": 0.0}
+            begin = max(now + lead, was["next"])
+            if begin - now > (plan.settings.max_wait_s or 0):
+                said = was.get("wait", 0) > now
+                raise Stopped("waiting", "publisher_said_later" if said else "turns_taken", f"{key} is taken for longer than we may wait")  # fmt: skip
+            return {key: {**was, "next": begin + span, "by": self.who}}
+
+        end = (self.state.change([key], decide)[key] or {})["next"]
+        self.heard[key] = self.clock()
+        return end - span, end
+
+    def _listen(self, key: str) -> None:
+        """Whether the publisher has told somebody else to wait, since we took our turns. Then they're void."""
+        if key not in self.window or self.clock() - self.heard.get(key, 0) < LOOK_S:
+            return
+        self.heard[key] = self.clock()
+        if ((self.state.read(key) or {}).get("wait") or 0) > max(self.clock(), self.window[key][0]):
+            del self.window[key]
 
     def _hold(self, plan: Plan, host: str, seconds: float) -> None:
         """The publisher said how long to wait, and everybody waits."""
@@ -701,7 +754,20 @@ class Runner:
             return
         key, until = self._group(plan, host), self.clock() + seconds
         self.window.pop(key, None)
-        self.state.change([key], lambda held: {key: {**(held[key] or {}), "next": max(until, (held[key] or {"next": 0.0})["next"])}})  # fmt: skip
+
+        def decide(held: Mapping[str, Doc | None]) -> dict[str, Doc | None]:
+            was = held[key] or {"next": 0.0}
+            return {key: {**was, "next": max(until, was["next"]), "wait": max(until, was.get("wait", 0))}}
+
+        self.state.change([key], decide)
+
+    def _given_back(self, held: Mapping[str, Doc | None]) -> dict[str, Doc | None]:
+        """The turns that we took and don't need, if nobody has taken any after them."""
+        return {
+            key: {**was, "next": start}
+            for key, (start, end) in self.window.items()
+            if (was := held[key]) and was.get("by") == self.who and was["next"] == end and start < end
+        }
 
     # --- what costs ---
 
@@ -709,7 +775,7 @@ class Runner:
         """Written down before it's sent. One whose outcome nobody noted stops everything until a person has looked."""
         assert plan.paid is not None
         bill, key = f"spend/{plan.source}", f"job/{job['job']}"
-        what = hashlib.sha256(json.dumps([ask.url, ask.method, ask.body]).encode()).hexdigest()[:24]
+        what = self._wanted(plan, ask)
         mine = f"{job['job']}:{job['fence']}"
         month, price, budget = _stamp(self.clock())[:7], plan.paid.price, plan.paid.per_month
 
@@ -720,7 +786,11 @@ class Runner:
             if was and was["state"] == "sent" and was["by"] != mine:
                 raise Stopped("waiting", "charge_unclear", "a paid request was sent and its answer never noted. See whether it was charged, then settle it")  # fmt: skip
             if was and was["state"] == "charged":
-                raise Stopped("failed", "bought_already", "this was bought before, and is not bought twice")
+                raise Stopped(
+                    "failed",
+                    "bought_already",
+                    "this was bought before and its file is gone. It is not bought twice",
+                )
             spent = sum(
                 s["price"] for s in said.values() if s["month"] == month and s["state"] != "not_charged"
             )
@@ -733,11 +803,25 @@ class Runner:
         self.state.change([bill, key], decide)
         return what
 
-    def _settled(self, held: Doc | None, what: str | None, outcome: str, bill: str) -> dict[str, Doc | None]:
+    def _wanted(self, plan: Plan, ask: Ask) -> str:
+        """One purchase: this request for this partition. Next month's refresh is another partition, and bought anew."""
+        said = [ask.url, ask.method, ask.body, plan.partition]
+        return hashlib.sha256(json.dumps(said, sort_keys=True).encode()).hexdigest()[:24]
+
+    def _bought(self, plan: Plan, ask: Ask) -> Doc | None:
+        """An answer that an earlier run paid for, if its file still stands. Whatever became of that run, it's used."""
+        bill = self.state.read(f"spend/{plan.source}") or {"asked": {}}
+        note = bill["asked"].get(self._wanted(plan, ask), {}).get("part")
+        part = self.state.read(note) if note else None
+        return part if part and self._stands(part) else None
+
+    def _settled(
+        self, held: Doc | None, what: str | None, outcome: str, bill: str, part: str | None = None
+    ) -> dict[str, Doc | None]:
         if what is None or held is None:
             return {}
         said = dict(held["asked"])
-        said[what] = {**said[what], "state": outcome}
+        said[what] = {**said[what], "state": outcome} | ({"part": part} if part else {})
         return {bill: {"asked": said}}
 
     def unclear(self, source: str) -> list[str]:

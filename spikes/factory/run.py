@@ -32,6 +32,7 @@ HERE = Path(__file__).parent
 PROJECTS = HERE / "projects"
 RESULTS = HERE.parent / "results" / "acceptance.json"
 KEY = "made-up/key+00000000"
+MIXED = "Bearer AbCd/efGh+IjKl=1234"  # its letters count, and so they may not be folded
 ENGINE = [
     HERE / f"{name}.py"
     for name in ("model", "parts", "state", "hub", "secret", "work", "lists", "unpack", "cli")
@@ -272,6 +273,7 @@ def illegal(s: Suite) -> None:
          source(format="bytes", pages={"type": "single"}, completion={"type": "ended"}, incremental={"type": "newest", "parameter": "a", "field": "b", "start": "c"})),
         ("Terms that allow no copy, and `keep: bytes`", source(may_store=False)),
         ("A price, and retries", source(paid={"price": 1, "per_month": 2})),
+        ("Every copy to be deleted, and no `keep_days`", source(deletion="every_copy")),
         ("A price, and `keep: fingerprint`", source(paid={"price": 1, "per_month": 2}, retry_waits_s=[], keep="fingerprint")),
         ("A POST, and pages that change the address", source(request={"type": "template", "url": "https://levels.example/v2/gauges", "method": "POST"})),
         ("A file that a person picked, and pages", source(request={"type": "handle", "name": "x"})),
@@ -375,6 +377,208 @@ def keys(s: Suite) -> None:
     s.check("redirect_signed", "A redirect to another host has a parameter of the same name, as part of its signature. Is it left alone, and ours kept back?",
             len(s.replay.log) == before + 2 and "theirs-and-not-ours" in away.url and KEY not in str(away) and "theirs" not in json.dumps(receipt),
             f"followed as it was given; noted as {receipt['parts'][0]['served_from']}")  # fmt: skip
+
+
+def every_form(s: Suite) -> None:
+    s.group = "keys"
+    from spikes.factory import secret
+
+    wanted, plain = secret.sought([MIXED]), MIXED.split()[1]
+    told = {
+        "small hex": plain.replace("/", "%2f").replace("+", "%2b").replace("=", "%3d"),
+        "escaped twice": plain.replace("/", "%252F").replace("+", "%252b"),
+        "JSON numbers": plain.replace("+", "\\u002B").replace("/", "\\u002f"),
+        "JSON in JSON": plain.replace("/", "\\\\/").replace("+", "\\\\u002b"),
+        "HTML numbers": plain.replace("+", "&#43;").replace("/", "&#x2F;").replace("=", "&#061;"),
+        "HTML names": plain.replace("+", "&plus;").replace("/", "&sol;").replace("=", "&equals;"),
+    }
+    page, missed = s.work / "form", []
+    for name, written in told.items():
+        page.write_bytes(b"x" * 1020 + written.encode() + b"y" * 1000)
+        found = secret.stands_in(page, wanted, block=1024)  # it lies across two blocks
+        secret.strip(page, wanted)
+        if not found or page.read_bytes() != b"x" * 1020 + b"[removed]" + b"y" * 1000:
+            missed.append(name)
+    page.write_text(plain.lower() + plain[:-1])
+    s.check("echo_every_form", "A key with capitals comes back in six other ways of writing. Is each found, and no other word taken for it?",
+            not missed and not secret.stands_in(page, wanted), f"missed: {missed or 'none'}")  # fmt: skip
+
+
+def packed_rules(s: Suite) -> None:
+    s.group = "how far"
+    before = len(s.replay.log)
+    reason, words = s.told(lambda: s.runner("rules").run(s.plan("edges", "packed-rules"), "one"))
+    s.check("rules_packed", "A robots.txt comes packed, although plain was asked for. Is the page asked for all the same?",
+            reason == "robots_unreadable" and not s.replay.asked(before), words)  # fmt: skip
+
+
+class Slow:
+    """A store that takes `takes` seconds for a change, on a clock that runs only when somebody waits."""
+
+    def __init__(self, state: Any, takes: float) -> None:
+        self.state, self.takes, self.now = state, takes, 1_800_000_000.0
+        self.turns_s, self.turns, self.taken = 30.0, 30, []  # type: ignore[var-annotated]
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.state, name)
+
+    def clock(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+        for name in self.state.names("job/"):
+            job = self.state.read(name)
+            assert job["state"] != "running" or job["until"] > self.now, "a run that waits is taken for dead"
+
+    def change(self, keys: list[str], decide: Any, **more: Any) -> Any:
+        wrote = self.state.change(keys, decide, **more)
+        self.now += 0 if more.get("soon") else self.takes
+        return wrote
+
+
+def turns(s: Suite) -> None:
+    """What slow publishers and a slow store do to the turns, on a clock of our own."""
+    s.group = "jobs"
+    from spikes.factory.work import Runner
+
+    def slow(disk: str, takes: float, rate: float, **more: Any) -> tuple[Slow, Callable[[], Any]]:
+        home = s.runner(disk)
+        state = Slow(home.state, takes)
+        choices = {
+            name: {"id": "1", "limits": {"requests_per_second": rate}} for name in ("long", "other", "priced")
+        }
+        return state, lambda: Runner(state, home.objects, s.work / disk, choices=choices, clock=state.clock, sleep=state.sleep, **more)  # type: ignore[arg-type]  # fmt: skip
+
+    state, runner = slow("slow-publisher", 1, 1 / 12)
+    ends = [s.told(lambda n=name: runner().run(s.plan("trials", n), "one"))[0] for name in ("long", "other")]  # type: ignore[misc]
+    s.check("turns_slow_publisher", "One request in 12 seconds, and turns are taken ahead. Does the next run get its turn in time?",
+            ends == ["accepted", "accepted"], " and ".join(ends))  # fmt: skip
+
+    state, runner = slow("queue", 1, 5, lease_s=90)
+    state.change(["quota/levels"], lambda _: {"quota/levels": {"next": state.now + 280, "by": "another"}})
+    try:
+        end = s.told(lambda: runner().run(s.plan("trials", "other"), "one"))[0]
+    except AssertionError as exc:
+        end = str(exc)
+    s.check(
+        "turns_lease",
+        "A run waits 280 seconds for its turn, with a lease of 90. Does it stay alive?",
+        end == "accepted",
+        end,
+    )
+
+    state, runner = slow("slow-store", 9, 5)
+    one, sent = runner(), []
+    one.sent = lambda: sent.append((state.now, (state.state.read("quota/levels") or {})["next"]))
+    end = s.told(lambda: one.run(s.plan("trials", "long"), "one"))[0]
+    late = [round(at - until, 1) for at, until in sent if at > until]
+    s.check("turns_slow_store", "The store takes 9 seconds for a change. Is anything sent after its turn has passed?",
+            end == "accepted" and len(sent) == 5 and not late, f"{len(late)} of {len(sent)} requests were late")  # fmt: skip
+
+    state, runner = slow("told-to-wait", 0, 5)
+    one, two, sent = runner(), runner(), []
+    one.sent = lambda: sent.append(state.now)
+
+    def told() -> None:
+        if len(sent) == 2:
+            two._hold(s.plan("trials", "other"), "levels.example", 120)
+            state.now += 1
+
+    one.noted = told
+    end = s.told(lambda: one.run(s.plan("trials", "long"), "one"))[0]
+    s.check("turns_told_to_wait", "The publisher tells one machine to wait two minutes. Does another, that has turns already, wait too?",
+            end == "accepted" and sent[2] - sent[1] >= 120, f"its next request came {sent[2] - sent[1]:.0f} s later")  # fmt: skip
+
+
+def bought(s: Suite) -> None:
+    s.group = "jobs"
+    made, now = s.plan("trials", "priced", item="a"), [time.time()]
+
+    class Killed(BaseException):
+        pass
+
+    def die() -> None:
+        raise Killed
+
+    def runner() -> Any:
+        return s.runner("bought", clock=lambda: now[0])
+
+    before, first = len(s.replay.log), runner()
+    first.noted = die
+    try:
+        first.run(made, "one")
+    except Killed:
+        now[0] += 7200  # longer than the lease, and than a list may be continued
+    receipt = runner().run(made, "one")
+    again = runner().run(made, "another")
+    spent = [c["price"] for c in first.state.read("spend/priced")["asked"].values()]
+    s.check("bought_kept", "Killed with a paid answer saved and no receipt. Hours later, is it used, by this run and by another one?",
+            len(s.replay.asked(before)) == 1 and spent == [5] and len({r["source_revision"] for r in (receipt, again)}) == 1,
+            f"{len(s.replay.asked(before))} request, and {len(spent)} charge of 5")  # fmt: skip
+
+
+def choice_bounds(s: Suite) -> None:
+    s.group = "levels"
+    from spikes.factory.cli import chosen, opened
+    from spikes.factory.formats import Choices
+
+    def can(limits: dict[str, Any]) -> bool:
+        said = {"version": 1, "sources": {"long": {"id": "1", "limits": limits}}}
+        try:
+            Choices.model_validate(said)
+        except ValueError:
+            return False
+        return True
+
+    options = {"quota_group": "x", "retry_waits_s": [0, 0], "user_agent_env": "X", "time_limit_s": 1}
+    let = [name for name, value in options.items() if can({name: value})]
+    s.check("choice_no_option", "Can a control plane change anything but a limit?",
+            not let and can({"max_requests": 2}), f"let through: {let or 'none'}")  # fmt: skip
+    state, shared = opened("here", s.work / "shared-disk", s.work / "bucket")
+    before = len(s.replay.log)
+    from spikes.factory.work import Runner
+
+    def private(**more: Any) -> str:
+        made = s.plan(
+            "trials", "long", None if more else lambda p: p["sources"]["long"].update(stays="machine")
+        )
+        return s.told(lambda: Runner(state, shared, s.work / "shared-disk", **more).run(made, "one"))[0]
+
+    ends = [private(), private(choices={"long": {"id": "1", "limits": {"stays": "machine"}}})]
+    s.check("stays_shared_folder", "May a source that stays on its machine go to a folder that machines share? By the project's word, and by a person's choice",
+            ends == ["configuration", "configuration"] and len(s.replay.log) == before, " and ".join(ends))  # fmt: skip
+    state.change([], lambda _: {"choices": {"version": 1, "sources": {"long": {"id": "1", "paused": True}}}})
+    bad = s.work / "bad.json"
+    bad.write_text("{")
+    ends = []
+    for days in (6, 8):
+        state.change(
+            [],
+            lambda _, d=days: {"choices": {"version": 1, "sources": {}, "read_at": time.time() - d * 86_400}},
+        )  # type: ignore[misc]
+        ends.append(s.told(lambda: chosen(bad, state))[0])
+    state.change([], lambda _: {"choices": {"version": 1, "sources": {"long": {"id": "1", "paused": True}}}})
+    s.check("choices_grow_old", "The choices can't be read. Do the last good ones stand after six days, and not after eight?",
+            ends == ["accepted", "choices_unreadable"], " and then ".join(ends))  # fmt: skip
+    s.check("pause_outlives_argument", "Somebody paused a source, and the next start names no file of choices. Is it still paused?",
+            chosen(None, state)["long"]["paused"] is True, "yes, until a file says otherwise")  # fmt: skip
+
+
+def newest(s: Suite) -> None:
+    s.group = "how far"
+    from spikes.factory.parts import PARTS, Page
+
+    made = PARTS["incremental", "newest"].made(parameter="since", items="rows", field="at", start="0")
+
+    def after(rows: list[Any], mark: Any = None) -> Any:
+        page = s.work / "rows.json"
+        page.write_text(json.dumps({"rows": [{"at": at} for at in rows]}))
+        return made.mark(Page("https://x.example", page, {}), mark)
+
+    got = [after(["2027-01-01", None]), after([9, 10]), after(["9", "10"]), after([], 10), after([3], "12")]
+    s.check("mark_in_order", "Is the newest still the newest where a row has no date, and among numbers?",
+            got == ["2027-01-01", 10, "10", 10, "12"], ", ".join(map(str, got)))  # fmt: skip
 
 
 def not_kept(s: Suite) -> None:
@@ -536,6 +740,12 @@ def main(check: bool) -> int:
             private_import,
             places,
             lost_answers,
+            every_form,
+            packed_rules,
+            turns,
+            bought,
+            choice_bounds,
+            newest,
         ):
             part(suite)
         unknown = [a.url for a in suite.replay.log if not a.known]

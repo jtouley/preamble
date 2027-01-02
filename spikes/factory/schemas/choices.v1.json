@@ -9,8 +9,9 @@
      "type": "string"
     },
     "limits": {
-     "$ref": "#/$defs/Settings",
+     "$ref": "#/$defs/Limits",
      "default": {
+      "deletion": null,
       "echoed_secret": null,
       "hosts": null,
       "keep": null,
@@ -20,16 +21,11 @@
       "max_seconds": null,
       "max_wait_s": null,
       "may_store": null,
-      "quota_group": null,
       "reacquire": null,
       "requests_per_second": null,
-      "resume_within_s": null,
-      "retry_waits_s": null,
       "robots": null,
       "robots_unreadable": null,
-      "stays": null,
-      "time_limit_s": null,
-      "user_agent_env": null
+      "stays": null
      }
     },
     "paused": {
@@ -44,10 +40,25 @@
    "title": "Chosen",
    "type": "object"
   },
-  "Settings": {
+  "Limits": {
    "additionalProperties": false,
-   "description": "What can stand at any level. Everything is optional, and None says nothing.",
    "properties": {
+    "deletion": {
+     "anyOf": [
+      {
+       "enum": [
+        "ours",
+        "every_copy"
+       ],
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Deletion"
+    },
     "echoed_secret": {
      "anyOf": [
       {
@@ -173,18 +184,6 @@
      "default": null,
      "title": "May Store"
     },
-    "quota_group": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Quota Group"
-    },
     "reacquire": {
      "anyOf": [
       {
@@ -210,37 +209,6 @@
      ],
      "default": null,
      "title": "Requests Per Second"
-    },
-    "resume_within_s": {
-     "anyOf": [
-      {
-       "exclusiveMinimum": 0,
-       "maximum": 86400,
-       "type": "number"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Resume Within S"
-    },
-    "retry_waits_s": {
-     "anyOf": [
-      {
-       "items": {
-        "maximum": 3600,
-        "minimum": 0,
-        "type": "number"
-       },
-       "type": "array"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Retry Waits S"
     },
     "robots": {
      "anyOf": [
@@ -289,34 +257,9 @@
      ],
      "default": null,
      "title": "Stays"
-    },
-    "time_limit_s": {
-     "anyOf": [
-      {
-       "exclusiveMinimum": 0,
-       "type": "number"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "Time Limit S"
-    },
-    "user_agent_env": {
-     "anyOf": [
-      {
-       "type": "string"
-      },
-      {
-       "type": "null"
-      }
-     ],
-     "default": null,
-     "title": "User Agent Env"
     }
    },
-   "title": "Settings",
+   "title": "Limits",
    "type": "object"
   }
  },

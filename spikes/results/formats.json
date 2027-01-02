@@ -20,7 +20,7 @@
    "name": "fixtures_receipt",
    "question": "Are the valid and invalid examples of `receipt` told apart?",
    "verdict": "pass",
-   "why": "5 valid, 6 invalid, of which the schema file alone catches 5"
+   "why": "6 valid, 7 invalid, of which the schema file alone catches 5"
   },
   {
    "name": "fixtures_evaluation",
@@ -38,13 +38,25 @@
    "name": "fixtures_choices",
    "question": "Are the valid and invalid examples of `choices` told apart?",
    "verdict": "pass",
-   "why": "2 valid, 3 invalid, of which the schema file alone catches 3"
+   "why": "2 valid, 4 invalid, of which the schema file alone catches 4"
   },
   {
    "name": "fixtures_run",
    "question": "Are the valid and invalid examples of `run` told apart?",
    "verdict": "pass",
    "why": "3 valid, 2 invalid, of which the schema file alone catches 2"
+  },
+  {
+   "name": "read_by_another",
+   "question": "Does a second reader, with the schema files and the rule beside them, tell every example apart as Preamble does?",
+   "verdict": "pass",
+   "why": "wrong: none"
+  },
+  {
+   "name": "beyond_named",
+   "question": "Is every rule that the schema files can't hold written down?",
+   "verdict": "pass",
+   "why": "2 examples need one, all in ['receipt']"
   },
   {
    "name": "made_by_it",
@@ -150,6 +162,14 @@
   },
   {
    "format": "receipt",
+   "fixture": "parts-miscounted",
+   "valid": false,
+   "right": true,
+   "schema": null,
+   "model": "Value error, the parts aren't the ones that were counted"
+  },
+  {
+   "format": "receipt",
    "fixture": "time-without-zone",
    "valid": false,
    "right": true,
@@ -167,6 +187,14 @@
   {
    "format": "receipt",
    "fixture": "a-later-minor-field",
+   "valid": true,
+   "right": true,
+   "schema": null,
+   "model": null
+  },
+  {
+   "format": "receipt",
+   "fixture": "every-copy-goes",
    "valid": true,
    "right": true,
    "schema": null,
@@ -323,6 +351,14 @@
    "right": true,
    "schema": "'id' is a required property",
    "model": "Field required"
+  },
+  {
+   "format": "choices",
+   "fixture": "option",
+   "valid": false,
+   "right": true,
+   "schema": "Additional properties are not allowed ('quota_group' was unexpected)",
+   "model": "Extra inputs are not permitted"
   },
   {
    "format": "choices",

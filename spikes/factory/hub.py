@@ -19,7 +19,7 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from .state import Decide, Doc, Unavailable
+from .state import NAMED, Decide, Doc, Unavailable
 
 TRIES = 12
 ANSWER_S = 45  # without a byte. Live, slow answers often came just after 30
@@ -46,7 +46,7 @@ def client() -> Any:
 
 class Hub:
     place = "store"
-    turns = 30  # with a change of some seconds, a turn for each request would stand still
+    turns_s = 30.0  # with a change of some seconds, a turn for each request would stand still
 
     def __init__(self, dataset: str, folder: Path, *, every_s: float = 60, api: Any = None) -> None:
         self.api, self.dataset, self.folder, self.every_s = api or client(), dataset, folder, every_s
@@ -255,6 +255,8 @@ class Hub:
 
     def path(self, ref: str) -> Path | None:
         kept = self.folder / ref
+        if not NAMED.fullmatch(ref):
+            return None
         if kept.is_file():
             return kept
         with self.lock:

@@ -58,6 +58,8 @@ This repo's own:
 - **Only the maintainer merges.** An agent never approves or merges its own work here.
 - **One action isn't pinned.** `reviews.yml` follows jtouley/shared-ci's main, which the maintainer owns, so that the
   check is the same in every repo.
+- **Three audit findings stay, with a reason.** `wf-pins` is the action above. The `how-changes-land` block and the `fix-round`
+  skill say "no follow-up issues" and know no `Reviews` check. The shared workflow says otherwise, and it wins.
 - **No request to a real publisher** from a test or a spike. `spikes/common/offline.py` keeps an experiment off the
   network; live access stays off until the transport's safeguards are tested.
 - **The five projects and Covenant are read only from here.** Changing one is work for a pull request in that repo.
