@@ -1,5 +1,9 @@
 # Working in this repo
 
+Playbook governs shared workflows and wins on conflict. Read `rules/AGENTS.md` in the private jtouley/playbook
+repository via an attached checkout or `gh api repos/jtouley/playbook/contents/rules/AGENTS.md -H 'Accept: application/vnd.github.raw'`.
+If unavailable, report it and continue local checks. Defer merges until the agreement is available.
+
 preamble: Preamble collects files from configured sources and records where each file came from.
 
 Its users are the maintainer's own projects (Health, Coffee, QuantFlux, Wine Registry and a private one), which each fetch
@@ -33,26 +37,6 @@ Keep collection offline because pytest imports modules before selecting tests. M
 `@pytest.mark.network`. Use `make test` to skip live cases while running `smoke` and `slow` tests.
 Plain `uv run pytest` includes live tests. Use `uv run pytest -m network` for live tests alone.
 
-<!-- standard:how-changes-land:start (from jtouley/repo-standard; `audit.py --fix-blocks` rewrites this block, don't edit it here) -->
-## How changes land
-
-The goal: nothing red merges, and every PR gets one independent review round and one fix round before it merges.
-Every finding is either fixed in the PR or noted in the PR as a nit, and nothing else: no follow-up issues.
-
-1. **Branch from main and commit through the hooks** (`pre-commit install`, or `make hooks` where there's a
-   Makefile; once per checkout). Never `--no-verify`.
-2. **Push and open the PR**, as a draft while it's unfinished. One PR per workstream, squash-merged.
-3. **CI is the gate.** "CI result" is the one required check; a red run is fixed with a new commit on the branch.
-4. **One review round is posted on the PR** by fresh agents, each started with only the skill name and the PR
-   number, so none of them carries the builder's reasoning: `/code-review <PR number>` always, plus the one area
-   review in this file's skills table that matches the paths the PR touches. Each posts its full review on the PR.
-   A mechanical PR (a release, a Renovate bump) gets `/code-review` only, unless it touches `.github/workflows/`.
-5. **One fix round answers every posted finding** (`/fix-round <PR number>`), by the builder. A finding posted
-   later is handled the same way, in the same PR; it never starts a second review round.
-6. **Merge only on a green "CI result"** for the PR's head commit. The agent that built the PR or ran its fix
-   round never approves or merges it.
-<!-- standard:how-changes-land:end -->
-
 ## Boundaries
 
 <!-- standard:boundaries:start (from jtouley/repo-standard; `audit.py --fix-blocks` rewrites this block, don't edit it here) -->
@@ -71,6 +55,9 @@ These hold in every repo that follows jtouley/repo-standard:
 
 This repo's own:
 
+- **Only the maintainer merges.** An agent never approves or merges its own work here.
+- **One action isn't pinned.** `reviews.yml` follows jtouley/shared-ci's main, which the maintainer owns, so that the
+  check is the same in every repo.
 - **No request to a real publisher** from a test or a spike. `spikes/common/offline.py` keeps an experiment off the
   network; live access stays off until the transport's safeguards are tested.
 - **The five projects and Covenant are read only from here.** Changing one is work for a pull request in that repo.
@@ -82,6 +69,7 @@ This repo's own:
 
 - `src/preamble/`: the package. Empty until the architecture is accepted.
 - `docs/adr/`: decisions, numbered and dated. `docs/research/`: the study behind 0001.
+- `.github/workflows/`: `ci.yml` ends in "CI result", and `reviews.yml` sets `Reviews`. Main requires both.
 - `spikes/`: experiments, each script with its own locked dependencies. Nothing in `src/` may import from it, and no
   experiment's dependency goes into `pyproject.toml`.
 - `spikes/results/`: what the experiments measured. `python -m spikes.report` writes the tables in docs/ from
@@ -100,12 +88,10 @@ This repo's own:
 
 Outside skills are installed per session in `~/.claude/skills`, never committed. The ratings and sources are kept
 in one place for every repo: jtouley/repo-standard, [SKILLS.md](https://github.com/jtouley/repo-standard/blob/main/SKILLS.md).
-List here only the ones this repo uses, and which area review each one is.
+List here only the ones this repo uses. A reviewer may use one as criteria.
 
-| Work | Skill (source) | Area review for |
+| Work | Skill (source) | For |
 |---|---|---|
-| Every PR | code-review (built into Claude Code) | always |
-| Fix round | fix-round (`.claude/skills/fix-round/`, from repo-standard) | the builder, once |
 | Docs and README | good-readme ([adewale/good-readme](https://github.com/adewale/good-readme)) | `README.md`, `docs/`, `*.md` |
 | Security | sharp-edges ([trailofbits/skills](https://github.com/trailofbits/skills)) | workflows, auth, network, anything that runs untrusted input |
 | CI | github-actions-templates ([wshobson/agents](https://github.com/wshobson/agents)) | `.github/workflows/` |

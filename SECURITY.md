@@ -36,11 +36,10 @@ around it with a second account or a bot approval.
 
 What stands in for a human reviewer:
 
-- **The git hooks run on every commit,** and a pull request merges only on a green "CI result".
+- **The git hooks run on every commit,** and a pull request merges only on a green "CI result" and `Reviews`.
 - **Every change lands through a pull request,** the maintainer's included.
-- **A recorded review round on every pull request:** an independent `/code-review` from a fresh agent with no
-  context beyond the pull request number posts its findings on the pull request, and one fix round answers every
-  finding before merge ([AGENTS.md](AGENTS.md), "How changes land").
+- **A recorded review of every pull request:** a fresh agent that didn't build the change posts its findings on the pull
+  request, and every must-fix finding is closed before merge. A change to workflows gets two reviews.
 
 ## Supported versions
 

@@ -25,8 +25,8 @@ make check     # lint, type check, tests
 
 ## Review
 
-Every pull request, the maintainer's included, gets one review round and one fix round before it merges
-([AGENTS.md](AGENTS.md), "How changes land"). A pull request from someone else is reviewed by the maintainer.
+Keep a pull request to one topic. Every one is reviewed before it merges, the maintainer's included, and the `Reviews`
+status shows whether that has happened. The maintainer reviews and merges pull requests from others.
 
 ## Reporting a security problem
 

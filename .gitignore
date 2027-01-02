@@ -24,6 +24,5 @@ htmlcov/
 !.env.example
 .claude/settings.local.json
 
-# Outside skills are installed per session in ~/.claude/skills, never committed; repo-standard's own stay.
-.claude/skills/*
-!.claude/skills/fix-round/
+# Skills are installed per session in ~/.claude/skills, never committed.
+.claude/skills/
