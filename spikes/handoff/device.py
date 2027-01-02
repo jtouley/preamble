@@ -28,6 +28,8 @@ class Device:
     def take(self, receipt: Receipt, parts: list[Part]) -> str:
         if not all(part.content.strip() for part in parts):
             raise Rejected("empty_file")
+        if "/" in str(receipt["source"]):  # it becomes part of a file's name
+            raise Rejected("unsafe_name")
         self.folder.mkdir(parents=True, exist_ok=True)
         names = [f"{receipt['source']}-{receipt['receipt_id']}-{n}" for n, _ in enumerate(parts, 1)]
         for name, part in zip(names, parts, strict=True):

@@ -22,6 +22,17 @@ from .common.publisher import KEY, Publishers, State, make_certificates
 HERE = Path(__file__).parent
 CANDIDATES, RESULTS = HERE / "candidates", HERE / "results"
 PROXY = ("http_proxy", "https_proxy", "all_proxy", "no_proxy")
+KEPT_BACK = (
+    "CERT",
+    "CA_BUNDLE",
+    "TOKEN",
+    "SECRET",
+    "PASSWORD",
+    "CREDENTIAL",
+    "AUTH",
+    "API_KEY",
+    "ACCESS_KEY",
+)
 
 
 def uv(*args: str) -> str:
@@ -83,7 +94,7 @@ def environment(folder: Path, tls: Publishers, plain: Publishers, ca: Path, prob
     env = {
         k: v
         for k, v in os.environ.items()
-        if k.lower() not in PROXY and "CERT" not in k and "CA_BUNDLE" not in k
+        if k.lower() not in PROXY and not any(part in k.upper() for part in KEPT_BACK)
     }
     env |= {
         "PYTHONPATH": str(HERE.parent), "PYTHONDONTWRITEBYTECODE": "1", "HOME": str(folder / "home"),

@@ -63,7 +63,7 @@
    "name": "offer",
    "question": "Does it know from Preamble's list alone what there is to choose?",
    "verdict": "pass",
-   "why": "it was offered good, other"
+   "why": "it was offered good, other, unruled"
   },
   {
    "name": "paused",
@@ -108,6 +108,18 @@
    "why": "asked for 0 s and got 0.2 s, asked for 5 s and got 5 s"
   },
   {
+   "name": "choice_robots",
+   "question": "Can a choice not turn off the stop when robots.txt can't be read?",
+   "verdict": "pass",
+   "why": "rules-down.example did not give its robots.txt (503), so nothing was asked for"
+  },
+  {
+   "name": "choice_no_copy",
+   "question": "Does a choice that forbids a copy stop the read?",
+   "verdict": "pass",
+   "why": "good may not be stored, by choice n"
+  },
+  {
    "name": "swapped",
    "question": "Can another control plane take its place, here a file written by hand, with no change to Preamble?",
    "verdict": "pass",
@@ -117,7 +129,7 @@
    "name": "outcomes",
    "question": "Does the control plane learn how each run ended?",
    "verdict": "pass",
-   "why": "9 runs"
+   "why": "11 runs"
   },
   {
    "name": "one_at_a_time",

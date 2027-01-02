@@ -158,6 +158,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.answer(b'{"error": "no key"}', 401)
         if path == "/v1/moved":
             return self.answer(b"", 302, Location=f"{self.base}{EVIL}/collect")
+        if (
+            path in ("/v1/echo", "/v1/away") and query.get("page", "1") == "1"
+        ):  # the next link repeats the key
+            host = PAID if path == "/v1/echo" else SHOP
+            return self.answer(json.dumps({"next": f"{self.base}{host}{path}?page=2&api_key={KEY}"}).encode())
         if path == "/v1/broken":
             return self.answer(b'{"error": "broken"}', 500)
         return self.answer(b'{"wine": "synthetic", "rating": 4.10}')

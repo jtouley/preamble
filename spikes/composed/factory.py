@@ -71,6 +71,20 @@ def waited(folder: Path, busy: Any, state: State) -> list[float]:
     return [s.at for s in state.log if s.host == BUSY]
 
 
+def next_links(check: Callable[[str, str, bool, str], None], runner: Any, secrets: Any, state: State) -> None:
+    from spikes.composed.config import plan
+
+    before = len(state.log)
+    runs = [runner.run(plan(secrets, name), "daily-1") for name in ("echoed", "led-away")]
+    held = json.dumps(runs) + "".join(runner.db.iterdump())
+    check("key_in_next_link", "Is a key that the publisher repeats in its next link left out of the records?",
+          KEY not in held and [len(r["parts"]) for r in runs] == [2, 2], "2 pages each; it stands in the saved page alone")  # fmt: skip
+    strangers = [s for s in state.log[before:] if s.host == SHOP]
+    check("next_link_elsewhere", "Is a next link to another approved host followed without the key?",
+          len(strangers) == 1 and not any(KEY in s.path or KEY in s.headers.values() for s in strangers),
+          f"{len(strangers)} request there")  # fmt: skip
+
+
 def main(folder: Path) -> list[dict[str, str]]:
     from spikes.composed.config import load, plan
     from spikes.composed.engine import Runner
@@ -158,6 +172,8 @@ def main(folder: Path) -> list[dict[str, str]]:
     check("key_in_query", "Is a key that belongs in the address sent there, and kept out of the plan and receipt?",
           KEY in asked and KEY not in json.dumps(priced) + plan(secrets, "keyed").model_dump_json(),
           f"{len(priced['parts'])} part, and the variable's name alone")  # fmt: skip
+
+    next_links(check, runner, secrets, state)
 
     state.rules_moved = True
     answers = [

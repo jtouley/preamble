@@ -46,11 +46,24 @@ def days(cron: str) -> set[str]:
     return {" ".join([minute, hour, one, *rest]) for one in each}
 
 
+def group(name: str | Facts | None) -> str | None:
+    """A turn's name as GitHub writes it. `{source}` is the entry of the matrix, and `{ref}` the branch. A name for the
+    schedule and another for the rest becomes a condition."""
+    if isinstance(name, dict):
+        return f"${{{{ github.event_name == 'schedule' && '{name['schedule']}' || '{name['other']}' }}}}"
+    if name is None:
+        return None
+    return re.sub(
+        r"\{(\w+)\}", lambda m: f"${{{{ {'github' if m[1] == 'ref' else 'matrix'}.{m[1]} }}}}", name
+    )
+
+
 def github(said: Facts) -> dict[str, Facts]:
     return {
         name: {
             "times": set().union(*map(days, job["times"].values())), "options": set(job["options"]),
-            "lock": job["lock"], "stop_after_min": job["stop_after_min"],
+            "own_turn": group(job["own_turn"]), "lock": set(map(group, job["lock"])), "cuts_short": False,
+            "stop_after_min": job["stop_after_min"],
         }
         for name, job in jobs(said).items()
     }  # fmt: skip
@@ -62,11 +75,13 @@ def health_today(health: Path, names: list[str]) -> dict[str, Facts]:
         # YAML 1.1 reads the key `on` as true.
         held = yaml.safe_load((health / ".github/workflows" / f"{name}.yml").read_text())
         starts, run = held[True], list(held["jobs"].values())
-        groups = {job["concurrency"]["group"] for job in run if isinstance(job.get("concurrency"), dict)}
+        own, turns = held.get("concurrency"), [job["concurrency"] for job in run if "concurrency" in job]
         found[name] = {
             "times": {line["cron"] for line in starts["schedule"]},
             "options": set((starts.get("workflow_dispatch") or {}).get("inputs", {})),
-            "lock": "publisher-reads" if "publisher-reads" in groups else None,
+            "own_turn": own and own["group"],
+            "lock": {turn["group"] for turn in turns},
+            "cuts_short": any(turn["cancel-in-progress"] for turn in [*turns, *([own] if own else [])]),
             "stop_after_min": max(job["timeout-minutes"] for job in run),
         }
     return found

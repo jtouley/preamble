@@ -24,9 +24,9 @@ from typing import Any
 import yaml
 
 from spikes.common import offline
-from spikes.common.publisher import HEALTH, Publishers, State, make_certificates
+from spikes.common.publisher import HEALTH, RULES_DOWN, Publishers, State, make_certificates
 from spikes.composed.config import load
-from spikes.composed.engine import Runner
+from spikes.composed.engine import Refused, Runner
 from spikes.control import derive, port
 from spikes.control.plane import Conflict, Plane, ended
 from spikes.control.port import Held, admitted, read
@@ -35,10 +35,11 @@ PROJECT = """
 version: 1
 name: control_spike
 user_agent: spike admin@example.com
-policy: {hosts: [health.example], interval_s: 0.2}
+policy: {hosts: [health.example, rules-down.example], interval_s: 0.2}
 sources:
   good: {url: "https://health.example/odata/Good", pages: {type: link, field: "@odata.nextLink"}}
   other: {url: "https://health.example/odata/Good", pages: {type: link, field: "@odata.nextLink"}}
+  unruled: {url: "https://rules-down.example/products.json", policy: {robots: true}}
 """
 
 
@@ -49,7 +50,7 @@ def refused(work: Callable[[], Any]) -> str:
     """Why it was refused, or nothing if it went ahead."""
     try:
         work()
-    except (Held, Conflict) as exc:
+    except (Held, Conflict, Refused) as exc:
         return str(exc)
     return ""
 
@@ -96,6 +97,19 @@ def one_file(check: Check) -> None:
     counts = {part: len(names) for part, names in new.items()}
     check("one_more", "Do two added lines give a sixth crawl its job, schedule, grant and settings?",
           counts == {"jobs": 1, "schedule": 3, "grants": 1, "code": 1}, str(counts))  # fmt: skip
+
+
+def never_looser(check: Check, go: Callable[..., tuple[int, str]], state: State, folder: Path) -> None:
+    fetch = signed(
+        b'{"version": 1, "sources": {"unruled": {"id": "f", "policy": {"robots_unreadable": "fetch"}}}}'
+    )
+    _, why = go("unruled", "fetch-anyway", fetch, folder / "fetch.json")
+    asked = [s.path for s in state.log if s.host == RULES_DOWN and s.path != "/robots.txt"]
+    check("choice_robots", "Can a choice not turn off the stop when robots.txt can't be read?",
+          not asked and "robots.txt" in why, why)  # fmt: skip
+    no_copy = signed(b'{"version": 1, "sources": {"good": {"id": "n", "policy": {"may_store": false}}}}')
+    sent, why = go("good", "no-copy-allowed", no_copy, folder / "no-copy.json")
+    check("choice_no_copy", "Does a choice that forbids a copy stop the read?", sent == 0 and bool(why), why)
 
 
 def plugged(check: Check, folder: Path) -> None:
@@ -182,6 +196,7 @@ def plugged(check: Check, folder: Path) -> None:
           fast == 0.2 and slow.policy.interval_s == 5 and slow.digest != digest,
           f"asked for 0 s and got {fast} s, asked for 5 s and got {slow.policy.interval_s:g} s")  # fmt: skip
 
+    never_looser(check, go, state, folder)
     by_hand = signed(b'{"version": 1, "sources": {"other": {"id": "line 4", "paused": true}}}')
     copy = folder / "by-hand.json"
     sent, why = go("other", "by-hand", by_hand, copy)

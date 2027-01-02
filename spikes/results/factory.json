@@ -67,6 +67,18 @@
    "why": "1 part, and the variable's name alone"
   },
   {
+   "name": "key_in_next_link",
+   "question": "Is a key that the publisher repeats in its next link left out of the records?",
+   "verdict": "pass",
+   "why": "2 pages each; it stands in the saved page alone"
+  },
+  {
+   "name": "next_link_elsewhere",
+   "question": "Is a next link to another approved host followed without the key?",
+   "verdict": "pass",
+   "why": "1 request there"
+  },
+  {
    "name": "rules_moved",
    "question": "Is a robots.txt that has moved read at an approved host, and its absence not taken for a yes?",
    "verdict": "pass",

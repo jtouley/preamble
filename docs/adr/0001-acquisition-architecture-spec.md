@@ -52,8 +52,9 @@ Health's sources look the same and live where they do now, one file each in `cat
     live: {seconds: 25, pages: 12, hold: 1h}
 ```
 
-That file is enough: Coffee's 6 crawl jobs, 15 schedule lines, 6 permissions and 5 blocks of settings follow from it, and so do the
-times, options, locks and limits of 11 of Health's workflows (measured: `control`). Adding a sixth crawl took two lines there.
+This is the proposed form. The spike used a shorter one with fewer words, `spikes/control/coffee.yaml` and `health.yaml`. From those
+follow Coffee's 6 crawl jobs, 15 schedule lines, 6 permissions and 5 blocks of settings, and the times, options, locks and limits of
+11 of Health's workflows (measured: `control`). Adding a sixth crawl took two lines there.
 
 ## The words
 
@@ -66,10 +67,10 @@ found missing was written in. A word's own settings belong to it, and aren't lis
 | Word | What it says | Health | Coffee | Wine Registry | QuantFlux | Covenant |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Connections** |  |  |  |  |  |  |
-| `hosts` | The only hosts and paths that a source may ask, on redirects too. HTTPS and public addresses only, and the connection goes to the address that was checked. A POST is never redirected | 10 | 1 |  |  | 1 |
+| `hosts` | The only hosts and paths that a source may ask, on redirects and next links too. `moves: anywhere` lets a redirect go to another public host, after the same checks of address, robots.txt, `deny` and pace, and without a secret, as Coffee does for shops that move. HTTPS and public addresses only, and the connection goes to the address that was checked. A POST is never redirected | 10 | 1 |  |  | 1 |
 | `limits` | The most bytes, unpacked bytes, seconds, redirects and free disk. A stalled read counts as time. Large files go to disk and not to memory | 14 | 1 |  | 1 | 1 |
 | `identity` | The user agent and its contact, which may come from a secret. Without one nothing is sent. The names that robots.txt may know us by | 1 | 1 | 2 | 1 | 1 |
-| `secrets` | The names of secrets, and the one host and place where each is sent. They are cut out of records, errors and logs. A step gets only its own | 6 | 2 | 1 | 2 | 2 |
+| `secrets` | The names of secrets, and the one host and place where each is sent, never another that a publisher points to. They are cut out of records, errors and logs. A step gets only its own | 6 | 2 | 1 | 2 | 2 |
 | `egress` | The network address that a job leaves from, a proxy or an extra certificate. Recorded with each run | 1 | 3 |  |  |  |
 | `request` | Method, headers and a declared body, sent to one address. Asks again only if it changed: an unchanged answer is noted as checked | 16 |  | 1 | 1 |  |
 | **Publisher's rules** |  |  |  |  |  |  |
@@ -111,7 +112,7 @@ found missing was written in. A word's own settings belong to it, and aren't lis
 | **Jobs** |  |  |  |  |  |  |
 | `schedule` | Named times for each job, in one place, and a switch for all of them. A time may ask for less, such as `only: refused` | 6 | 2 |  | 1 |  |
 | `launcher` | Where a job runs: Cloud Run, GitHub Actions or this machine. Memory, tries and a pinned image. A dead run isn't started again once a publisher was asked | 4 | 8 |  |  |  |
-| `lock` | Jobs that take turns, across workflows too. A later one waits, and a turn ends when its holder dies | 8 | 2 | 1 | 1 | 1 |
+| `lock` | Jobs that take turns, across workflows too, a workflow with itself, or one source at a time. A later one waits, and a turn ends when its holder dies | 8 | 2 | 1 | 1 | 1 |
 | `guard` | Reasons to refuse a start: already running, in a scheduled window, period closed, waits for another job. Some can be overridden, with a reason | 3 | 6 |  |  |  |
 | **Reports** |  |  |  |  |  |  |
 | `health` | For each source and job: refusals, short results, streaks and trend, against the last period. May fail the run | 2 | 5 |  |  | 1 |
@@ -133,13 +134,14 @@ found missing was written in. A word's own settings belong to it, and aren't lis
 <!-- /spikes:words -->
 
 **A new word** needs three uses in two projects, or ten in one. That is Covenant's rule. `browser`, `fanout`, `layers`, `check`, `probe`,
-`changes` and `generate` serve one project so far. The first three serve dozens of Health's sources. The other four have to earn their
-place while it's built, or go back to being one project's own code.
+`changes` and `generate` serve one project so far. `browser` meets the rule. The other six don't yet, though `fanout` and `layers` come
+close and serve dozens of Health's sources. They have to earn their place while it's built, or go back to being one project's own code.
 
 ## Which rule wins
 
 - **The strictest one.** A later layer or a person's choice can slow a source down, shrink a limit or stop it, and never the reverse
-  (measured: `only_tighter`).
+  (measured: `only_tighter`, `choice_robots`, `choice_no_copy`). Fetching when robots.txt can't be read is the project's to allow,
+  and never a choice's.
 - **`deny` stands where every request passes,** not at the ways of starting a run. In Coffee, the crawls of one store that the admin starts
   don't look at opt-outs (read in the code, not run). Here no way of starting can forget to.
 - **The publisher's no ends it.** No retry, no browser and no second address after a refusal. Every job sees it until its time is over.

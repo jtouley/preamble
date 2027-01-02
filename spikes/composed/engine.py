@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.parse import unquote, unquote_plus, urlencode, urljoin, urlsplit
 
 import httpcore2
 from protego import Protego
@@ -110,7 +110,7 @@ class Runner:
     def fetch(self, pool: httpcore2.ConnectionPool, plan: Plan, url: str) -> dict[str, Any]:
         """One response, saved whole under its hash, or Refused. A redirect gets every check again, and the
         secrets go to the source's own host alone."""
-        home, at = urlsplit(url).hostname, url
+        home, at = urlsplit(plan.url).hostname, url  # from the configuration, never from a page's next link
         for _ in range(MOVES + 1):
             got = self._tried(pool, plan, at, secrets=urlsplit(at).hostname == home)
             if isinstance(got, dict):
@@ -119,7 +119,7 @@ class Runner:
                 rules = "unreadable" if host in self.unread else "obeyed"
                 rules = rules if plan.policy.robots else "not asked for"
                 return {"url": url, "served_from": f"{host}{urlsplit(at).path}", "robots": rules, **got}
-            at = urljoin(at, got)
+            at = _clean(plan, urljoin(at, got))
         raise Refused(f"{home} redirected more than {MOVES} times")
 
     def _tried(
@@ -240,7 +240,8 @@ class Runner:
                 if url in {p["url"] for p in parts}:
                     raise Refused("the next page is one already read")
                 parts.append(self.part(pool, plan, run, len(parts) + 1, url))
-                url = self._next(plan, url, len(parts), parts[-1])
+                following = self._next(plan, url, len(parts), parts[-1])
+                url = following and _clean(plan, following)
         name = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{plan.digest}/{run}"))
         receipt = {
             "schema_version": 1, "receipt_id": name,
@@ -283,6 +284,25 @@ def _with(url: str, asked: dict[str, Any]) -> str:
     if not asked:
         return url
     return f"{url}{'&' if urlsplit(url).query else '?'}{urlencode(asked, safe='$*:')}"
+
+
+def _clean(plan: Plan, url: str) -> str:
+    """An address that a publisher gave, without the secrets it may repeat. The rest stays as it was sent."""
+    values = {
+        os.environ[env] for env in (*plan.secret_headers.values(), *plan.secret_parameters.values())
+    } - {""}
+    bare, _, query = url.partition("#")[0].partition("?")
+
+    def holds(text: str) -> bool:
+        return any(v in read for v in values for read in (text, unquote(text), unquote_plus(text)))
+
+    def secret(pair: str) -> bool:
+        return unquote_plus(pair.partition("=")[0]) in plan.secret_parameters or holds(pair)
+
+    kept = "&".join(pair for pair in query.split("&") if not secret(pair))
+    if holds(bare) or holds(kept):
+        raise Refused(f"{urlsplit(url).hostname} gave an address with a secret in it")
+    return f"{bare}?{kept}" if kept else bare
 
 
 def _first(plan: Plan) -> str:

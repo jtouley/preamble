@@ -1,16 +1,17 @@
-# Eleven of Health's jobs that read publishers, in the words of coffee.yaml and for another launcher. `lock` is the one
-# turn that jobs of several workflows wait for. `options` are what a person may set when starting one by hand.
+# Eleven of Health's jobs that read publishers, in the words of coffee.yaml and for another launcher. `own_turn` is what
+# a second start of the same one waits for, and `lock` what its jobs wait for, those of other workflows too.
+# `options` are what a person may set when starting one by hand.
 version: 1
-defaults: {launcher: github, options: [], lock: null}
+defaults: {launcher: github, options: [], own_turn: null, lock: []}
 jobs:
-  crawl-croi: {times: {slices: "23 0,6,12,18 * * *"}, options: [years, max_requests], stop_after_min: 360}
-  crawl-doi: {times: {weekly: "41 3 * * 3"}, options: [source, year], stop_after_min: 360}
-  crawl-openalex: {times: {daily: "23 7 * * *"}, stop_after_min: 360}
-  dashboard-scan: {times: {daily: "7 7 * * *"}, lock: publisher-reads, stop_after_min: 150}
-  discovery: {times: {weekly: "41 3 * * 1"}, stop_after_min: 150}
-  document-watch: {times: {weekly: "23 2 * * 3"}, lock: publisher-reads, stop_after_min: 350}
-  fill-dashboards: {times: {daily: "23 9 * * *"}, stop_after_min: 60}
-  fill-private: {times: {month: "13 9 17-23 * *", daily: "43 7 * * *"}, options: [release], lock: publisher-reads, stop_after_min: 360}
-  keep-live: {times: {daily: "41 8 * * *"}, options: [release, due_only, ahead, asked_by], stop_after_min: 360}
-  live-checks: {times: {nightly: "13 4 * * *"}, lock: publisher-reads, stop_after_min: 30}
-  sitemaps: {times: {weekly: "43 4 * * 1"}, lock: publisher-reads, stop_after_min: 120}
+  crawl-croi: {times: {slices: "23 0,6,12,18 * * *"}, options: [years, max_requests], own_turn: croi-crawl, stop_after_min: 360}
+  crawl-doi: {times: {weekly: "41 3 * * 3"}, options: [source, year], lock: ["doi-crawl-{source}"], stop_after_min: 360}
+  crawl-openalex: {times: {daily: "23 7 * * *"}, own_turn: crawl-openalex, stop_after_min: 360}
+  dashboard-scan: {times: {daily: "7 7 * * *"}, own_turn: dashboard-scan, lock: [publisher-reads, "link-crawl-{group}"], stop_after_min: 150}
+  discovery: {times: {weekly: "41 3 * * 1"}, own_turn: discovery, stop_after_min: 150}
+  document-watch: {times: {weekly: "23 2 * * 3"}, own_turn: document-watch, lock: [publisher-reads], stop_after_min: 350}
+  fill-dashboards: {times: {daily: "23 9 * * *"}, lock: ["fill-dashboards-{source}"], stop_after_min: 60}
+  fill-private: {times: {month: "13 9 17-23 * *", daily: "43 7 * * *"}, options: [release], own_turn: fill-private, lock: [publisher-reads], stop_after_min: 360}
+  keep-live: {times: {daily: "41 8 * * *"}, options: [release, due_only, ahead, asked_by], own_turn: {schedule: keep-live-schedule, other: keep-live}, lock: ["keep-live-{source}"], stop_after_min: 360}
+  live-checks: {times: {nightly: "13 4 * * *"}, own_turn: "live-checks-{ref}", lock: [publisher-reads], stop_after_min: 30}
+  sitemaps: {times: {weekly: "43 4 * * 1"}, own_turn: sitemaps, lock: [publisher-reads], stop_after_min: 120}

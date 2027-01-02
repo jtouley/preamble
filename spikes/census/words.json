@@ -1,9 +1,9 @@
 {
  "Connections": {
-  "hosts": "The only hosts and paths that a source may ask, on redirects too. HTTPS and public addresses only, and the connection goes to the address that was checked. A POST is never redirected",
+  "hosts": "The only hosts and paths that a source may ask, on redirects and next links too. `moves: anywhere` lets a redirect go to another public host, after the same checks of address, robots.txt, `deny` and pace, and without a secret, as Coffee does for shops that move. HTTPS and public addresses only, and the connection goes to the address that was checked. A POST is never redirected",
   "limits": "The most bytes, unpacked bytes, seconds, redirects and free disk. A stalled read counts as time. Large files go to disk and not to memory",
   "identity": "The user agent and its contact, which may come from a secret. Without one nothing is sent. The names that robots.txt may know us by",
-  "secrets": "The names of secrets, and the one host and place where each is sent. They are cut out of records, errors and logs. A step gets only its own",
+  "secrets": "The names of secrets, and the one host and place where each is sent, never another that a publisher points to. They are cut out of records, errors and logs. A step gets only its own",
   "egress": "The network address that a job leaves from, a proxy or an extra certificate. Recorded with each run",
   "request": "Method, headers and a declared body, sent to one address. Asks again only if it changed: an unchanged answer is noted as checked"
  },
@@ -50,7 +50,7 @@
  "Jobs": {
   "schedule": "Named times for each job, in one place, and a switch for all of them. A time may ask for less, such as `only: refused`",
   "launcher": "Where a job runs: Cloud Run, GitHub Actions or this machine. Memory, tries and a pinned image. A dead run isn't started again once a publisher was asked",
-  "lock": "Jobs that take turns, across workflows too. A later one waits, and a turn ends when its holder dies",
+  "lock": "Jobs that take turns, across workflows too, a workflow with itself, or one source at a time. A later one waits, and a turn ends when its holder dies",
   "guard": "Reasons to refuse a start: already running, in a scheduled window, period closed, waits for another job. Some can be overridden, with a reason"
  },
  "Reports": {

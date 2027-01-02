@@ -264,6 +264,8 @@ The prototype's factory (`spikes/composed/`), asked whether a second source need
 | Are the project's limits kept when a source tries to lift them? | ✓ | still 104857600 bytes and 0.1 s |
 | Is a redirect to an approved host followed, after its robots.txt, without the key? | ✓ | kept as sent, from shop.example/products.json |
 | Is a key that belongs in the address sent there, and kept out of the plan and receipt? | ✓ | 1 part, and the variable's name alone |
+| Is a key that the publisher repeats in its next link left out of the records? | ✓ | 2 pages each; it stands in the saved page alone |
+| Is a next link to another approved host followed without the key? | ✓ | 1 request there |
 | Is a robots.txt that has moved read at an approved host, and its absence not taken for a yes? | ✓ | paid.example asks programs not to read /private/list; paid.example asks programs not to read /private/list |
 | Can a source be set to fetch when robots.txt can't be read, unless its project says no? | ✓ | fetched, and its receipt says the rules were unreadable; with the project's no: rules-down.example did not give its robots.txt (503), so nothing was asked for |
 | When one worker is told to wait two seconds, do all of them? | ✓ | 3 requests; the second came 2.0 s after the first |
@@ -354,6 +356,8 @@ this shows is that one file has room for all of it, in the same words for Terraf
 prototype against the local publisher.
 
 - [coffee.yaml](../../spikes/control/coffee.yaml) and [health.yaml](../../spikes/control/health.yaml) are the two files.
+- Every lock of Health's 11 workflows is compared, a workflow's own and its jobs', by its full name. An earlier version compared
+  only the one that several workflows share.
 - [port.py](../../spikes/control/port.py) is Preamble's side, and [plane.py](../../spikes/control/plane.py) a control plane in SQLite, in the
   shape of Coffee's.
 
@@ -370,7 +374,7 @@ prototype against the local publisher.
 | Does Preamble run with no control plane at all? | ✓ | 3 requests |
 | With choices that can't be read, and no earlier copy, is nothing asked for? | ✓ | the choices can't be read, and there is no earlier copy |
 | Is the control plane a program that imports nothing of Preamble's? | ✓ | contextlib, hashlib, json, pathlib, sqlite3, typing |
-| Does it know from Preamble's list alone what there is to choose? | ✓ | it was offered good, other |
+| Does it know from Preamble's list alone what there is to choose? | ✓ | it was offered good, other, unruled |
 | Is a paused source refused before any request, while another still runs? | ✓ | 0 requests for it, 3 for the other |
 | Does the pause hold when the choices can no longer be read? | ✓ | good is paused by choice 1 |
 | Does it hold when a newer control plane says it in words that Preamble doesn't know? | ✓ | good is paused by choice 1 |
@@ -378,8 +382,10 @@ prototype against the local publisher.
 | Does the same request sent twice count once? | ✓ | choice 2 both times |
 | After it's resumed, is the plan the one from before, so that old receipts still stand? | ✓ | 3 requests, same digest |
 | Can a choice slow a source down, and not speed it up? | ✓ | asked for 0 s and got 0.2 s, asked for 5 s and got 5 s |
+| Can a choice not turn off the stop when robots.txt can't be read? | ✓ | rules-down.example did not give its robots.txt (503), so nothing was asked for |
+| Does a choice that forbids a copy stop the read? | ✓ | good may not be stored, by choice n |
 | Can another control plane take its place, here a file written by hand, with no change to Preamble? | ✓ | other is paused by choice line 4 |
-| Does the control plane learn how each run ended? | ✓ | 9 runs |
+| Does the control plane learn how each run ended? | ✓ | 11 runs |
 | Of eight starts of one source at once, does one go ahead? | ✓ | 1 started |
 | Can it start again when a run died without saying so? | ✓ | once its time was up |
 

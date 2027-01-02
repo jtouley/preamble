@@ -45,7 +45,7 @@ project has moved, its own copy is deleted.**
 
 1. **Configuration says it once.** A source is one block in the project's catalog, and a job another. Schedules, workflow files,
    Terraform's input and the list a page offers are made from them. Coffee's 6 jobs, 15 schedule lines, 6 permissions and 5 blocks of settings, and
-   11 of Health's workflows, follow from such files exactly as they stand today (measured: `control`).
+   the times, options, locks and limits of 11 of Health's workflows, follow from such files as they stand today (measured: `control`).
 2. **Three plugs, each a document with a version.** Covenant gets a receipt and gives a verdict. A control plane reads the offer and
    the runs, and writes the choices. Each was swapped for another in a spike, with no change to Preamble (measured: `handoff`, `control`).
 3. **The control plane is a program of its own.** It may live in another repository. Coffee's admin is the first, and keeps its page, sign-in and
@@ -153,6 +153,10 @@ maintainer on 1 January 2027, narrows the list to three groups, and keeps the fu
      decompressed, and never trust the header's size.
    - A provider can echo a key in JSON-escaped form (`\/`), and it was saved to disk. Redact raw, URL-encoded and JSON-escaped forms of
      each secret, and don't keep an echoed error body by default.
+   - A publisher's next link can name another approved host, or repeat the key. A secret goes only to the host that the configuration
+     names it for, and is taken out of every address a publisher gives before it's followed or noted (measured: `next_link_elsewhere`,
+     `key_in_next_link`). The page itself is still kept as sent, with the key in it. Before the formats are frozen, decide whether
+     such a page is refused or may never leave the private store.
    - The private project's upload must bound its expansion, purge temporary files on import and expiry, and write no payload content to a
      receipt or a log. These belong under `upload`, `keep` and `public_log`.
 
@@ -190,6 +194,8 @@ Given on 1 January 2027, except where a later day is named.
    - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
    - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
      there is none.
+
+   Coffee also follows a redirect to any public host, because shops move. That stays as it is: `hosts` has a setting for it in the spec.
 
 ## What would change this decision
 

@@ -67,7 +67,12 @@ def admitted(project: Project, name: str, choices: Choices | None) -> Plan:
         return made
     if chosen.paused:
         raise Held(f"{name} is paused by choice {chosen.id}")
-    return made.model_copy(update={"policy": made.policy.tightened(chosen.policy)})
+    policy = made.policy.tightened(chosen.policy)
+    if not policy.may_store:
+        raise Held(f"{name} may not be stored, by choice {chosen.id}")
+    if policy.robots_unreadable == "fetch":  # the project's to allow, and never a choice's
+        policy = policy.model_copy(update={"robots_unreadable": made.policy.robots_unreadable})
+    return made.model_copy(update={"policy": policy})
 
 
 class Turns:
