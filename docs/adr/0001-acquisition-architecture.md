@@ -75,15 +75,33 @@ No framework is adopted whole. None keeps every response as sent and enforces a 
 
 ## How it gets there
 
-Covenant's way, from the full list and not one example at a time:
+The same way the projects moved to Covenant (the maintainer, 2 January 2027). The spec covers all five projects before any code is
+written. Then the projects move one at a time: Health, Coffee, Wine Registry, QuantFlux. Before each move, a Preamble release holds
+everything that project needs, as Covenant's v0.5.0 did for Coffee.
 
-1. **Build all of the spec,** in parts that each pass the side-by-side proof: connections and rules, configuration and receipts, runs and
-   storage, jobs and generated files, readers, crawls, then browser, paid calls and live reads.
-2. **Prove it on whole workflows before anything moves:** Health's weekly refresh, a Coffee crawl that is stopped and resumed, Wine Registry's paid
-   calls, QuantFlux's daily prices. Old and new get the same recorded answers, and must do the same.
-3. **Move:** Health, Coffee, Wine Registry, QuantFlux. One pull request in each, by someone who works in that repository.
-4. **Delete** the project's old code after one full period. From then on its CI refuses code that fetches by itself. The list of
-   exceptions can only get shorter. Covenant loses its fetcher last, when QuantFlux has moved.
+**The old code stays in use until the new code has done the same on real data.** Each project goes through six steps:
+
+1. **Describe.** Every source, job, schedule and rule goes into the project's `preamble.yaml` or catalog.
+2. **Generate.** Preamble writes the workflows, Terraform's input and the offer. What the words can't say stays by hand only if the
+   maintainer signs it off, and this is settled early, because it takes the most work.
+3. **Compare.** Old and new get the same copy of what the publishers really sent. Every request, file, receipt and outcome is
+   compared, and every difference is explained. Publishers aren't asked twice for it.
+4. **Break it.** A cut file, a refusal, an opt-out behind a redirect and a dead machine are planted, to show that each is still caught.
+5. **Go back.** Returning to the old code is rehearsed before anyone needs it, with the files and state that the new code wrote.
+6. **Hand over.** The project's own session has it reviewed independently, then merges and switches. A first run that differs too
+   much from the last one is held.
+
+**Rules for every move:**
+
+- **Once, not in pieces.** One pull request for each project, so there is one change to see and one thing to roll back.
+- **Measured on real sizes.** Time, memory and disk count as much as equal files: Wine Registry's tables matched early, and it still
+  wasn't fast enough to go live.
+- **Faults found in the old code are listed,** and fixed only where the maintainer says so.
+- **Machines that share a store switch together,** if the old code can't read what the new code writes.
+- **Each project's status says** described, compared, merged or live. Merged isn't live.
+
+After one full period on the new code, the old code is deleted and the project's CI refuses code that fetches by itself. The list of
+exceptions can only get shorter. Covenant loses its fetcher last, when QuantFlux has moved.
 
 ## What follows from it
 
@@ -150,7 +168,7 @@ maintainer on 1 January 2027, narrows the list to three groups, and keeps the fu
 
 ## The maintainer's answers
 
-Given on 1 January 2027.
+Given on 1 January 2027, except where a later day is named.
 
 1. **When robots.txt can't be read:** a setting, which Health and Coffee can use.
 2. **One public function in Covenant:** yes, if a spike of it passes. It did. Adding it is work for a pull request there.
@@ -162,6 +180,7 @@ Given on 1 January 2027.
 7. **Consolidation as Covenant did it,** and no regressions.
 8. **The control plane** may be separate code, as long as it, Covenant and everything else stay plug and play and extensible.
 9. **Platforms:** Hugging Face Spaces and SQLite for Health and others, Google Cloud with Terraform for Coffee.
+10. **How each project moves:** as the projects moved to Covenant, by the six steps above (2 January 2027).
 
 ## Still to answer
 
@@ -171,9 +190,6 @@ Given on 1 January 2027.
    - A crawl of one store started in the admin doesn't look at whether the store opted out. Preamble would refuse it.
    - When the list of paused stores can't be read, Coffee crawls them all. Preamble would use the last good list, and ask nobody if
      there is none.
-3. **Build all of it first, or in waves?** The spec says build everything, then move. A review suggested three waves. A later
-   comment on the pull request keeps build-everything-first, and the order Health, Coffee, Wine Registry, QuantFlux, because Health
-   and Coffee put the real pressure up front. That comment isn't confirmed here, so it stays open.
 
 ## What would change this decision
 

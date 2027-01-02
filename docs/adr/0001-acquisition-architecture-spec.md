@@ -225,6 +225,8 @@ Preamble learns from Covenant's verdict which periods are still missing.
 
 ## How each part is proved
 
+These are the proofs behind the [six steps of a move](0001-acquisition-architecture.md#how-it-gets-there).
+
 1. **Side by side.** The project's old code and Preamble get the same recorded answers, with a clock that the test sets. The requests,
    their order and gaps, the files and the outcome must be equal in both directions. An empty result proves nothing and counts as a failure.
 2. **Broken on purpose.** A cut file, a refusal, a full disk, a dead machine, an opt-out behind a redirect. Each has to be caught.
