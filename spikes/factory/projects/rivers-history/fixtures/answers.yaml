@@ -1,0 +1,11 @@
+- ask: POST https://levels.example/v2/exports
+  status: 202
+  json: {id: e9, status_url: https://levels.example/v2/exports/e9}
+- ask: GET https://levels.example/v2/exports/e9
+  answers:
+    - json: {id: e9, state: running}
+    - json: {id: e9, state: running}
+    - json: {id: e9, state: done, file_url: https://files.levels.example/exports/e9.csv}
+- ask: GET https://files.levels.example/exports/e9.csv
+  text: "gauge,year,level_cm\ng1,1990,151\n"
+  headers: {Content-Type: text/csv}

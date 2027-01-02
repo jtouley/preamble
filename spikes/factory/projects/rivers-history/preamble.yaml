@@ -1,0 +1,14 @@
+# The same publisher, asked for a file that it makes on request. This takes one part of the project's own (export_job.py).
+version: 1
+name: rivers_history
+extensions: {pages.export_job: 1}
+defaults: {user_agent_env: RIVERS_CONTACT, hosts: [levels.example, files.levels.example], requests_per_second: 5}
+sources:
+  history:
+    request:
+      type: template
+      url: https://levels.example/v2/exports
+      method: POST
+      body: {from: "1990-01-01", format: csv}
+      kept: false # this answer only says where to look
+    pages: {type: export_job, status_at: status_url, file_at: file_url, every_s: 0.1}
